@@ -122,7 +122,7 @@ const HknSarsaHome = () => {
             <button type="button" onClick={() => setSuccessMessage('')} aria-label="Dismiss message" style={{ background: 'transparent', border: 'none', color: '#ffffff', cursor: 'pointer', fontSize: '18px', lineHeight: 1 }}>×</button>
           </div>
         )}
-        <section className="hkn-home__hero" aria-labelledby="hkn-hero-title">
+        <section id="meet-the-coach" className="hkn-home__hero" aria-labelledby="hkn-hero-title">
           <div className="hkn-home__hero-grid">
             <div className="hkn-home__hero-copy">
               <p className="hkn-home__eyebrow"><span /> Join the handball journey</p>

@@ -32,12 +32,31 @@ export default function HknSarsaHeader() {
     { label: 'Gallery', to: '/gallery' },
     { label: 'Players', to: '/players' },
     ...(isRegisteredPlayer ? [{ label: 'Attendance', to: '/attendance' }] : []),
-    { label: 'Coach', to: '/about' },
+    { label: 'Coach', to: '/#meet-the-coach' },
     { label: 'Events', to: '/events' },
     { label: 'Training', to: '/training' },
     { label: 'Contact', to: '/contact' },
     ...(user ? [{ label: 'Profile', to: '/profile?tab=id-card' }] : []),
   ];
+
+  
+  const handleNavClick = (e, to) => {
+    setMenuOpen(false);
+    if (to && to.includes('#')) {
+      const hashId = to.split('#')[1];
+      e.preventDefault();
+      const scrollToEl = () => {
+        const el = document.getElementById(hashId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      if (window.location.pathname === '/') {
+        scrollToEl();
+      } else {
+        navigate('/');
+        setTimeout(scrollToEl, 250);
+      }
+    }
+  };
 
   const handleLogout = async () => {
     setMenuOpen(false);
@@ -78,6 +97,7 @@ export default function HknSarsaHeader() {
               key={item.to}
               to={item.to}
               end={Boolean(item.end)}
+              onClick={(e) => handleNavClick(e, item.to)}
               className={({ isActive }) => `hkn-hdr-link${isActive ? ' active' : ''}`}
             >
               {item.label}
@@ -123,6 +143,7 @@ export default function HknSarsaHeader() {
               key={item.to}
               to={item.to}
               end={Boolean(item.end)}
+              onClick={(e) => handleNavClick(e, item.to)}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) => (isActive ? 'active' : '')}
             >
