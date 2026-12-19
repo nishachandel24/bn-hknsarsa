@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { FaFacebookF, FaInstagram, FaYoutube } from 'react-icons/fa'
+import { FaThreads, FaXTwitter } from 'react-icons/fa6'
+import { RiArrowRightUpLine, RiCloseLine, RiMapPin2Line, RiMenu3Line } from 'react-icons/ri'
+import { useAuth } from '../../context/AuthContext'
+import logo from '../../assets/HKNSarsa/brand/logo.png'
+import '../../pages/hknSarsaHome.css'
+
+const navLinks = [
+  { label: 'Home', to: '/' },
+  { label: 'About', to: '/about' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Players', to: '/players' },
+  { label: 'Attendance', to: '/attendance' },
+  { label: 'Meet the coach', to: '/#trainer' },
+  { label: 'Events & trials', to: '/events' },
+  { label: 'Training & routine', to: '/training' },
+  { label: 'Contact', to: '/contact' },
+]
+
+const HknSarsaHeader = () => {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  
+  const isRegisteredHknPlayer = Boolean(
+    user && (
+      user.memberId ||
+      user.registration?.memberId ||
+      user.registration?.fullName ||
+      ['hknsarsa@gmail.com', 'nisha070706@gmail.com'].includes(String(user.email || '').toLowerCase())
+    )
+  );
+const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const closeMenu = () => setMenuOpen(false)
+    window.addEventListener('resize', closeMenu)
+    return () => window.removeEventListener('resize', closeMenu)
+  }, [])
+
+  const handleLogout = async () => {
+    await logout()
+    setMenuOpen(false)
+    navigate('/')
+  }
+
+  return (
+    <header className="hkn-home__header">
+      <div className="hkn-home__topline">
+        <div className="hkn-home__topline-inner">
+          <span><RiMapPin2Line /> VPO Sarsa, Pehowa, Kurukshetra</span>
+          <span className="hkn-home__topline-note">Free handball coaching for emerging talent</span>
+          <a href="mailto:hknsarsa@gmail.com">hknsarsa@gmail.com</a>
+        </div>
+      </div>
+
+      <div className="hkn-home__nav-wrap">
+        <Link to="/" className="hkn-home__brand" aria-label="HKN Sarsa home">
+          <img src={logo} alt="HKN Sarsa Handball Khel Nursery logo" />
+          <span><strong>HKN SARSA</strong><small>Handball Khel Nursery</small></span>
+        </Link>
+
+        <nav className={`hkn-home__nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+          {navLinks.filter((navItem) => (navItem?.to || navItem?.path) !== '/attendance' || isRegisteredHknPlayer).map((link) => (
+            <Link key={link.label} to={link.to} onClick={() => setMenuOpen(false)}>
+              {link.label}
+            </Link>
+          ))}
+          {!user ? (
+            <>
+              <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
+              <Link to="/register" className="hkn-home__nav-join" onClick={() => setMenuOpen(false)}>
+                Registration <RiArrowRightUpLine />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/profile?tab=id-card" onClick={() => setMenuOpen(false)}>Profile</Link>
+              <button type="button" className="hkn-home__nav-join" onClick={handleLogout}>
+                Logout <RiArrowRightUpLine />
+              </button>
+            </>
+          )}
+        </nav>
+
+        <div className="hkn-home__socials" aria-label="Social links">
+          <a href="https://www.instagram.com/hknsarsa/" target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a>
+          <a href="https://www.facebook.com/HKNSarsa/" target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebookF /></a>
+          <a href="https://www.youtube.com/@HKNSarsa" target="_blank" rel="noreferrer" aria-label="YouTube"><FaYoutube /></a>
+          <a href="https://x.com/HKNSarsa" target="_blank" rel="noreferrer" aria-label="X"><FaXTwitter /></a>
+          <a href="https://x.com/HKNSarsa" target="_blank" rel="noreferrer" aria-label="Threads"><FaThreads /></a>
+        </div>
+
+        <button
+          className="hkn-home__menu-button"
+          type="button"
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <RiCloseLine /> : <RiMenu3Line />}
+        </button>
+      </div>
+    </header>
+  )
+}
+
+export default HknSarsaHeader

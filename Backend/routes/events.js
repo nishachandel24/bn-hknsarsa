@@ -6,11 +6,16 @@ const Event = require('../models/Event');
 
 const jwt = require('jsonwebtoken');
 const { protect } = require('../middleware/auth');
+const { isLocalDemo } = require('../utils/runtime');
+const localStore = require('../utils/localStore');
 
 // @desc    Get user's event registrations
 // @route   GET /api/user-events/my-registrations
 // @access  Private
 router.get('/my-registrations', protect, async (req, res, next) => {
+  if (isLocalDemo) {
+    return res.json(localStore.findRegistrationsByUser(req.user._id));
+  }
   try {
     const registrations = await EventRegistration.find({ user: req.user._id })
       .populate('event')

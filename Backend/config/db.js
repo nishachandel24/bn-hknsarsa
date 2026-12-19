@@ -1,6 +1,16 @@
 const mongoose = require('mongoose');
 
-const connectDB = async () => {
+const connectDB = async ({ skip = false } = {}) => {
+  if (skip) {
+    console.warn('MongoDB skipped: LOCAL_DEMO_MODE is enabled.');
+    return null;
+  }
+
+  if (!process.env.MONGO_URI) {
+    console.error('Database Connection Error: MONGO_URI is not configured. Set it or enable LOCAL_DEMO_MODE=true.');
+    process.exit(1);
+  }
+
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI, {
       connectTimeoutMS: 10000, // 10 seconds timeout for initial connection

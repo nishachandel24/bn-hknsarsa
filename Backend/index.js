@@ -1,9 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 
-// Load environment variables immediately at the top
-dotenv.config();
+// Load Backend/.env when present, then support the repository's existing
+// root-level hkca.env file for local development.
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+dotenv.config({ path: path.resolve(__dirname, '../hkca.env') });
 
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth');
@@ -11,11 +14,20 @@ const adminRoutes = require('./routes/admin');
 const { startHeartbeat } = require('./utils/heartbeat');
 const { startCleanupJob } = require('./utils/cleanup');
 
-// Connect to database
-connectDB().then(() => {
-  startHeartbeat();
-  startCleanupJob();
-});
+const isLocalDemo = process.env.LOCAL_DEMO_MODE === 'true';
+if (isLocalDemo) {
+  require('./utils/localStore').ensureDemoUser();
+}
+
+// A local demo does not need MongoDB, Cloudinary, or Razorpay credentials.
+if (isLocalDemo) {
+  console.warn('Local demo mode enabled: background database jobs are disabled.');
+} else {
+  connectDB().then(() => {
+    startHeartbeat();
+    startCleanupJob();
+  });
+}
 
 const app = express();
 app.set('trust proxy', 1); // Trust first proxy (Render)
@@ -46,13 +58,16 @@ app.use('/api/user-events', require('./routes/events'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/payment', require('./routes/payment'));
 app.use('/api/document-verification', require('./routes/documentVerification'));
+app.use('/api/players', require('./routes/players'));
+app.use('/api/attendance', require('./routes/attendance'));
+app.use('/api/contact', require('./routes/contact'));
 
 app.get('/', (req, res) => {
   res.send('API is running...');
 });
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
+  res.status(200).json({ status: 'ok', mode: isLocalDemo ? 'local-demo' : 'connected' });
 });
 
 const PORT = process.env.PORT || 5000;
@@ -64,5 +79,3 @@ const server = app.listen(PORT, () => {
 // Increase timeout for large file uploads (10 minutes)
 server.timeout = 600000;
 server.keepAliveTimeout = 610000;
-
-

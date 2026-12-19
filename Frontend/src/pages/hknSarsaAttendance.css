@@ -1,0 +1,355 @@
+/* HKN Sarsa Attendance Tracker Styles */
+.hkn-att-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 20px 64px;
+}
+
+.hkn-att-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.hkn-att-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0284c7;
+  margin-bottom: 6px;
+}
+
+.hkn-att-hero h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 900;
+  color: #061829;
+  line-height: 1.12;
+}
+
+.hkn-att-hero h1 span {
+  color: #0ea5e9;
+}
+
+.hkn-att-hero p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: #475569;
+  max-width: 580px;
+}
+
+.hkn-att-status-card {
+  position: relative;
+  background: linear-gradient(135deg, #061829 0%, #0b2d4d 58%, #0e4a7b 100%);
+  border-radius: 24px;
+  padding: 26px 28px;
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(6, 24, 41, 0.18);
+  margin-bottom: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hkn-att-status-card::after {
+  content: "";
+  position: absolute;
+  right: -36px;
+  bottom: -36px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(250, 204, 21, 0.12);
+  pointer-events: none;
+}
+
+.hkn-att-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.hkn-att-badge-present {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.5);
+}
+
+.hkn-att-badge-absent {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.hkn-att-badge-idle {
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+.hkn-att-status-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hkn-att-status-meta {
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.hkn-att-status-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hkn-att-check-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  background: #facc15;
+  color: #061829 !important;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.hkn-att-check-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.hkn-att-check-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.hkn-att-alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.hkn-att-alert-err {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.hkn-att-alert-info {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #bae6fd;
+}
+
+.hkn-att-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.hkn-att-kpi {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 24px rgba(6, 24, 41, 0.05);
+}
+
+.hkn-att-kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hkn-att-kpi-val {
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #061829;
+}
+
+.hkn-att-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(6, 24, 41, 0.06);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.hkn-att-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.hkn-att-panel-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #061829;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hkn-att-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hkn-att-controls input[type="date"] {
+  height: 36px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.hkn-att-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: #061829;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hkn-att-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hkn-att-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.hkn-att-table th {
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.hkn-att-table td {
+  padding: 13px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.hkn-att-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hkn-att-pill-present {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.hkn-att-pill-absent {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.hkn-att-pill-pending {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.hkn-att-empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hkn-att-login-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 36px 24px;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(6, 24, 41, 0.06);
+}
+
+.hkn-att-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #061829;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+}

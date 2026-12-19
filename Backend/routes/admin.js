@@ -16,6 +16,8 @@ const { sendResolutionEmail } = require('../utils/emailService');
 const GlobalSettings = require('../models/GlobalSettings');
 const RegistrationCode = require('../models/RegistrationCode');
 const DocumentVerification = require('../models/DocumentVerification');
+const { isLocalDemo } = require('../utils/runtime');
+const localStore = require('../utils/localStore');
 
 // Multer storage configuration
 const storage = multer.memoryStorage();
@@ -289,6 +291,9 @@ router.delete('/assets/:id', protect, adminGuard, async (req, res) => {
 // @route   GET /api/admin/events
 // @access  Public
 router.get('/events', async (req, res) => {
+  if (isLocalDemo) {
+    return res.json(localStore.events);
+  }
   try {
     const events = await Event.find({ status: 'published' }).sort({ date: 1 });
     res.json(events);
@@ -847,6 +852,9 @@ router.put('/users/:id/fee-received', protect, adminGuard, async (req, res) => {
 // @route   GET /api/admin/settings/registration-fees
 // @access  Public
 router.get('/settings/registration-fees', async (req, res) => {
+  if (isLocalDemo) {
+    return res.json({ athlete: 0, coach: 0, club: 0 });
+  }
   try {
     let settings = await GlobalSettings.findOne();
     if (!settings) {

@@ -8,10 +8,15 @@ const Coupon = require('../models/Coupon');
 const { protect } = require('../middleware/auth');
 const GlobalSettings = require('../models/GlobalSettings');
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+const hasRazorpayCredentials = Boolean(
+  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET,
+);
+const razorpay = hasRazorpayCredentials
+  ? new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    })
+  : null;
 
 // @desc    Get pricing for an event based on user role
 // @route   GET /api/payment/get-price/:eventId
@@ -75,6 +80,10 @@ router.get('/validate-coupon/:code', protect, async (req, res) => {
 // @route   POST /api/payment/create-order
 // @access  Private
 router.post('/create-order', protect, async (req, res) => {
+  if (!razorpay) {
+    return res.status(503).json({ message: 'Online payments are not configured yet.' });
+  }
+
   const { eventId, couponCode, role: selectedRole } = req.body;
 
   try {
@@ -219,6 +228,10 @@ const User = require('../models/User');
 // @route   POST /api/payment/create-registration-order
 // @access  Public (User not created yet)
 router.post('/create-registration-order', async (req, res) => {
+  if (!razorpay) {
+    return res.status(503).json({ message: 'Online payments are not configured yet.' });
+  }
+
   const { role, email, username } = req.body;
 
   try {
@@ -273,6 +286,10 @@ router.post('/create-registration-order', async (req, res) => {
 // @route   POST /api/payment/create-doc-verify-order
 // @access  Private
 router.post('/create-doc-verify-order', protect, async (req, res) => {
+  if (!razorpay) {
+    return res.status(503).json({ message: 'Online payments are not configured yet.' });
+  }
+
   const { categoryName, couponCode } = req.body;
 
   try {

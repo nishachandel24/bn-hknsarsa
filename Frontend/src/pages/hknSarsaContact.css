@@ -1,0 +1,69 @@
+.hkn-contact-page {
+  --hkn-contact-surface: #ffffff;
+  --hkn-contact-soft: #f3f7fb;
+  background: var(--hkn-contact-soft);
+}
+
+.hkn-contact__main { background: var(--hkn-contact-soft); }
+.hkn-contact__inner { width: min(1184px, calc(100% - 56px)); margin: 0 auto; }
+.hkn-contact__hero { padding: clamp(58px, 7vw, 96px) 0 clamp(64px, 8vw, 112px); }
+.hkn-contact__grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(38px, 7vw, 88px); align-items: start; }
+.hkn-contact__intro { padding-top: 20px; }
+.hkn-contact__intro h1, .hkn-contact__map-heading h2 { margin: 18px 0 25px; color: var(--hkn-ink); font-family: "Outfit", sans-serif; font-size: clamp(50px, 5.9vw, 78px); font-weight: 500; letter-spacing: -.065em; line-height: .93; }
+.hkn-contact__intro h1 em, .hkn-contact__map-heading h2 em { color: var(--hkn-blue); font-style: normal; }
+.hkn-contact__lead { max-width: 470px; color: #657386; font-size: 15px; line-height: 1.85; }
+.hkn-contact__details { display: grid; gap: 13px; margin-top: 38px; }
+.hkn-contact__detail { min-height: 83px; display: flex; align-items: center; gap: 15px; padding: 15px 17px; border: 1px solid #e2e9f1; border-radius: 5px; background: var(--hkn-contact-surface); box-shadow: 0 10px 28px rgba(11,20,33,.04); color: inherit; }
+.hkn-contact__detail > span:nth-child(2) { display: grid; gap: 5px; }
+.hkn-contact__detail small { color: #77869a; font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.hkn-contact__detail strong { color: var(--hkn-ink); font-size: 13px; line-height: 1.45; }
+.hkn-contact__detail-icon { flex: 0 0 45px; width: 45px; height: 45px; display: grid; place-items: center; border-radius: 4px; color: #fff; font-size: 21px; }
+.hkn-contact__detail-icon--blue { background: var(--hkn-blue); }
+.hkn-contact__detail-icon--coral { background: var(--hkn-coral); }
+.hkn-contact__detail-icon--yellow { background: #f2be18; }
+.hkn-contact__detail-arrow { margin-left: auto; color: #9aa8b8; font-size: 18px; }
+.hkn-contact__form-card { position: relative; padding: clamp(28px, 4vw, 48px); border: 1px solid #e5ebf1; border-radius: 14px; background: var(--hkn-contact-surface); box-shadow: 0 22px 60px rgba(11,20,33,.08); overflow: hidden; }
+.hkn-contact__form-card::after { content: ""; position: absolute; width: 190px; height: 190px; top: -102px; right: -72px; border: 1px solid rgba(21,149,255,.12); border-radius: 50%; box-shadow: 0 0 0 24px rgba(21,149,255,.035), 0 0 0 48px rgba(21,149,255,.025); pointer-events: none; }
+.hkn-contact__form-heading { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+.hkn-contact__form-heading h2 { margin: 15px 0 0; color: var(--hkn-ink); font-family: "Outfit", sans-serif; font-size: clamp(31px, 3.8vw, 49px); font-weight: 500; letter-spacing: -.055em; line-height: .96; }
+.hkn-contact__form-heading h2 em { color: var(--hkn-coral); font-style: normal; }
+.hkn-contact__form-mark { display: grid; place-items: center; width: 47px; height: 47px; flex: 0 0 47px; border-radius: 50%; background: #eaf5ff; color: var(--hkn-blue); font-size: 22px; }
+.hkn-contact__form-card form { position: relative; z-index: 1; display: grid; gap: 19px; }
+.hkn-contact__form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hkn-contact__form-card label { display: grid; gap: 8px; color: #64748b; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hkn-contact__form-card input, .hkn-contact__form-card textarea { width: 100%; border: 1px solid #dce6f0; border-radius: 4px; outline: none; background: #f9fbfd; color: var(--hkn-ink); font: inherit; font-size: 13px; letter-spacing: normal; padding: 14px 15px; text-transform: none; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.hkn-contact__form-card textarea { min-height: 134px; resize: vertical; }
+.hkn-contact__form-card input::placeholder, .hkn-contact__form-card textarea::placeholder { color: #9baabd; }
+.hkn-contact__form-card input:focus, .hkn-contact__form-card textarea:focus { border-color: var(--hkn-blue); background: #fff; box-shadow: 0 0 0 3px rgba(21,149,255,.1); }
+.hkn-contact__submit { width: 100%; justify-content: center; border: 0; cursor: pointer; background: var(--hkn-ink); color: #fff; box-shadow: 0 12px 24px rgba(11,20,33,.16); }
+.hkn-contact__submit:disabled { cursor: wait; opacity: .65; }
+.hkn-contact__status { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 12px; line-height: 1.5; }
+.hkn-contact__status svg { flex: 0 0 auto; margin-top: 1px; }
+.hkn-contact__status--success { color: #13804b; }
+.hkn-contact__status--error { color: #c33e4c; }
+.hkn-contact__map-section { padding: 0 0 clamp(68px, 8vw, 110px); background: #fff; }
+.hkn-contact__map-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding: clamp(55px, 7vw, 88px) 0 30px; }
+.hkn-contact__map-heading h2 { margin-bottom: 0; font-size: clamp(42px, 5vw, 68px); }
+.hkn-contact__map-link { display: inline-flex; align-items: center; gap: 9px; color: var(--hkn-ink); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.hkn-contact__map-link svg { color: var(--hkn-coral); font-size: 17px; }
+.hkn-contact__map-wrap { height: 365px; overflow: hidden; border: 1px solid #dce5ee; border-radius: 8px; box-shadow: 0 16px 36px rgba(11,20,33,.08); }
+.hkn-contact__map-wrap iframe { width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 900px) {
+  .hkn-contact__grid { grid-template-columns: 1fr; gap: 46px; }
+  .hkn-contact__intro { padding-top: 0; }
+  .hkn-contact__lead { max-width: 600px; }
+}
+
+@media (max-width: 620px) {
+  .hkn-contact__inner { width: min(100% - 34px, 520px); }
+  .hkn-contact__hero { padding-top: 42px; }
+  .hkn-contact__intro h1 { font-size: clamp(46px, 15vw, 66px); }
+  .hkn-contact__form-row { grid-template-columns: 1fr; }
+  .hkn-contact__form-card { padding: 25px 20px; border-radius: 10px; }
+  .hkn-contact__form-heading { margin-bottom: 24px; }
+  .hkn-contact__form-heading h2 { font-size: 35px; }
+  .hkn-contact__map-heading { display: block; }
+  .hkn-contact__map-heading h2 { font-size: 46px; margin-bottom: 24px; }
+  .hkn-contact__map-wrap { height: 300px; border-radius: 5px; }
+}

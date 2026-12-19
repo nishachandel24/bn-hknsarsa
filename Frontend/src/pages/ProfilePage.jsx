@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Link } from 'react-router-dom';
-import EventRegistrationModal from '../components/events/EventRegistrationModal';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import HknSarsaIDCard from '../components/IDCard/HknSarsaIDCard';
+import logo from '../assets/HKNSarsa/brand/logo.png';
+import './hknSarsaProfileFixes.css';
+import EventRegistrationModal from '../components/Events/EventRegistrationModal';
 import { 
   RiUserLine, 
   RiMailLine, 
@@ -25,7 +28,9 @@ import {
   RiTrophyLine,
   RiMedalLine,
   RiAddLine,
-  RiDeleteBinLine
+  RiDeleteBinLine,
+  RiDownload2Line,
+  RiLogoutBoxLine
 } from 'react-icons/ri';
 import api from '../api/apiConfig';
 import { uploadToCloudinary } from '../utils/cloudinaryHelper';
@@ -42,14 +47,14 @@ const SelectField = ({ label, value, onChange, options, readOnly, info }) => (
         </span>
       )}
     </div>
-    <select 
+    <select
       value={value || ''}
       onChange={(e) => onChange(e.target.value)}
       disabled={readOnly}
-      className={`w-full px-5 py-4 rounded-2xl border transition-all duration-300 font-bold text-slate-700 appearance-none bg-no-repeat bg-position-[right_1.25rem_center] bg-size-[1em_1em] ${
-        readOnly 
-          ? 'bg-slate-50/50 border-slate-100 text-slate-400 cursor-not-allowed' 
-          : 'bg-white border-blue-100 focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 outline-none cursor-pointer'
+      className={`w-full px-5 py-4 rounded-2xl border transition-all duration-200 font-bold text-slate-700 appearance-none bg-no-repeat bg-position-[right_1.25rem_center] bg-size-[1em_1em] ${
+        readOnly
+          ? 'bg-slate-50/70 border-slate-100 text-slate-500 cursor-not-allowed'
+          : 'bg-white border-blue-400 ring-4 ring-blue-500/10 outline-none cursor-pointer'
       }`}
       style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")` }}
     >
@@ -73,13 +78,13 @@ const InputField = ({ label, value, onChange, type = "text", readOnly, placehold
         </span>
       )}
     </div>
-    <input 
+    <input
       type={type}
       value={value || ''}
       maxLength={label.toLowerCase().includes('aadhaar') ? 12 : (label.toLowerCase().includes('phone') ? 10 : (label.toLowerCase().includes('pin code') ? 6 : undefined))}
       onInput={(e) => {
-        const isNumeric = label.toLowerCase().includes('aadhaar') || 
-                          label.toLowerCase().includes('phone') || 
+        const isNumeric = label.toLowerCase().includes('aadhaar') ||
+                          label.toLowerCase().includes('phone') ||
                           label.toLowerCase().includes('pin code');
         if (isNumeric) {
           e.target.value = e.target.value.replace(/\D/g, '');
@@ -88,10 +93,10 @@ const InputField = ({ label, value, onChange, type = "text", readOnly, placehold
       onChange={(e) => onChange(e.target.value)}
       readOnly={readOnly}
       placeholder={placeholder}
-      className={`w-full px-5 py-4 rounded-2xl border transition-all duration-300 font-bold text-slate-700 ${
-        readOnly 
-          ? 'bg-slate-50/50 border-slate-100 text-slate-400 cursor-not-allowed' 
-          : 'bg-white border-blue-100 ring-4 ring-blue-500/0 focus:ring-blue-500/5 focus:border-blue-400 outline-none'
+      className={`w-full px-5 py-4 rounded-2xl border transition-all duration-200 font-bold text-slate-700 ${
+        readOnly
+          ? 'bg-slate-50/70 border-slate-100 text-slate-500 cursor-not-allowed'
+          : 'bg-white border-blue-400 ring-4 ring-blue-500/10 outline-none'
       }`}
     />
   </div>
@@ -114,12 +119,88 @@ const ACHIEVEMENT_PRESETS = [
   'Other',
 ];
 
-const AchievementAddForm = ({ formData, setFormData }) => {
+// ─── Proof type options for achievements ─────────────────────────────────────
+const PROOF_TYPE_OPTIONS = [
+  { value: 'certificate', label: '📜 Certificate', color: 'border-amber-200 text-amber-600 bg-amber-50 hover:bg-amber-100' },
+  { value: 'trophy', label: '🏆 Trophy Photo', color: 'border-orange-200 text-orange-600 bg-orange-50 hover:bg-orange-100' },
+  { value: 'participation', label: '🎖️ Proof of Participation', color: 'border-emerald-200 text-emerald-600 bg-emerald-50 hover:bg-emerald-100' },
+  { value: 'medal', label: '🥇 Medal Photo', color: 'border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100' },
+  { value: 'other', label: '📎 Other Document', color: 'border-slate-200 text-slate-600 bg-slate-50 hover:bg-slate-100' },
+];
+
+const PROOF_TYPE_CONFIG = {
+  certificate: { icon: 'RiFileTextLine', gradient: 'from-amber-400 to-amber-600', badge: '📜 CERTIFICATE', colorClass: 'text-amber-600 border-amber-100 bg-amber-50/50' },
+  trophy: { icon: 'RiTrophyLine', gradient: 'from-orange-400 to-orange-600', badge: '🏆 TROPHY WINNER', colorClass: 'text-orange-600 border-orange-100 bg-orange-50/50' },
+  participation: { icon: 'RiMedalLine', gradient: 'from-emerald-400 to-emerald-600', badge: '🎖️ PARTICIPATION', colorClass: 'text-emerald-600 border-emerald-100 bg-emerald-50/50' },
+  medal: { icon: 'RiMedal2Line', gradient: 'from-rose-400 to-rose-600', badge: '🥇 MEDAL ACHIEVEMENT', colorClass: 'text-rose-600 border-rose-100 bg-rose-50/50' },
+  other: { icon: 'RiFileTextLine', gradient: 'from-slate-400 to-slate-600', badge: '📎 SUPPORTING DOC', colorClass: 'text-slate-600 border-slate-100 bg-slate-50/50' },
+};
+
+const HKN_EVENTS = [
+  {
+    id: 'open-khel-nursery-selection-trials',
+    title: 'Open Khel Nursery Selection Trials',
+    schedule: 'April – May',
+    description: 'Open merit-based fitness and handball skill trials for boys and girls aged 8–19 at HKN Sarsa Ground, VPO Sarsa.',
+  },
+  {
+    id: 'saturday-open-practice-talent-scrimmages',
+    title: 'Saturday Open Practice & Talent Scrimmages',
+    schedule: 'Every Saturday',
+    description: 'Open weekend match sessions for emerging athletes and parents at HKN Sarsa Court, Pehowa.',
+  },
+  {
+    id: 'inter-village-open-youth-handball-tournament',
+    title: 'Inter-Village & Open Youth Handball Tournament',
+    schedule: 'Winter Season',
+    description: 'Open regional tournament for youth teams and external players at Govt. Sr. Sec. School Ground, Sarsa.',
+  },
+  {
+    id: 'bharat-gaurav-samman-felicitation',
+    title: 'Bharat Gaurav Samman Felicitation',
+    schedule: 'January 31, 2025',
+    description: 'Founder and Coach Rajender Kumar was honoured for grassroots youth sports mentorship (Disha Marg & SSP Patiala Honour).',
+  },
+  {
+    id: 'haryana-state-district-handball-championships',
+    title: 'Haryana State & District Handball Championships',
+    schedule: '2024 – 2025 Season',
+    description: 'HKN Sarsa athletes represented Sarsa at district and state-level handball championships in Kurukshetra & Haryana.',
+  },
+];
+
+const AchievementAddForm = ({ setFormData }) => {
   const [selectedTitle, setSelectedTitle] = useState('');
   const [customTitle, setCustomTitle]     = useState('');
   const [achDate, setAchDate]             = useState('');
   const [achDesc, setAchDesc]             = useState('');
+  const [selectedEvent, setSelectedEvent] = useState('');
+  const [proofUrl, setProofUrl]           = useState('');
+  const [proofName, setProofName]         = useState('');
+  const [proofType, setProofType]         = useState('');
   const [added, setAdded]                 = useState(false);
+
+  const handleProofChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Proof file must be 5 MB or smaller.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProofUrl(reader.result || '');
+      setProofName(file.name);
+      setProofType(file.type || '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearProof = () => {
+    setProofUrl('');
+    setProofName('');
+    setProofType('');
+  };
 
   const handleAdd = () => {
     const finalTitle = selectedTitle === 'Other' ? customTitle.trim() : selectedTitle;
@@ -128,7 +209,14 @@ const AchievementAddForm = ({ formData, setFormData }) => {
       return;
     }
 
-    const newAch = { title: finalTitle, date: achDate, description: achDesc, stamp: 'HKCA' };
+    const newAch = {
+      title: finalTitle,
+      date: achDate,
+      description: achDesc,
+      stamp: 'HKN SARSA',
+      ...(selectedEvent ? { eventName: selectedEvent } : {}),
+      ...(proofUrl ? { proofUrl, proofName, proofType } : {}),
+    };
     setFormData(prev => ({
       ...prev,
       achievements: [...(prev.achievements || []), newAch]
@@ -139,34 +227,38 @@ const AchievementAddForm = ({ formData, setFormData }) => {
     setCustomTitle('');
     setAchDate('');
     setAchDesc('');
+    setSelectedEvent('');
+    clearProof();
 
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100 rounded-[2rem] p-8 space-y-6">
-      <div className="flex items-center gap-3 mb-2">
-        <div className="p-2.5 bg-blue-600 text-white rounded-xl shadow-lg shadow-blue-600/20">
-          <RiAddLine size={18} />
+    <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-50 border-2 border-indigo-100 rounded-[3rem] p-8 sm:p-12 space-y-8 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-200/30 rounded-full blur-3xl -mr-16 -mt-16" />
+      <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-200/30 rounded-full blur-3xl -ml-16 -mb-16" />
+
+      <div className="relative z-10 flex items-center gap-4 mb-2">
+        <div className="w-14 h-14 bg-indigo-600 text-white rounded-[2rem] flex items-center justify-center shadow-xl shadow-indigo-500/30 transform rotate-6 hover:rotate-0 transition-transform duration-300">
+          <RiAddLine size={24} />
         </div>
         <div>
-          <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest">Add Your Achievement</h4>
+          <h4 className="text-base font-black text-slate-900 uppercase tracking-tight">Add Your Achievement</h4>
           <p className="text-[10px] text-slate-400 font-bold mt-0.5">Will be saved when you click Save Changes</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Dropdown */}
-        <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Achievement Title</label>
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-2">
+          <label className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 ml-0.5">Achievement Title</label>
           <select
             value={selectedTitle}
             onChange={(e) => { setSelectedTitle(e.target.value); setCustomTitle(''); }}
-            className="w-full px-5 py-4 rounded-2xl border border-blue-100 bg-white text-slate-700 font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 transition-all appearance-none"
-            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.25rem center', backgroundSize: '1em 1em' }}
+            className="w-full px-6 py-5 rounded-2xl border-2 border-indigo-100 bg-white text-slate-800 font-black outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 transition-all appearance-none cursor-pointer"
+            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.5rem center', backgroundSize: '1.2em 1.2em' }}
           >
-            <option value="">— Select Achievement —</option>
+            <option value="">— Select an Achievement —</option>
             {ACHIEVEMENT_PRESETS.map(t => (
               <option key={t} value={t}>{t}</option>
             ))}
@@ -186,6 +278,31 @@ const AchievementAddForm = ({ formData, setFormData }) => {
             />
           </div>
         )}
+
+        {/* Event (auto-fills description) */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+            Event <span className="normal-case text-slate-300">(optional · auto-fills event description)</span>
+          </label>
+          <select
+            value={selectedEvent}
+            onChange={(e) => {
+              const title = e.target.value;
+              setSelectedEvent(title);
+              const ev = HKN_EVENTS.find((item) => item.title === title);
+              if (ev) {
+                if (!achDesc) setAchDesc(ev.description);
+                if (!achDate) setAchDate(ev.schedule);
+              }
+            }}
+            className="w-full px-5 py-4 rounded-2xl border border-blue-100 bg-white text-slate-700 font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 transition-all"
+          >
+            <option value="">— Link to an HKN Sarsa Event (optional) —</option>
+            {HKN_EVENTS.map((ev) => (
+              <option key={ev.id} value={ev.title}>{ev.title}</option>
+            ))}
+          </select>
+        </div>
 
         {/* Date */}
         <div className="space-y-2">
@@ -210,6 +327,36 @@ const AchievementAddForm = ({ formData, setFormData }) => {
             className="w-full px-5 py-4 rounded-2xl border border-blue-100 bg-white text-slate-700 font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 transition-all"
           />
         </div>
+
+        {/* Optional Proof Upload */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+            Certificate / Highlight Proof <span className="normal-case text-slate-300">(optional · Image or PDF, max 5 MB)</span>
+          </label>
+          <input
+            type="file"
+            accept="image/*,.pdf"
+            onChange={handleProofChange}
+            className="w-full px-5 py-3.5 rounded-2xl border border-dashed border-blue-200 bg-white text-slate-600 text-xs font-bold outline-none file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:tracking-wider file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer"
+          />
+          {proofUrl && (
+            <div className="flex items-center justify-between gap-3 mt-2 p-3 bg-white rounded-2xl border border-blue-100">
+              <div className="flex items-center gap-3 min-w-0">
+                {proofType.startsWith('image/') ? (
+                  <img src={proofUrl} alt="Achievement proof preview" className="w-12 h-12 rounded-xl object-cover border border-slate-100 shrink-0" />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <RiFileTextLine size={20} />
+                  </div>
+                )}
+                <span className="text-xs font-bold text-slate-700 truncate">{proofName}</span>
+              </div>
+              <button type="button" onClick={clearProof} className="text-xs font-black text-red-500 hover:text-red-700 uppercase tracking-wider shrink-0 px-2">
+                Remove
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <button
@@ -228,9 +375,11 @@ const AchievementAddForm = ({ formData, setFormData }) => {
 };
 
 const ProfilePage = () => {
-  const { user, setUser } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { user, setUser, logout } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState('personal');
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'personal');
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -261,13 +410,14 @@ const ProfilePage = () => {
   const [payingReg, setPayingReg] = useState(null);
 
   const allTabs = [
-    { id: 'personal', label: 'Personal', icon: <RiUserLine />, roles: ['admin', 'athlete', 'coach', 'viewer', 'user'] },
+    { id: 'personal', label: 'Personal', icon: <RiUserLine />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
     { id: 'club', label: 'Club Info', icon: <RiShieldUserLine />, roles: ['club', 'admin'] },
-    { id: 'contact', label: 'Contact', icon: <RiMapPinLine />, roles: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'] },
-    { id: 'documents', label: 'Documents', icon: <RiFileTextLine />, roles: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'] },
-    { id: 'events', label: 'Events Hub', icon: <RiCalendarCheckLine />, roles: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'] },
-    { id: 'achievements', label: 'Achievements', icon: <RiTrophyLine />, roles: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'] },
-    { id: 'security', label: 'Security', icon: <RiLockPasswordLine />, roles: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'] },
+    { id: 'contact', label: 'Contact', icon: <RiMapPinLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'documents', label: 'Documents', icon: <RiFileTextLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'events', label: 'Events Hub', icon: <RiCalendarCheckLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'achievements', label: 'Achievements', icon: <RiTrophyLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'id-card', label: 'ID Card', icon: <RiDownload2Line />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'security', label: 'Security', icon: <RiLockPasswordLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
   ];
 
   const tabs = allTabs.filter(tab => tab.roles.includes(user?.role));
@@ -282,7 +432,9 @@ const ProfilePage = () => {
   useEffect(() => {
     if (user) {
       setFormData(user);
-      fetchRegistrations();
+      if (!user.isLocalHknUser) {
+        fetchRegistrations();
+      }
     }
   }, [user]);
 
@@ -326,6 +478,32 @@ const ProfilePage = () => {
     }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const idCardRegistration = user?.registration
+    ? { ...user.registration, bloodGroup: user.registration.bloodGroup || user.personalInfo?.bloodGroup || '', photo: user.registration.photo || user.documents?.photograph || '' }
+    : (user ? {
+    memberId: user.memberId || `HKN-${String(user._id || 'USER').slice(-6).toUpperCase()}`,
+    role: user.role || 'player',
+    name: `${user.personalInfo?.firstName || ''} ${user.personalInfo?.lastName || ''}`.trim() || user.username,
+    dob: user.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : '',
+    fatherName: user.guardianInfo?.fatherName || '',
+    bloodGroup: user.personalInfo?.bloodGroup || '',
+    gender: user.personalInfo?.gender || '',
+    address: [
+      user.contactInfo?.address?.line1,
+      user.contactInfo?.address?.city,
+      user.contactInfo?.address?.district,
+      user.contactInfo?.address?.state,
+      user.contactInfo?.address?.pinCode,
+    ].filter(Boolean).join(', '),
+    eventName: 'HKN Sarsa Academy Registration',
+    photo: user.documents?.photograph || '',
+  } : null);
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-6">
@@ -335,9 +513,14 @@ const ProfilePage = () => {
           </div>
           <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Not Logged In</h2>
           <p className="text-slate-500 mb-8 font-medium leading-relaxed">Please login or register to access and manage your member profile details.</p>
-          <a href="/register" className="block w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
-            Join the Association
-          </a>
+          <div className="space-y-3">
+            <Link to="/login" className="block w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:bg-black transition-all">
+              Login
+            </Link>
+            <Link to="/register" className="block w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+              Register
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -395,19 +578,6 @@ const ProfilePage = () => {
 
   const handlePasswordChange = (field, value) => {
     setPasswordData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const requestOTP = async () => {
-    setLoading(true);
-    try {
-      await api.post('/auth/request-password-otp');
-      setOtpSent(true);
-      alert('OTP has been logged to backend console!');
-    } catch (error) {
-      alert(error.response?.data?.message || 'Failed to request OTP');
-    } finally {
-      setLoading(false);
-    }
   };
 
   const updatePassword = async () => {
@@ -477,7 +647,66 @@ const ProfilePage = () => {
       return;
     }
 
+    const saveLocally = () => {
+      const firstName = formData.personalInfo?.firstName ?? user.personalInfo?.firstName ?? '';
+      const lastName = formData.personalInfo?.lastName ?? user.personalInfo?.lastName ?? '';
+      const fullName = `${firstName} ${lastName}`.trim() || user.username;
+      const addrObj = formData.contactInfo?.address || user.contactInfo?.address || {};
+      const mergedAddress = [addrObj.line1, addrObj.city, addrObj.district, addrObj.state, addrObj.pinCode]
+        .filter(Boolean)
+        .join(', ');
+
+      const updatedRegistration = {
+        ...(user.registration || {}),
+        ...(formData.registration || {}),
+        name: fullName,
+        gender: formData.personalInfo?.gender ?? user.registration?.gender ?? '',
+        bloodGroup: formData.personalInfo?.bloodGroup ?? user.registration?.bloodGroup ?? '',
+        dob: formData.personalInfo?.birthDate
+          ? String(formData.personalInfo.birthDate).split('T')[0]
+          : (user.registration?.dob || ''),
+        fatherName: formData.guardianInfo?.fatherName ?? user.registration?.fatherName ?? '',
+        motherName: formData.guardianInfo?.motherName ?? user.registration?.motherName ?? '',
+        phone: formData.contactInfo?.phone ?? user.registration?.phone ?? '',
+        address: mergedAddress || user.registration?.address || '',
+        photo: formData.documents?.photograph || user.registration?.photo || user.documents?.photograph || '',
+      };
+
+      const updatedUser = {
+        ...user,
+        ...formData,
+        username: fullName,
+        registration: updatedRegistration,
+      };
+
+      try {
+        localStorage.setItem('hknSarsaActiveUser', JSON.stringify(updatedUser));
+        localStorage.setItem('hknSarsaLatestRegistration', JSON.stringify(updatedRegistration));
+        const users = JSON.parse(localStorage.getItem('hknSarsaUsers') || '[]');
+        const emailKey = (updatedUser.email || updatedUser.contactInfo?.email || '').trim().toLowerCase();
+        const nextUsers = users.map((u) =>
+          (u.email || '').trim().toLowerCase() === emailKey
+            ? { ...updatedUser, password: u.password }
+            : u
+        );
+        localStorage.setItem('hknSarsaUsers', JSON.stringify(nextUsers));
+      } catch (storageErr) {
+        console.warn('Could not persist full profile locally:', storageErr);
+      }
+
+      setUser(updatedUser);
+      setFormData(updatedUser);
+      setIsEditing(false);
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+      setUploadingStates({});
+    };
+
     try {
+      if (user.isLocalHknUser) {
+        saveLocally();
+        return;
+      }
       const response = await api.put('/auth/profile', formData);
       setUser(response.data);
       setIsEditing(false);
@@ -485,14 +714,13 @@ const ProfilePage = () => {
       setTimeout(() => setSuccess(false), 3000);
       setUploadingStates({}); // Clear upload states after success
     } catch (error) {
-      alert(error.response?.data?.message || 'Failed to update profile');
+      console.warn('Backend update failed, saving profile changes locally:', error);
+      saveLocally();
     } finally {
       setLoading(false);
     }
   };
-
-
-  return (
+return (
     <div className="min-h-screen bg-[#f8fafc] py-16 lg:py-24 font-sans">
       <div className="max-w-6xl mx-auto px-6 sm:px-10">
         
@@ -530,40 +758,12 @@ const ProfilePage = () => {
               Member <span className="text-blue-600">Profile.</span>
             </h1>
             <p className="text-slate-400 font-bold uppercase tracking-[0.3em] text-xs">
-              Manage your HKCA registration details
+              Manage your HKN Sarsa registration details
             </p>
           </div>
           
           <div className="flex items-center gap-4 w-full lg:w-auto">
-            {!isEditing ? (
-              <button 
-                onClick={() => setIsEditing(true)}
-                className={`flex-1 lg:flex-none flex items-center justify-center gap-3 px-10 py-5 rounded-4xl font-black text-xs uppercase tracking-[0.2em] transition-all duration-500 shadow-sm ${
-                  user.isVerified && user.role !== 'admin'
-                  ? 'bg-slate-900 text-white hover:bg-slate-800'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <RiEditLine size={18} /> {user.isVerified && user.role !== 'admin' ? 'Update Contact Info' : 'Edit Profile'}
-              </button>
-            ) : (
-              <>
-                <button 
-                  onClick={() => setIsEditing(false)}
-                  className="flex-1 lg:flex-none px-8 py-5 border border-slate-200 rounded-4xl font-black text-xs uppercase tracking-[0.2em] text-slate-400 hover:bg-white transition-all"
-                >
-                  Cancel
-                </button>
-                <button 
-                  onClick={handleUpdateProfile}
-                  disabled={loading}
-                  className="flex-1 lg:flex-none flex items-center justify-center gap-3 px-10 py-5 bg-blue-600 text-white rounded-4xl font-black text-xs uppercase tracking-[0.2em] hover:bg-blue-700 hover:shadow-2xl hover:shadow-blue-500/30 transition-all duration-500 disabled:opacity-50"
-                >
-                  {loading ? <RiLoader4Line className="animate-spin" size={18} /> : <RiCheckLine size={18} />}
-                  {loading ? 'Saving...' : 'Save Changes'}
-                </button>
-              </>
-            )}
+            
           </div>
         </div>
 
@@ -651,7 +851,60 @@ const ProfilePage = () => {
             )}
 
             <div className="bg-white rounded-[2.5rem] p-8 lg:p-12 shadow-2xl shadow-slate-200/40 border border-slate-100 min-h-[600px]">
+              {activeTab === 'id-card' && idCardRegistration && (
+                <div className="hkn-profile-id-embed animate-in fade-in duration-500">
+                  <HknSarsaIDCard registration={idCardRegistration} logo={logo} />
+                </div>
+              )}
               
+              {['personal', 'contact', 'club'].includes(activeTab) && (
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-100">
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900 tracking-tight">
+                      {activeTab === 'personal' ? 'Personal Details' : activeTab === 'contact' ? 'Contact & Address' : 'Club Information'}
+                    </h3>
+                    <p className="text-xs font-medium text-slate-500 mt-0.5">
+                      {isEditing ? 'Make your changes below, then save or discard.' : 'Click Edit to update any detail in this section.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    {success && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                        <RiCheckLine size={14} /> Saved
+                      </span>
+                    )}
+                    {!isEditing ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(true)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#061829] hover:bg-[#0e4a7b] text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                      >
+                        <RiEditLine size={14} /> Edit
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => { setFormData(user); setIsEditing(false); }}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                        >
+                          Discard
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleUpdateProfile}
+                          disabled={loading}
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-60 shadow-sm"
+                        >
+                          {loading ? <RiLoader4Line className="animate-spin" size={14} /> : <RiCheckLine size={15} />}
+                          {loading ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {activeTab === 'personal' && (
                 <div className="space-y-10 animate-in fade-in duration-500">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -659,15 +912,15 @@ const ProfilePage = () => {
                       label="First Name" 
                       value={formData.personalInfo?.firstName} 
                       onChange={(val) => handleNestedChange('personalInfo', 'firstName', val)}
-                      readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                      info={user.isVerified ? "Locked after verification" : null}
+                      readOnly={!isEditing}
+                      info={user.isVerified ? "Editable (verified)" : null}
                     />
                     <InputField 
                       label="Last Name (Optional)" 
                       value={formData.personalInfo?.lastName} 
                       onChange={(val) => handleNestedChange('personalInfo', 'lastName', val)}
-                      readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                      info={user.isVerified ? "Locked" : null}
+                      readOnly={!isEditing}
+                      info={user.isVerified ? "Editable (verified)" : null}
                     />
                     <SelectField 
                       label="Gender" 
@@ -678,8 +931,8 @@ const ProfilePage = () => {
                         { label: 'Female', value: 'Female' },
                         { label: 'Other', value: 'Other' }
                       ]}
-                      readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                      info={user.isVerified ? "Locked" : "Editable"}
+                      readOnly={!isEditing}
+                      info={user.isVerified ? "Editable (verified)" : "Editable"}
                     />
                     {(user.role === 'athlete' || user.role === 'coach' || user.role === 'admin') && (
                         <SelectField 
@@ -697,8 +950,8 @@ const ProfilePage = () => {
                                 { label: 'AB -', value: 'AB-' },
                                 { label: 'Unknown', value: 'Unknown' }
                             ]}
-                            readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                            info={user.isVerified ? "Locked" : null}
+                            readOnly={!isEditing}
+                            info={user.isVerified ? "Editable (verified)" : null}
                         />
                     )}
                     <InputField 
@@ -706,15 +959,15 @@ const ProfilePage = () => {
                         type="date"
                         value={formData.personalInfo?.birthDate ? formData.personalInfo.birthDate.split('T')[0] : ''} 
                         onChange={(val) => handleNestedChange('personalInfo', 'birthDate', val)}
-                        readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                        info={user.isVerified ? "Locked" : null}
+                        readOnly={!isEditing}
+                        info={user.isVerified ? "Editable (verified)" : null}
                     />
                     <InputField 
                         label="Aadhaar Number" 
                         value={formData.personalInfo?.aadhaarNumber} 
                         onChange={(val) => handleNestedChange('personalInfo', 'aadhaarNumber', val)}
-                        readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                        info={user.isVerified ? "Locked" : null}
+                        readOnly={!isEditing}
+                        info={user.isVerified ? "Editable (verified)" : null}
                         placeholder="12-digit Aadhaar Number"
                         maxLength={12}
                     />
@@ -724,22 +977,22 @@ const ProfilePage = () => {
                           label="Father's Name" 
                           value={formData.guardianInfo?.fatherName} 
                           onChange={(val) => handleNestedChange('guardianInfo', 'fatherName', val)}
-                          readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                          info={user.isVerified ? "Locked" : null}
+                          readOnly={!isEditing}
+                          info={user.isVerified ? "Editable (verified)" : null}
                         />
                         <InputField 
                           label="Mother's Name" 
                           value={formData.guardianInfo?.motherName} 
                           onChange={(val) => handleNestedChange('guardianInfo', 'motherName', val)}
-                          readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                          info={user.isVerified ? "Locked" : null}
+                          readOnly={!isEditing}
+                          info={user.isVerified ? "Editable (verified)" : null}
                         />
                         <InputField 
                           label="Guardian Name" 
                           value={formData.guardianInfo?.guardianName} 
                           onChange={(val) => handleNestedChange('guardianInfo', 'guardianName', val)}
-                          readOnly={!isEditing || (user.role !== 'admin' && user.isVerified)}
-                          info={user.isVerified ? "Locked" : null}
+                          readOnly={!isEditing}
+                          info={user.isVerified ? "Editable (verified)" : null}
                           placeholder="If not Father/Mother"
                         />
                       </>
@@ -1377,7 +1630,7 @@ const ProfilePage = () => {
                 <div className="space-y-10 animate-in fade-in duration-500">
                   <div className="mb-12">
                     <h3 className="text-4xl font-black text-slate-900 mb-2 tracking-tight">Your Hall of Fame.</h3>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Achievements and accolades recognized by HKCA</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Achievements and accolades recognized by HKN Sarsa</p>
                   </div>
 
                   {(!user.achievements || user.achievements.length === 0) ? (
@@ -1389,53 +1642,107 @@ const ProfilePage = () => {
                       <p className="text-slate-400 text-sm font-medium max-w-xs mx-auto">Participate in tournaments and events to earn recognition and accolades.</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {user.achievements.map((achievement, index) => (
-                        <div key={index} className="group relative p-8 bg-gradient-to-br from-white via-slate-50 to-blue-50/30 rounded-[3rem] border border-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.1)] hover:shadow-[0_40px_80px_-30px_rgba(59,130,246,0.2)] transition-all duration-700 hover:-translate-y-2 overflow-hidden flex flex-col min-h-[320px]">
-                          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-100/20 rounded-full blur-3xl -mr-32 -mt-32 group-hover:bg-blue-200/30 transition-all duration-700" />
-                          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-50/40 rounded-full blur-3xl -ml-24 -mb-24" />
-                          <div className="absolute top-0 left-0 w-24 h-24 bg-gradient-to-br from-blue-600/10 to-transparent rounded-br-[4rem] group-hover:from-blue-600/20 transition-all duration-500" />
-                          <div className="relative z-10 flex flex-col h-full">
-                            <div className="flex items-center justify-between mb-10">
-                              <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-xl shadow-amber-900/5 border border-amber-50 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
-                                <div className="p-3 bg-gradient-to-br from-amber-400 to-amber-600 text-white rounded-xl shadow-lg shadow-amber-500/20">
-                                  <RiTrophyLine size={24} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {user.achievements.map((achievement, index) => {
+                        const matchedEvent = HKN_EVENTS.find(
+                          (ev) => ev.title.toLowerCase() === String(achievement.eventName || achievement.title || '').toLowerCase()
+                        );
+                        const eventSummary = achievement.description || matchedEvent?.description || '';
+                        const isImageProof = achievement.proofUrl && String(achievement.proofType || '').startsWith('image/');
+                        return (
+                          <article
+                            key={index}
+                            className="group relative bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                          >
+                            {/* Top Visual Banner */}
+                            {isImageProof ? (
+                              <a href={achievement.proofUrl} target="_blank" rel="noreferrer" className="relative block h-48 w-full overflow-hidden bg-slate-900">
+                                <img
+                                  src={achievement.proofUrl}
+                                  alt={achievement.proofName || achievement.title}
+                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#071521]/85 via-[#071521]/20 to-transparent" />
+                                <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#f7d229] text-[#071521] text-[10px] font-black uppercase tracking-widest shadow">
+                                  {achievement.date || 'Verified'}
                                 </div>
+                                <div className="absolute bottom-3 left-4 flex items-center gap-2 text-white">
+                                  <span className="w-8 h-8 rounded-xl bg-[#f7d229] text-[#071521] flex items-center justify-center shadow">
+                                    <RiTrophyLine size={16} />
+                                  </span>
+                                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f7d229]">
+                                    Official Achievement
+                                  </span>
+                                </div>
+                              </a>
+                            ) : (
+                              <div className="relative h-28 px-6 py-5 bg-gradient-to-br from-[#071521] via-[#0f2f46] to-[#155e95] text-white flex items-center justify-between">
+                                <div className="flex items-center gap-3.5">
+                                  <div className="w-12 h-12 rounded-2xl bg-[#f7d229] text-[#071521] flex items-center justify-center shadow-lg">
+                                    <RiTrophyLine size={24} />
+                                  </div>
+                                  <div>
+                                    <span className="block text-[9px] font-black uppercase tracking-[0.24em] text-[#f7d229]">
+                                      HKN Sarsa Honour
+                                    </span>
+                                    <span className="text-xs font-bold text-slate-200">
+                                      Official Recognition
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#f7d229] text-[11px] font-black uppercase tracking-wider">
+                                  {achievement.date || '—'}
+                                </span>
                               </div>
-                              <div className="flex flex-col items-end">
-                                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-900 mb-1">Year of Glory</span>
-                                <span className="text-sm font-black text-slate-900 px-5 py-2 bg-white rounded-2xl shadow-sm border border-slate-50">{achievement.date}</span>
-                              </div>
-                            </div>
-                            <div className="space-y-4 flex-1">
-                              <h4 className="text-2xl font-black text-slate-900 leading-tight group-hover:text-blue-600 transition-colors line-clamp-2 uppercase tracking-tight">{achievement.title}</h4>
-                              {achievement.description && (
-                                <p className="text-sm font-bold text-slate-500 leading-relaxed opacity-70 line-clamp-3">{achievement.description}</p>
+                            )}
+
+                            {/* Card Body */}
+                            <div className="p-6 flex-1 flex flex-col">
+                              {achievement.eventName && (
+                                <span className="inline-flex items-center self-start px-3 py-1 mb-2.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-wider">
+                                  {achievement.eventName}
+                                </span>
                               )}
-                            </div>
-                            <div className="mt-10 pt-8 border-t border-slate-100/50 flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-blue-600 animate-pulse shadow-[0_0_10px_rgba(37,99,235,0.5)]" />
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600">OFFICIAL RECOGNITION</span>
+                              <h4 className="text-xl font-black text-[#071521] leading-snug mb-2">
+                                {achievement.title}
+                              </h4>
+                              {eventSummary && (
+                                <p className="text-sm text-slate-600 leading-relaxed flex-1">
+                                  {eventSummary}
+                                </p>
+                              )}
+
+                              {achievement.proofUrl && !isImageProof && (
+                                <a
+                                  href={achievement.proofUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="mt-4 inline-flex items-center self-start gap-2 px-4 py-2 rounded-xl bg-slate-100 text-[#0f2f46] text-[11px] font-black uppercase tracking-wider hover:bg-slate-200 transition-colors"
+                                >
+                                  <RiFileTextLine size={14} /> View Proof ({achievement.proofName || 'Document'})
+                                </a>
+                              )}
+
+                              {/* Footer Seal */}
+                              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                                <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#0f4c81]">
+                                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                                  {isImageProof ? 'Proof Attached' : 'HKN Sarsa Record'}
+                                </span>
+                                <span className="px-3 py-1 rounded-md border-2 border-[#0f2f46]/25 bg-[#f8fafc] text-[#0f2f46] text-[10px] font-black uppercase tracking-[0.16em]">
+                                  {achievement.stamp || 'HKN SARSA'}
+                                </span>
                               </div>
-                              <div className="relative">
-                                <div className="absolute inset-0 bg-red-600/5 blur-xl rounded-full scale-150 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <div className="rotate-[-12deg] border-[3px] border-red-600/30 px-4 py-1.5 rounded-lg text-[11px] font-black uppercase text-red-600/60 select-none group-hover:border-red-600/60 group-hover:text-red-700 transition-all duration-500 transform hover:scale-110 cursor-default shadow-sm backdrop-blur-[2px]">
-                                  <div className="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-red-600/20" />
-                                  <div className="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-red-600/20" />
-                                  {achievement.stamp || 'HKCA'}
-                                </div>
-                              </div>
                             </div>
-                          </div>
-                        </div>
-                      ))}
+                          </article>
+                        );
+                      })}
                     </div>
                   )}
 
                   {/* Self-Add Achievement Form — only when admin has unlocked the profile */}
                   {isEditing && !user.isVerified && (
-                    <AchievementAddForm formData={formData} setFormData={setFormData} />
+                    <AchievementAddForm setFormData={setFormData} />
                   )}
                 </div>
               )}

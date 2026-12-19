@@ -1,0 +1,195 @@
+import HknSarsaFooter from '../components/layout/HknSarsaFooter'
+import HknSarsaHeader from '../components/layout/HknSarsaHeader'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { FaFacebookF, FaInstagram, FaYoutube } from 'react-icons/fa'
+import { FaThreads, FaXTwitter } from 'react-icons/fa6'
+import { RiArrowLeftLine, RiArrowRightUpLine, RiCheckLine, RiCloseLine, RiFileTextLine, RiLock2Line, RiMapPin2Line, RiMenu3Line, RiShieldCheckLine, RiWhatsappLine } from 'react-icons/ri'
+import logo from '../assets/HKNSarsa/brand/logo.png'
+import './hknSarsaHome.css'
+import './hknSarsaRegister.css'
+
+const OWNER_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com']
+const MAX_FILE_SIZE = 5 * 1024 * 1024
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+const NAME_FIELDS = ['firstName', 'lastName', 'fatherName', 'motherName', 'villageCity', 'district', 'state', 'schoolName', 'clubContact']
+const toTitleCase = (val) => val.replace(/\b\w/g, (ch) => ch.toUpperCase())
+
+const eventOptions = [
+  { slug: 'open-khel-nursery-selection-trials', label: 'Open Khel Nursery Selection Trials', status: 'upcoming', schedule: 'April – May (New Session Intake)', venue: 'HKN Sarsa Ground, VPO Sarsa', summary: 'Open merit-based fitness and handball skill trials for boys and girls aged 8–19.' },
+  { slug: 'saturday-open-practice-talent-scrimmages', label: 'Saturday Open Practice & Talent Scrimmages', status: 'ongoing', schedule: 'Every Saturday • 4:30 PM', venue: 'HKN Sarsa Court, Pehowa', summary: 'Open weekend match sessions for outside students and parents.' },
+  { slug: 'inter-village-open-youth-handball-tournament', label: 'Inter-Village & Open Youth Handball Tournament', status: 'upcoming', schedule: 'Winter / Post-Harvest Season', venue: 'Govt. Sr. Sec. School Ground, Sarsa', summary: 'Open regional tournament for youth teams and external players.' },
+]
+
+const ownerEventSeeds = [...eventOptions, { slug: 'bharat-gaurav-samman-felicitation', label: 'Bharat Gaurav Samman Felicitation', status: 'passed', schedule: 'January 31, 2025', venue: 'Disha Marg & SSP Patiala Honour', summary: 'Founder and Coach Rajender Kumar was honoured for grassroots youth sports mentorship.' }, { slug: 'haryana-state-district-handball-championships', label: 'Haryana State & District Handball Championships', status: 'passed', schedule: '2024 – 2025 Season', venue: 'Sarsa & Kurukshetra District Fixtures', summary: 'HKN Sarsa athletes represented Sarsa at district and state levels.' }]
+
+const navLinks = [
+  { label: 'Home', to: '/' }, { label: 'About', to: '/about' }, { label: 'Gallery', to: '/gallery' },
+  { label: 'Meet the coach', to: '/#trainer' }, { label: 'Events & trials', to: '/events' }, { label: 'Training & routine', to: '/training' }, { label: 'Contact', to: '/contact' }, { label: 'Registration', to: '/register' },
+]
+
+const makeInitialForm = (eventSlug = '') => ({
+  firstName: '', lastName: '', email: '', password: '', confirmPassword: '', role: 'player',
+  dob: '', age: '', fatherName: '', motherName: '', bloodGroup: '', weight: '', gender: 'Male', phone: '',
+  villageCity: '', address: '', district: 'Kurukshetra', state: 'Haryana', pincode: '', schoolName: '', experience: 'Beginner',
+  selectedEvent: eventSlug || eventOptions[0].slug, purpose: eventSlug ? 'event' : 'regular',
+  aadhaarNumber: '', aadhaarFront: null, aadhaarBack: null, birthCertificate: null, familyId: null, photo: null, photoPreview: '', documentsReady: false, detailsConfirmed: false,
+  coachRole: 'Coach', clubName: '', clubContact: '', clubPhone: '', clubDocument: null,
+})
+
+const readStored = (key, fallback) => { try { return JSON.parse(window.localStorage.getItem(key)) || fallback } catch { return fallback } }
+const makeMemberId = (role) => `HKN-${role === 'coach' ? 'C' : role === 'club' ? 'CL' : 'P'}-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
+const getAgeFromDob = (dob) => { if (!dob) return 0; const birthDate = new Date(dob); const today = new Date(); let age = today.getFullYear() - birthDate.getFullYear(); if (today < new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate())) age -= 1; return age }
+const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onload = () => {
+    const img = new Image()
+    img.onload = () => {
+      const maxW = 360
+      const scale = Math.min(1, maxW / img.width)
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale)
+      canvas.height = Math.round(img.height * scale)
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      resolve(canvas.toDataURL('image/jpeg', 0.72))
+    }
+    img.onerror = () => resolve(reader.result)
+    img.src = reader.result
+  }
+  reader.onerror = () => reject(reader.error || new Error('Could not read the selected image.'))
+  reader.readAsDataURL(file)
+})
+
+const OwnerWorkspace = () => {
+  const [eventId, setEventId] = useState('new')
+  const [eventForm, setEventForm] = useState({ title: '', status: 'upcoming', schedule: '', venue: '', summary: '' })
+  const [highlight, setHighlight] = useState({ title: '', date: '', description: '', imageUrl: '' })
+  const [message, setMessage] = useState('')
+
+  const selectEvent = (value) => {
+    setEventId(value)
+    const source = ownerEventSeeds.find((event) => event.slug === value)
+    const override = readStored('hknSarsaEventOverrides', {})[value]
+    const item = override || source
+    setEventForm(item ? { title: item.label || item.title, status: item.status, schedule: item.schedule, venue: item.venue, summary: item.summary } : { title: '', status: 'upcoming', schedule: '', venue: '', summary: '' })
+    setMessage('')
+  }
+  const saveEvent = (event) => {
+    event.preventDefault()
+    if (!eventForm.title.trim() || !eventForm.schedule.trim() || !eventForm.venue.trim() || !eventForm.summary.trim()) { setMessage('Please complete all event fields before saving.'); return }
+    const slug = eventId === 'new' ? slugify(eventForm.title) : eventId
+    const overrides = readStored('hknSarsaEventOverrides', {})
+    const customEvents = readStored('hknSarsaCustomEvents', [])
+    const item = { id: slug, title: eventForm.title, label: eventForm.title, status: eventForm.status, schedule: eventForm.schedule, venue: eventForm.venue, summary: eventForm.summary }
+    overrides[slug] = item
+    window.localStorage.setItem('hknSarsaEventOverrides', JSON.stringify(overrides))
+    if (eventId === 'new') window.localStorage.setItem('hknSarsaCustomEvents', JSON.stringify([...customEvents.filter((entry) => entry.id !== slug), item]))
+    setEventId(slug); setMessage('Event saved. Reopen the Events page to view the updated calendar.')
+  }
+  const saveHighlight = (event) => {
+    event.preventDefault()
+    if (!highlight.title.trim() || !highlight.date.trim() || !highlight.description.trim()) { setMessage('Please complete the highlight title, date, and description.'); return }
+    const items = readStored('hknSarsaCustomHighlights', [])
+    window.localStorage.setItem('hknSarsaCustomHighlights', JSON.stringify([...items, { ...highlight, id: `highlight-${Date.now()}`, category: 'recognition' }]))
+    setHighlight({ title: '', date: '', description: '', imageUrl: '' }); setMessage('Achievement/highlight saved. Reopen the Gallery to view it.')
+  }
+  const update = (setter) => (event) => setter((current) => ({ ...current, [event.target.name]: event.target.value }))
+  const handleImage = (event) => { const file = event.target.files?.[0]; if (!file) return; if (file.size > 2 * 1024 * 1024) { setMessage('Please choose an image smaller than 2 MB.'); return } const reader = new FileReader(); reader.onload = () => setHighlight((current) => ({ ...current, imageUrl: reader.result })); reader.readAsDataURL(file) }
+
+  return <section className="hkn-register__owner-panel" aria-labelledby="owner-workspace-title"><p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> Owner workspace</p><h2 id="owner-workspace-title">Manage HKN Sarsa<br /><em>updates and highlights.</em></h2><p>This private workspace is available only after using an approved HKN Sarsa owner email. Changes are saved in this browser for the current website setup.</p><div className="hkn-register__owner-grid"><form className="hkn-register__owner-box" onSubmit={saveEvent}><h3>Edit or add an event</h3><p>Use an existing event or create a new one.</p><label>Event to edit<select value={eventId} onChange={(event) => selectEvent(event.target.value)}><option value="new">Create new event</option>{ownerEventSeeds.map((item) => <option key={item.slug} value={item.slug}>{item.label}</option>)}</select></label><label>Event title *<input required name="title" value={eventForm.title} onChange={update(setEventForm)} /></label><label>Status<select name="status" value={eventForm.status} onChange={update(setEventForm)}><option value="ongoing">Ongoing</option><option value="upcoming">Upcoming</option><option value="passed">Passed</option></select></label><label>Schedule *<input required name="schedule" value={eventForm.schedule} onChange={update(setEventForm)} /></label><label>Venue *<input required name="venue" value={eventForm.venue} onChange={update(setEventForm)} /></label><label>Summary *<textarea required name="summary" value={eventForm.summary} onChange={update(setEventForm)} /></label><button type="submit" className="hkn-home__button hkn-home__button--bright">Save event <RiArrowRightUpLine /></button></form><form className="hkn-register__owner-box" onSubmit={saveHighlight}><h3>Add achievement / highlight</h3><p>Add a new story to the HKN Sarsa Gallery.</p><label>Title *<input required name="title" value={highlight.title} onChange={update(setHighlight)} /></label><label>Date *<input required name="date" value={highlight.date} onChange={update(setHighlight)} /></label><label>Description *<textarea required name="description" value={highlight.description} onChange={update(setHighlight)} /></label><label>Image file<input type="file" accept="image/*" onChange={handleImage} /></label><button type="submit" className="hkn-home__button hkn-home__button--bright">Save highlight <RiArrowRightUpLine /></button></form></div>{message && <p className="hkn-register__owner-message" role="status">{message}</p>}</section>
+}
+
+const SocialLinks = ({ footer = false }) => <div className={footer ? 'hkn-home__footer-socials' : 'hkn-home__socials'} aria-label="Social links"><a href="https://www.instagram.com/hknsarsa/" target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a><a href="https://www.facebook.com/HKNSarsa/" target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebookF /></a><a href="https://www.youtube.com/@HKNSarsa" target="_blank" rel="noreferrer" aria-label="YouTube"><FaYoutube /></a><a href="https://x.com/HKNSarsa" target="_blank" rel="noreferrer" aria-label="X"><FaXTwitter /></a><a href="https://x.com/HKNSarsa" target="_blank" rel="noreferrer" aria-label="Threads"><FaThreads /></a></div>
+
+const RegisterWizard = () => {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const { user, logout, registerLocalUser } = useAuth()
+  const [searchParams] = useSearchParams()
+  const eventFromUrl = searchParams.get('event')
+  const validEvent = eventOptions.some((event) => event.slug === eventFromUrl) ? eventFromUrl : ''
+  const [step, setStep] = useState(1)
+  const [form, setForm] = useState(() => makeInitialForm(validEvent))
+  const [confirmation, setConfirmation] = useState('')
+  const [formError, setFormError] = useState('')
+  const [registration, setRegistration] = useState(() => {
+    const saved = readStored('hknSarsaLatestRegistration', null)
+    if (!saved) return null
+    if (saved.role === 'player' && (!saved.photo || !saved.dob || !saved.fatherName || !saved.address)) return null
+    return saved
+  })
+  const [ownerUnlocked, setOwnerUnlocked] = useState(false)
+
+  const selectedEvent = useMemo(() => eventOptions.find((event) => event.slug === form.selectedEvent), [form.selectedEvent])
+  const displayName = form.role === 'club' ? form.clubName : `${form.firstName} ${form.lastName}`.trim()
+  const updateForm = (event) => {
+    const { name, value, type, checked } = event.target
+    let nextValue = type === 'checkbox' ? checked : value
+    if (name === 'phone' || name === 'clubPhone') {
+      nextValue = String(nextValue).replace(/\D/g, '').slice(0, 10)
+    } else if (name === 'pincode') {
+      nextValue = String(nextValue).replace(/\D/g, '').slice(0, 6)
+    } else if (NAME_FIELDS.includes(name) && typeof nextValue === 'string') {
+      nextValue = toTitleCase(nextValue)
+    }
+    setForm((current) => ({ ...current, [name]: nextValue }))
+    setConfirmation('')
+    setFormError('')
+  }
+  const updateFile = (event) => { const { name, files } = event.target; const file = files?.[0] || null; if (file && file.size > MAX_FILE_SIZE) { setFormError('Each uploaded file must be 5 MB or smaller.'); return } setForm((current) => ({ ...current, [name]: file, ...(name === 'photo' ? { photoPreview: '' } : {}) })); if (name === 'photo' && file) { readFileAsDataUrl(file).then((photoPreview) => setForm((current) => ({ ...current, photoPreview }))).catch(() => setFormError('The player photo could not be read. Please choose the image again.')) } setFormError(''); setConfirmation('') }
+  const goToStep = (nextStep) => { setFormError(''); setStep(nextStep) }
+  const validateStep = (currentStep) => {
+    if (currentStep === 1 && (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim() || !form.password || !form.confirmPassword)) return 'Please complete your name, email, password, and password confirmation.'
+    if (currentStep === 1 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) return 'Please enter a valid email address (for example: player@gmail.com).'
+    if (form.password.length < 6) return 'Password must be at least 6 characters.'
+    if (form.password !== form.confirmPassword) return 'Password and match password must be the same.'
+    if (currentStep === 1 && form.role !== 'owner' && !/^[6-9]\d{9}$/.test(form.phone)) return 'Please enter a valid 10-digit Indian mobile number.'
+    if (form.role === 'owner' && !OWNER_EMAILS.includes(form.email.trim().toLowerCase())) return `Owner access is available only for ${OWNER_EMAILS.join(' or ')}.`
+    if (currentStep === 2 && form.role === 'player') {
+      const calculatedAge = getAgeFromDob(form.dob)
+      if (!form.dob || Number(form.age) !== calculatedAge || calculatedAge < 8 || calculatedAge > 19) return 'Date of birth and age must match, and the player must be between 8 and 19 years.'
+      if (!form.fatherName.trim() || !form.motherName.trim() || !form.bloodGroup || !form.weight || !form.gender || !form.phone.trim()) return 'Please complete the player, parent, gender, weight, blood group, and phone details.'
+      if (!BLOOD_GROUPS.includes(form.bloodGroup)) return 'Please select a valid blood group from the list.'
+      if (!/^[6-9]\d{9}$/.test(form.phone)) return 'Please enter a valid 10-digit Indian mobile number.'
+    }
+    if (currentStep === 2 && form.role === 'coach' && (!form.coachRole.trim() || !form.phone.trim())) return 'Please add the coach role and phone number.'
+    if (currentStep === 2 && form.role === 'club' && (!form.clubName.trim() || !form.clubContact.trim() || !form.clubPhone.trim())) return 'Please complete the club name, contact person, and phone number.'
+    if (currentStep === 3 && (!form.address.trim() || !form.villageCity.trim() || !form.district.trim() || !form.state.trim() || !form.pincode.trim())) return 'Please complete the full address, village/city, district, state, and PIN code.'
+    if (currentStep === 3 && !/^\d{6}$/.test(form.pincode)) return 'Please enter a valid 6-digit PIN code.'
+    if (currentStep === 3 && form.role === 'club' && !/^[6-9]\d{9}$/.test(form.clubPhone)) return 'Please enter a valid 10-digit club mobile number.'
+    if (currentStep === 4 && form.role === 'player' && (!form.aadhaarFront || !form.photo || !form.documentsReady)) return 'Please upload Aadhaar front, a recent player photo, and confirm that the required documents are ready.'
+    if (currentStep === 5 && form.role === 'player' && form.purpose === 'event' && !selectedEvent) return 'Please select an open event. Passed events cannot be selected.'
+    if (currentStep === 5 && form.role !== 'owner' && !form.detailsConfirmed) return 'Please check your details above and tick the confirmation box before registering.'
+    return ''
+  }
+  const next = () => { const error = validateStep(step); if (error) { setFormError(error); return } setStep((current) => Math.min(5, current + 1)) }
+  const submit = async (event) => {
+    event.preventDefault()
+    const error = validateStep(5)
+    if (error) { setFormError(error); return }
+    if (form.role === 'owner') { setOwnerUnlocked(true); setConfirmation('Owner registration successful. The owner workspace is now available below.'); setFormError(''); return }
+    let photoPreview = form.photoPreview
+    if (form.role === 'player' && form.photo && !photoPreview) {
+      try { photoPreview = await readFileAsDataUrl(form.photo) } catch { setFormError('The player photo could not be read. Please upload it again.'); return }
+    }
+    const registrationData = { memberId: makeMemberId(form.role), role: form.role, name: displayName, age: form.age, dob: form.dob, fatherName: form.fatherName, motherName: form.motherName, bloodGroup: form.bloodGroup, weight: form.weight, gender: form.gender, phone: form.phone || form.clubPhone, villageCity: form.villageCity, schoolName: form.schoolName, address: [form.address, form.villageCity, form.district, form.state, form.pincode].filter(Boolean).join(', '), eventName: form.role === 'player' && form.purpose === 'event' ? selectedEvent.label : form.role === 'player' ? 'HKN Sarsa Regular Admission' : form.role === 'coach' ? 'HKN Sarsa Coach Registration' : 'HKN Sarsa Club / Team Registration', photo: photoPreview, submittedAt: new Date().toISOString() }
+    try { registerLocalUser({ email: form.email, password: form.password, registrationData }); setRegistration(registrationData); setFormError(''); const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Opening your Profile & ID card.`; setConfirmation(msg); window.alert(msg); navigate('/profile?tab=id-card') } catch (err) { console.error(err); setFormError('Could not save registration. Please try again.') }
+  }
+  const handleLogout = async () => { await logout(); setMenuOpen(false); navigate('/') }
+  const registerViaWhatsApp = () => { const message = ['Hello HKN Sarsa, I want to register.', `Role: ${form.role}`, `Name: ${displayName || 'Not provided'}`, `Age: ${form.age || 'Not provided'}`, `Gender: ${form.gender || 'Not provided'}`, `Village / City: ${form.villageCity || 'Not provided'}`, `Phone: ${form.phone || form.clubPhone || 'Not provided'}`, `Event: ${form.role === 'player' && form.purpose === 'event' ? selectedEvent?.label : 'Regular admission'}`, 'I will attach Aadhaar proof in WhatsApp for manual verification.'].join('\n'); window.open(`https://wa.me/919896450005?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }
+
+  return <div className="hkn-home hkn-register-page"><HknSarsaHeader />
+    <main>
+      <section className="hkn-register__content hkn-register__content--steps" id="registration-form"><div className="hkn-register__intro"><p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> Player &amp; event registration</p><h2>Your next<br /><em>step starts here.</em></h2><p>Complete the form in five short steps. Players can apply for regular admission or choose only an open ongoing/upcoming event. Passed events and closed selections are not available.</p><p className="hkn-register__verification-note">Aadhaar proof is used for manual age and identity verification. HKN Sarsa is a non-residential, day-boarding academy and does not provide hostel facilities.</p><ul><li><RiCheckLine /> 100% free HKN Sarsa coaching</li><li><RiCheckLine /> Haryana residents aged 8–19 for official Khel Nursery benefits</li><li><RiCheckLine /> ID card review and download after registration</li></ul></div><div className="hkn-register__wizard"><div className="hkn-register__form"><div className="hkn-register__form-heading"><div><span>Registration details</span><h3>Step {step} of 5</h3></div><small>* Required</small></div><div className="hkn-register__stepbar" aria-label="Registration steps">{['Account', 'Player details', 'Address', 'Proof', 'Review'].map((label, index) => <button key={label} type="button" className={step === index + 1 ? 'is-current' : step > index + 1 ? 'is-complete' : ''} onClick={() => index + 1 < step && goToStep(index + 1)}><span>{step > index + 1 ? <RiCheckLine /> : index + 1}</span><small>{label}</small></button>)}</div><form onSubmit={submit}>
+          {step === 1 && <div className="hkn-register__step"><p className="hkn-register__step-intro">Start with account information and choose the role that matches your purpose.</p><div className="hkn-register__field-grid"><label>First Name *<input required name="firstName" value={form.firstName} onChange={updateForm} /></label><label>Last Name *<input required name="lastName" value={form.lastName} onChange={updateForm} /></label></div><div className="hkn-register__field-grid"><label>Email *<input required type="email" name="email" value={form.email} onChange={updateForm} /><small className="hkn-register__file-help">Owner access accepts only the two approved HKN Sarsa emails.</small></label><label>Phone / WhatsApp {form.role !== 'owner' && '*'}<input required={form.role !== 'owner'} type="tel" inputMode="numeric" maxLength="10" name="phone" value={form.phone} onChange={updateForm} placeholder="10-digit mobile number" /></label></div><div className="hkn-register__field-grid"><label>Password *<input required type="password" name="password" value={form.password} onChange={updateForm} /></label><label>Match Password *<input required type="password" name="confirmPassword" value={form.confirmPassword} onChange={updateForm} /></label></div><label>Role *<select required name="role" value={form.role} onChange={updateForm}><option value="player">Player</option><option value="coach">Coach</option><option value="club">Club / Team</option><option value="owner">Owner</option></select></label>{form.role === 'owner' && <div className="hkn-register__owner-gate"><strong>Owner-only access</strong><p>Only {OWNER_EMAILS.join(' and ')} can unlock event and achievement editing.</p></div>}</div>}
+          {step === 2 && <div className="hkn-register__step"><p className="hkn-register__step-intro">Add the player and family details used for age, identity, and trial verification.</p>{form.role === 'player' && <><div className="hkn-register__field-grid"><label>Father&apos;s Name *<input required name="fatherName" value={form.fatherName} onChange={updateForm} /></label><label>Mother&apos;s Name *<input required name="motherName" value={form.motherName} onChange={updateForm} /></label></div><div className="hkn-register__field-grid"><label>Date of Birth *<input required type="date" name="dob" value={form.dob} onChange={updateForm} /></label><label>Age (8–19 years) *<input required type="number" min="8" max="19" name="age" value={form.age} onChange={updateForm} /></label><label>Blood Group *<select required name="bloodGroup" value={form.bloodGroup} onChange={updateForm}><option value="">Select Blood Group</option>{BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}</select></label><label>Weight (kg) *<input required type="number" min="1" name="weight" value={form.weight} onChange={updateForm} /></label><label>Gender *<select required name="gender" value={form.gender} onChange={updateForm}><option>Male</option><option>Female</option></select></label></div></>}{form.role === 'coach' && <div className="hkn-register__role-card"><RiShieldCheckLine /><span><strong>Coach registration</strong><small>One simple coach profile is enough. Add your coaching role and continue with contact and identity details.</small></span></div>}{form.role === 'club' && <div className="hkn-register__role-card"><RiShieldCheckLine /><span><strong>Club / team registration</strong><small>Add your team details and continue to the address and document steps.</small></span></div>}{form.role === 'owner' && <div className="hkn-register__owner-gate"><strong>Owner access</strong><p>Continue to provide the approved owner profile address.</p></div>}</div>}
+          {step === 3 && <div className="hkn-register__step"><p className="hkn-register__step-intro">Add the address used for HKN Sarsa communication and verification.</p><label>Village / City *<input required name="villageCity" value={form.villageCity} onChange={updateForm} /></label><label>Full Address *<textarea required name="address" value={form.address} onChange={updateForm} rows="3" /></label><div className="hkn-register__field-grid"><label>District *<input required name="district" value={form.district} onChange={updateForm} /></label><label>State *<input required name="state" value={form.state} onChange={updateForm} /></label><label>PIN Code *<input required inputMode="numeric" maxLength="6" name="pincode" value={form.pincode} onChange={updateForm} placeholder="6-digit PIN code" /></label><label>School Name<input name="schoolName" value={form.schoolName} onChange={updateForm} /></label></div>{form.role === 'player' && <label>Experience Level *<select required name="experience" value={form.experience} onChange={updateForm}><option>Beginner</option><option>School Level</option><option>District or State Level</option></select></label>}{form.role === 'coach' && <label>Coach Role *<input required name="coachRole" value={form.coachRole} onChange={updateForm} placeholder="Example: Handball coach" /></label>}{form.role === 'club' && <div className="hkn-register__field-grid"><label>Club / Team Name *<input required name="clubName" value={form.clubName} onChange={updateForm} /></label><label>Contact Person *<input required name="clubContact" value={form.clubContact} onChange={updateForm} /></label><label>Club Phone *<input required type="tel" inputMode="numeric" maxLength="10" name="clubPhone" value={form.clubPhone} onChange={updateForm} placeholder="10-digit club number" /></label></div>}</div>}
+          {step === 4 && <div className="hkn-register__step"><p className="hkn-register__step-intro">Upload clear documents. Files stay in this browser flow and are not stored with the password.</p>{form.role === 'player' && <><div className="hkn-register__security-note"><RiFileTextLine /><span><strong>Player verification</strong><small>Aadhaar is used to verify age and existence. Birth Certificate and Family ID (PPP) should be ready for trial verification.</small></span></div><label>Aadhaar Card — Front *<input required className="hkn-register__file" type="file" name="aadhaarFront" accept="image/*,.pdf" onChange={updateFile} /></label><label>Aadhaar Card — Back<input className="hkn-register__file" type="file" name="aadhaarBack" accept="image/*,.pdf" onChange={updateFile} /></label><label>Birth Certificate<input className="hkn-register__file" type="file" name="birthCertificate" accept="image/*,.pdf" onChange={updateFile} /></label><label>Family ID / PPP<input className="hkn-register__file" type="file" name="familyId" accept="image/*,.pdf" onChange={updateFile} /></label><label>Recent Player Photo *<input required className="hkn-register__file" type="file" name="photo" accept="image/*" onChange={updateFile} /></label>{form.photoPreview && <img className="hkn-register__photo-preview" src={form.photoPreview} alt="Player preview" />}<label className="hkn-register__document"><input required type="checkbox" name="documentsReady" checked={form.documentsReady} onChange={updateForm} /><span>I have Aadhaar Card, Birth Certificate, and Family ID (PPP) ready for trial verification.</span></label></>}{form.role === 'coach' && <><label>Coach Photo *<input required className="hkn-register__file" type="file" name="photo" accept="image/*" onChange={updateFile} /></label>{form.photoPreview && <img className="hkn-register__photo-preview" src={form.photoPreview} alt="Coach preview" />}</>}{form.role === 'club' && <><div className="hkn-register__security-note"><RiShieldCheckLine /><span><strong>Club / team documents</strong><small>Add a team document if available. HKN Sarsa will confirm participation details separately.</small></span></div><label>Club / Team Document<input className="hkn-register__file" type="file" name="clubDocument" accept="image/*,.pdf" onChange={updateFile} /></label></>}{form.role === 'owner' && <div className="hkn-register__security-note"><RiLock2Line /><span><strong>Owner verification</strong><small>Owner access is limited to the two approved emails and is intended for event and achievement updates.</small></span></div>}</div>}
+          {step === 5 && <div className="hkn-register__step"><p className="hkn-register__step-intro">Please carefully review all your information shown below before submitting your registration.</p>{form.role === 'player' && <div className="hkn-register__purpose"><label>Player purpose *<select required name="purpose" value={form.purpose} onChange={updateForm} disabled={Boolean(validEvent)}>{!validEvent && <option value="regular">Regular academy admission</option>}<option value="event">Register for an open event</option></select></label>{form.purpose === 'event' && <label>Open event *<select required name="selectedEvent" value={form.selectedEvent} onChange={updateForm}>{eventOptions.map((event) => <option key={event.slug} value={event.slug}>{event.label}</option>)}</select><small className="hkn-register__file-help">Only ongoing and upcoming events are listed. Passed events cannot be selected.</small></label>}</div>}<div className="hkn-register__review-grid"><div><span>Name</span><strong>{displayName || 'Not provided'}</strong></div><div><span>Role</span><strong>{form.role === 'player' ? 'Player' : form.role === 'coach' ? 'Coach' : form.role === 'club' ? 'Club / Team' : 'Owner'}</strong></div><div><span>Email</span><strong>{form.email || 'Not provided'}</strong></div><div><span>Location</span><strong>{[form.villageCity, form.district, form.state].filter(Boolean).join(', ') || 'Not provided'}</strong></div><div><span>Purpose / Event</span><strong>{form.role === 'player' ? (form.purpose === 'event' ? selectedEvent?.label : 'Regular academy admission') : 'Profile registration'}</strong></div><div><span>Contact</span><strong>{form.phone || form.clubPhone || 'Not provided'}</strong></div></div>{form.role !== 'owner' && <label className="hkn-register__document" style={{ marginTop: '16px' }}><input required type="checkbox" name="detailsConfirmed" checked={form.detailsConfirmed} onChange={updateForm} /><span>I have checked all my details above and confirm they are correct.</span></label>}{form.role === 'owner' && <div className="hkn-register__owner-gate"><strong>Owner access ready</strong><p>Submit to unlock the event and achievement management workspace.</p></div>}</div>}
+          {formError && <p className="hkn-register__error" role="alert">{formError}</p>}{confirmation && <p className="hkn-register__confirmation" role="status">{confirmation}</p>}<div className="hkn-register__actions">{step > 1 && <button type="button" className="hkn-register__back" onClick={() => goToStep(step - 1)}><RiArrowLeftLine /> Back</button>}{step < 5 && <button type="button" className="hkn-home__button hkn-home__button--bright" onClick={next}>Continue <RiArrowRightUpLine /></button>}{step === 5 && <><button type="submit" className="hkn-home__button hkn-home__button--bright">{form.role === 'owner' ? 'Verify owner access' : form.role === 'player' && form.purpose === 'event' ? 'Register for selected event' : 'Submit registration'} <RiArrowRightUpLine /></button>{form.role !== 'owner' && <button type="button" className="hkn-register__whatsapp" onClick={registerViaWhatsApp}><RiWhatsappLine /> Register via WhatsApp <RiArrowRightUpLine /></button>}</>}</div></form></div></div>{ownerUnlocked && <OwnerWorkspace />}</section></main>
+    <HknSarsaFooter /></div>
+}
+
+export default RegisterWizard

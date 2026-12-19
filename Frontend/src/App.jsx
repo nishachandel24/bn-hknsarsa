@@ -1,27 +1,31 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
+import { useEffect } from 'react'
 import { AuthProvider } from './context/AuthContext'
-import TopBar from './components/layout/TopBar'
-import Navbar from './components/layout/Navbar'
-import Footer from './components/layout/Footer'
+import HknSarsaHeader from './components/layout/HknSarsaHeader'
+import HknSarsaFooter from './components/layout/HknSarsaFooter'
 import Home from './pages/Home'
-import AboutPage from './pages/AboutPage'
+import HknSarsaAbout from './pages/HknSarsaAbout'
+import HknSarsaGallery from './pages/HknSarsaGallery'
+import HknSarsaEvents from './pages/HknSarsaEvents'
+import HknSarsaTraining from './pages/HknSarsaTraining'
+import HknSarsaContact from './pages/HknSarsaContact'
 import EventsPage from './pages/EventsPage'
 import GalleryPage from './pages/GalleryPage'
-import DisciplinesPage from './pages/DisciplinesPage'
-import DisciplineDetails from './pages/DisciplineDetails'
 import ContactPage from './pages/ContactPage'
 import EventDetailsPage from './pages/EventDetailsPage'
 import ResultsPage from './pages/ResultsPage'
 import PDFViewerPage from './pages/PDFViewerPage'
 import RegisterPage from './pages/RegisterPage'
 import ProfilePage from './pages/ProfilePage'
+import PlayersDirectoryPage from './pages/PlayersDirectoryPage'
+import PublicPlayerProfilePage from './pages/PublicPlayerProfilePage'
 import LoginPage from './pages/LoginPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import NotFound from './pages/NotFound'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import TermsConditionsPage from './pages/TermsConditionsPage'
 import RefundPolicyPage from './pages/RefundPolicyPage'
-import DocumentVerifyPage from './pages/DocumentVerifyPage'
+import IDCardPage from './pages/IDCardPage'
 import { AnimatePresence } from 'framer-motion'
 import { PageTransition } from './components/common/Animations'
 import { useLocation } from 'react-router-dom'
@@ -42,9 +46,21 @@ import ManageInquiries from './pages/admin/ManageInquiries'
 import ManageChatbot from './pages/admin/ManageChatbot'
 import RegistrationManager from './pages/admin/RegistrationManager'
 import ManageVerifications from './pages/admin/ManageVerifications'
+import AttendancePage from './pages/AttendancePage';
 
 function App() {
   const location = useLocation()
+
+  useEffect(() => {
+    if (!location.hash) return undefined
+
+    const targetId = decodeURIComponent(location.hash.slice(1))
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.pathname, location.hash])
 
   return (
     <AuthProvider>
@@ -52,41 +68,56 @@ function App() {
         <Routes location={location} key={location.pathname}>
           {/* Dedicated Full Page Routes */}
           <Route path="/view-pdf" element={<PDFViewerPage />} />
+          <Route path="/register/*" element={<RegisterPage />} />
+          <Route path="/registration" element={<RegisterPage />} />
 
           {/* Public Routes with Main Layout */}
           <Route
             path="/*"
             element={
-              <div className="min-h-screen bg-white font-sans text-[#1a2128]">
-                <TopBar />
-                <Navbar />
-                <main>
-                  <AnimatePresence mode="wait">
-                    <Routes location={location} key={location.pathname}>
-                      <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-                      <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+              location.pathname === '/' ? (
+                <Home />
+              ) : location.pathname === '/about' ? (
+                <HknSarsaAbout />
+              ) : location.pathname === '/gallery' ? (
+                <HknSarsaGallery />
+              ) : location.pathname === '/events' ? (
+                <HknSarsaEvents />
+              ) : location.pathname === '/training' ? (
+                <HknSarsaTraining />
+              ) : location.pathname === '/contact' ? (
+                <HknSarsaContact />
+              ) : location.pathname === '/achievements' ? (
+                <HknSarsaGallery />
+              ) : (
+                <div className="hkn-home min-h-screen bg-white font-sans text-[#1a2128]">
+                  <HknSarsaHeader />
+                  <main>
+                    <AnimatePresence mode="wait">
+                      <Routes location={location} key={location.pathname}>
                       <Route path="/events" element={<PageTransition><EventsPage /></PageTransition>} />
                       <Route path="/gallery" element={<PageTransition><GalleryPage /></PageTransition>} />
                       <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
-                      <Route path="/disciplines" element={<PageTransition><DisciplinesPage /></PageTransition>} />
-                      <Route path="/disciplines/:slug" element={<PageTransition><DisciplineDetails /></PageTransition>} />
                       <Route path="/events/:id" element={<PageTransition><EventDetailsPage /></PageTransition>} />
                       <Route path="/results" element={<PageTransition><ResultsPage /></PageTransition>} />
-                      <Route path="/register" element={<PageTransition><RegisterPage /></PageTransition>} />
                       <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
                       <Route path="/forgot-password" element={<PageTransition><ForgotPasswordPage /></PageTransition>} />
-                       <Route path="/profile" element={<PageTransition><ProfilePage /></PageTransition>} />
+                      <Route path="/profile" element={<PageTransition><ProfilePage /></PageTransition>} />
+                      <Route path="/players" element={<PageTransition><PlayersDirectoryPage /></PageTransition>} />
+                      <Route path="/players/:memberId" element={<PageTransition><PublicPlayerProfilePage /></PageTransition>} />
+                      <Route path="/id-card" element={<PageTransition><IDCardPage /></PageTransition>} />
                       <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicyPage /></PageTransition>} />
                       <Route path="/terms-conditions" element={<PageTransition><TermsConditionsPage /></PageTransition>} />
                       <Route path="/refund-policy" element={<PageTransition><RefundPolicyPage /></PageTransition>} />
-                      <Route path="/document-verify" element={<PageTransition><DocumentVerifyPage /></PageTransition>} />
-                      <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
-                    </Routes>
-                  </AnimatePresence>
-                </main>
-                <Footer />
-                <ChatWidget />
-              </div>
+                        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+                              <Route path="/attendance" element={<AttendancePage />} />
+</Routes>
+                    </AnimatePresence>
+                  </main>
+                  <HknSarsaFooter />
+                  <ChatWidget />
+                </div>
+              )
             }
           />
 

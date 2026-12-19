@@ -2,6 +2,11 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
+  memberId: {
+    type: String,
+    unique: true,
+    index: true,
+  },
   username: {
     type: String,
     required: [true, 'Please provide a username'],
@@ -125,9 +130,17 @@ const userSchema = new mongoose.Schema({
   adminMessage: String,
   achievements: [{
     title: { type: String, required: true },
+    eventName: String,
+    position: String,
+    level: String,
+    venue: String,
+    role: String,
     date: { type: String, required: true },
     description: String,
-    stamp: String,
+    proofUrl: String,
+    proofName: String,
+    proofType: String,
+    stamp: { type: String, default: 'HKN SARSA' },
   }],
 }, { timestamps: true });
 
@@ -137,6 +150,10 @@ userSchema.index({ 'personalInfo.phone': 1 }, { unique: true, sparse: true });
 
 // Hash password before saving
 userSchema.pre('save', async function() {
+  if (!this.memberId) {
+    this.memberId = `HKN-P-${new Date().getFullYear()}-${this._id.toString().slice(-6).toUpperCase()}`;
+  }
+
   if (!this.isModified('password')) {
     return;
   }

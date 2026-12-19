@@ -11,7 +11,7 @@ import {
   RiLoader4Line,
   RiErrorWarningLine
 } from 'react-icons/ri';
-import EventRegistrationModal from '../components/events/EventRegistrationModal';
+import EventRegistrationModal from '../components/Events/EventRegistrationModal';
 import { useAuth } from '../context/AuthContext';
 import { validateProfileCompletion } from '../utils/profileValidation';
 

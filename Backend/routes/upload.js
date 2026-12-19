@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const cloudinary = require('../config/cloudinary');
 const { protect } = require('../middleware/auth');
+const { isLocalDemo } = require('../utils/runtime');
 
 // Multer storage in memory
 const storage = multer.memoryStorage();
@@ -18,6 +19,13 @@ router.post('/', upload.single('file'), (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file uploaded' });
+    }
+
+    if (isLocalDemo) {
+      return res.status(200).json({
+        secure_url: `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
+        public_id: `local-${Date.now()}`,
+      });
     }
 
     // Use upload_stream for better reliability and performance

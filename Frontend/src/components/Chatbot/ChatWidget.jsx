@@ -12,10 +12,10 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 const SUGGESTIONS = [
-  { label: 'About HKCA', query: 'What is HKCA?' },
-  { label: 'Event Details', query: 'Give me event details' },
-  { label: 'How to Register?', query: 'How to register?' },
-  { label: 'President Message', query: 'Who is the President?' }
+  { label: 'About HKN Sarsa', query: 'What is HKN Sarsa?' },
+  { label: 'Location & Timings', query: 'Where is HKN Sarsa located?' },
+  { label: 'How to Register?', query: 'How can I register?' },
+  { label: 'Attendance & ID', query: 'How does attendance work?' }
 ];
 
 const ChatWidget = () => {
@@ -24,7 +24,7 @@ const ChatWidget = () => {
   const [chat, setChat] = useState([
     { 
       role: 'bot', 
-      text: 'Hello! I am your HKCA Assistant. Please select a question below or type your query.', 
+      text: 'Namaste! I am your HKN Sarsa Assistant. Please select a question below or type your query.', 
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       showSuggestions: true 
     }
@@ -60,7 +60,7 @@ const ChatWidget = () => {
     setIsTyping(true);
 
     try {
-      const response = await axios.post('https://hkca-1.onrender.com/api/chat', { message: textToSubmit });
+      const response = await axios.post(`${import.meta.env.VITE_CHATBOT_URL || 'http://localhost:5005'}/api/chat`, { message: textToSubmit });
 
       let finalOptions = response.data.options;
       
@@ -105,7 +105,7 @@ const ChatWidget = () => {
                   <RiRobot2Line size={26} />
                 </div>
                 <div>
-                  <h3 className="font-black uppercase tracking-tight text-sm">HKCA Assistant</h3>
+                  <h3 className="font-black uppercase tracking-tight text-sm">HKN Sarsa Assistant</h3>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <p className="text-[10px] text-blue-200 uppercase tracking-widest font-black">AI Powered</p>

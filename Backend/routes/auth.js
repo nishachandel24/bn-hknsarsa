@@ -5,17 +5,60 @@ const { protect } = require('../middleware/auth');
 const User = require('../models/User');
 const GlobalSettings = require('../models/GlobalSettings');
 const RegistrationCode = require('../models/RegistrationCode');
+const Event = require('../models/Event');
+const EventRegistration = require('../models/EventRegistration');
 const crypto = require('crypto');
+const { isLocalDemo } = require('../utils/runtime');
+const localStore = require('../utils/localStore');
+
+const createToken = (user) => jwt.sign(
+  { id: user._id },
+  process.env.JWT_SECRET || 'supersecretkey',
+  { expiresIn: '30d' }
+);
 
 // @desc    Register a new user (Athlete/Coach/Club)
 // @route   POST /api/auth/register
 // @access  Public
 router.post('/register', async (req, res, next) => {
-  const { username, email, password, role, clubInfo, personalInfo, guardianInfo, contactInfo, documents } = req.body;
+  const { username, email, password, role, clubInfo, personalInfo, guardianInfo, contactInfo, documents, eventId } = req.body;
 
   const allowedRoles = ['athlete', 'coach', 'club'];
   if (!role || !allowedRoles.includes(role)) {
     return res.status(400).json({ message: 'Invalid role selected. Please select Athlete, Coach, or Club.' });
+  }
+
+  if (isLocalDemo) {
+    const normalizedEmail = String(email || '').toLowerCase();
+    if (localStore.hasEmail(normalizedEmail)) {
+      return res.status(400).json({ message: 'Email already registered. Please use a different one or login.' });
+    }
+    if (localStore.hasUsername(username)) {
+      return res.status(400).json({ message: 'Username is already taken. Please choose another one.' });
+    }
+    if (eventId && !localStore.findEventById(eventId)) {
+      return res.status(400).json({ message: 'The selected event is no longer available.' });
+    }
+
+    const localUser = await localStore.createUser({
+      username,
+      email: normalizedEmail,
+      password,
+      role,
+      clubInfo,
+      personalInfo,
+      guardianInfo,
+      contactInfo,
+      documents,
+    });
+    const eventRegistration = eventId
+      ? localStore.registerForEvent({ eventId, userId: localUser._id, role })
+      : null;
+    return res.status(201).json({
+      ...localStore.publicUser(localUser),
+      eventRegistration,
+      token: createToken(localUser),
+    });
   }
 
   try {
@@ -124,6 +167,17 @@ router.post('/register', async (req, res, next) => {
       };
     }
 
+    let selectedEvent = null;
+    if (eventId) {
+      selectedEvent = await Event.findOne({ _id: eventId, status: 'published' });
+      if (!selectedEvent) {
+        return res.status(400).json({ message: 'The selected event is no longer available.' });
+      }
+      if (selectedEvent.registrationOpen === false || (selectedEvent.registrationDeadline && new Date() > new Date(selectedEvent.registrationDeadline))) {
+        return res.status(400).json({ message: 'Registration for the selected event is closed.' });
+      }
+    }
+
     const user = await User.create({
       username,
       email,
@@ -144,11 +198,24 @@ router.post('/register', async (req, res, next) => {
     }
 
     if (user) {
-      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'supersecretkey', { expiresIn: '30d' });
+      let eventRegistration = null;
+      if (selectedEvent) {
+        const eventPrice = selectedEvent.pricing?.[role] || 0;
+        eventRegistration = await EventRegistration.create({
+          event: selectedEvent._id,
+          user: user._id,
+          role,
+          status: eventPrice > 0 ? 'pending' : 'confirmed',
+          paymentStatus: eventPrice > 0 ? 'pending' : 'paid',
+          amountPaid: 0,
+        });
+      }
+
+      const token = createToken(user);
       // Return full user object for immediate profile access
       const userObj = user.toObject();
       delete userObj.password;
-      res.status(201).json({ ...userObj, token });
+      res.status(201).json({ ...userObj, eventRegistration, token });
     }
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -205,6 +272,15 @@ router.post('/login', async (req, res, next) => {
   const { username, password } = req.body; // Can be email or username
 
   try {
+    if (isLocalDemo) {
+      await localStore.ensureDemoUser();
+      const user = localStore.findByIdentity(username);
+      if (user && (await require('bcryptjs').compare(password, user.password))) {
+        return res.json({ ...localStore.publicUser(user), token: createToken(user) });
+      }
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
     const user = await User.findOne({
       $or: [{ username }, { email: username }]
     }).select('+password');
