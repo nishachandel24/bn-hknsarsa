@@ -14,7 +14,7 @@ Official full-stack web platform for **Handball Khel Nursery Sarsa (HKN Sarsa)**
 
 ## Key Features
 
-- **Registration & Member Profile:** Multi-step player registration with Blood Group, photo compression, container-level inline Edit/Save/Discard, and local demo fallback.
+- **Registration & Member Profile:** Multi-step player registration with Blood Group, photo compression, container-level Edit/Save/Discard, and local demo fallback.
 - **Dual-Sided ID Card & Scannable QR:** Vertical badge (Front + Back) with download/print support and a live QR code linking to `/players/<memberId>`.
 - **Privacy-Safe Public Community (`/players`):** Browse registered athletes without exposing private fields (phone, email, password, Aadhaar, DOB, age, blood group, or address).
 - **Geofence Attendance (`/attendance`):** Visible only to registered HKN Sarsa players. GPS + Haversine check (`150m` radius around `29.9308435, 76.6681908`) marks Present/Absent automatically with coach CSV export.
@@ -26,7 +26,7 @@ Official full-stack web platform for **Handball Khel Nursery Sarsa (HKN Sarsa)**
 
 1. **Backend (`http://localhost:5000`):** `cd Backend && npm install && npm run dev:local`
 2. **Chatbot (`http://localhost:5005`):** `cd Chatbot/backend && npm install`, add `GEMINI_API_KEY=your_key` to `Chatbot/backend/.env` (optional), then run `LOCAL_DEMO_MODE=true npm run dev`
-3. **Frontend (`http://localhost:5173`):** `cd Frontend && npm install && npm run dev` (use `npm run dev -- --host` to test QR scanning from a phone on the same Wi-Fi)
+3. **Frontend (`http://localhost:5173`):** `cd Frontend && npm install && npm run dev` (use `npm run dev -- --host` to test QR scanning on Wi-Fi)
 
 ## Environment Variables (Never Commit `.env`)
 
