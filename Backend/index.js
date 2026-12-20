@@ -42,7 +42,8 @@ app.use(cors({
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'http://localhost:5174', // Common alternative
-    process.env.FRONTEND_URL,
+    'https://bnhknsarsa.netlify.app',
+    process.env.FRONTEND_URL && process.env.FRONTEND_URL.replace(/\/$/, ''),
     'https://hkca.org.in',
     'https://www.hkca.org.in'
   ].filter(Boolean),

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.DEV
   ? '/api'
-  : (import.meta.env.VITE_API_URL || 'https://hkca.vercel.app/api');
+  : (import.meta.env.VITE_API_URL || 'https://bn-hknsarsa-backend.onrender.com/api');
 
 const api = axios.create({
   baseURL: API_URL,
