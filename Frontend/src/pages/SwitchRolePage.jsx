@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/apiConfig';
+import { useAuth } from '../context/AuthContext';
 
 const APPROVED_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
 
-export default function SwitchRolePage({ user, onUserUpdate, onLogout }) {
+export default function SwitchRolePage() {
+  const authCtx = useAuth() || {};
+  const user = authCtx.user;
+  const onLogout = authCtx.logout;
+  const onUserUpdate = authCtx.setUser || authCtx.updateUser;
   const navigate = useNavigate();
   const [targetRole, setTargetRole] = useState('athlete');
   const [submitting, setSubmitting] = useState(false);

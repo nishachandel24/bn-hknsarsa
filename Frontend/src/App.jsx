@@ -113,7 +113,7 @@ function App() {
                       <Route path="/terms-conditions" element={<PageTransition><TermsConditionsPage /></PageTransition>} />
                       <Route path="/refund-policy" element={<PageTransition><RefundPolicyPage /></PageTransition>} />
           <Route path="/verifications" element={<VerificationRequestsPage />} />
-          <Route path="/switch-role" element={<SwitchRolePage user={user} onUserUpdate={setUser} onLogout={handleLogout} />} />
+          <Route path="/switch-role" element={<SwitchRolePage />} />
         <Route path="/verification-pending" element={<VerificationPendingPage />} />
                         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
                               <Route path="/attendance" element={<AttendancePage />} />

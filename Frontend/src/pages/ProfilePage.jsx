@@ -237,6 +237,7 @@ const AchievementAddForm = ({ setFormData }) => {
   };
 
 
+  if (user?.role === 'visitor') { return <Navigate to="/players" replace />; }
   if (user && !['coach', 'owner', 'admin'].includes(user.role) && !user.isVerified && user.verificationStatus !== 'approved' && user.verificationStatus !== 'verified') {
     return (
       <VerificationPendingPage
