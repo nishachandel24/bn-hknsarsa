@@ -272,10 +272,10 @@ const RegisterWizard = () => {
       registerLocalUser({ email: form.email, password: form.password, registrationData })
       setRegistration(registrationData)
       setFormError('')
-      const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Opening your Profile & ID card.`
+      const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
       setConfirmation(msg)
       window.alert(msg)
-      navigate('/profile?tab=id-card')
+      navigate((form.role === 'coach' || form.role === 'owner') ? '/verifications' : '/login')
     } catch (err) {
       console.error('Registration error:', err)
       const serverMsg = err?.response?.data?.message || err?.message || 'Could not save registration. Please try again.'

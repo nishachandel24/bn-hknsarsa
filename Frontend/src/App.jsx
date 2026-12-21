@@ -1,3 +1,4 @@
+import VerificationRequestsPage from './pages/VerificationRequestsPage'
 import { Routes, Route } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AuthProvider } from './context/AuthContext'
@@ -109,6 +110,7 @@ function App() {
                       <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicyPage /></PageTransition>} />
                       <Route path="/terms-conditions" element={<PageTransition><TermsConditionsPage /></PageTransition>} />
                       <Route path="/refund-policy" element={<PageTransition><RefundPolicyPage /></PageTransition>} />
+          <Route path="/verifications" element={<VerificationRequestsPage />} />
                         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
                               <Route path="/attendance" element={<AttendancePage />} />
 </Routes>
