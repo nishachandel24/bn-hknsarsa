@@ -42,26 +42,27 @@ export default function HknSarsaHeader() {
   ];
 
   
+  const scrollToSection = (hashId) => {
+    const el = document.getElementById(hashId);
+    if (!el) return false;
+    const y = el.getBoundingClientRect().top + window.scrollY - 90;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    return true;
+  };
+
   const handleNavClick = (e, to) => {
     setMenuOpen(false);
     if (to && to.includes('#')) {
       const hashId = to.split('#')[1];
       e.preventDefault();
-      const scrollToEl = () => {
-        const el = document.getElementById(hashId);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
       if (window.location.pathname === '/') {
-        scrollToEl();
+        window.history.replaceState(null, '', `/#${hashId}`);
+        scrollToSection(hashId);
       } else {
-        navigate('/');
+        navigate(`/#${hashId}`);
         let tries = 0;
         const timer = setInterval(() => {
-          const el = document.getElementById(hashId);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            clearInterval(timer);
-          } else if (++tries > 20) {
+          if (scrollToSection(hashId) || ++tries > 25) {
             clearInterval(timer);
           }
         }, 100);
@@ -109,7 +110,7 @@ export default function HknSarsaHeader() {
               to={item.to}
               end={Boolean(item.end)}
               onClick={(e) => handleNavClick(e, item.to)}
-              className={({ isActive }) => `hkn-hdr-link${isActive ? ' active' : ''}`}
+              className={({ isActive }) => `hkn-hdr-link${item.to.includes('#') ? (window.location.hash === '#' + item.to.split('#')[1] ? ' active' : '') : (isActive && !window.location.hash ? ' active' : '')}`}
             >
               {item.label}
             </NavLink>
