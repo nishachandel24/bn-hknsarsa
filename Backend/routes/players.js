@@ -20,6 +20,7 @@ const toPublicPlayer = (u) => {
     category: u.role === 'coach' ? 'Coach' : 'Regular Player',
     isVerified: Boolean(u.isVerified),
     achievements: (u.achievements || []).map((a) => ({
+      _id: a._id ? String(a._id) : '',
       title: a.title || '',
       eventName: a.eventName || '',
       position: a.position || '',
@@ -32,6 +33,12 @@ const toPublicPlayer = (u) => {
       proofName: a.proofName || '',
       proofType: a.proofType || '',
       stamp: a.stamp || 'HKN SARSA',
+      likes: Number(a.likes || 0),
+      comments: Array.isArray(a.comments) ? a.comments.map((c) => ({
+        name: c.name || 'Supporter',
+        text: c.text || '',
+        createdAt: c.createdAt || null,
+      })) : [],
     })),
   };
 };
@@ -76,6 +83,47 @@ router.get('/:memberId', async (req, res) => {
     return res.json(toPublicPlayer(user));
   } catch (err) {
     return res.status(500).json({ message: 'Failed to load player profile', error: err.message });
+  }
+});
+
+// POST /api/players/:memberId/achievements/:index/like
+router.post('/:memberId/achievements/:index/like', async (req, res) => {
+  try {
+    const memberId = String(req.params.memberId || '').trim();
+    const idx = Number(req.params.index);
+    const user = await User.findOne({ memberId });
+    if (!user || !Array.isArray(user.achievements) || !user.achievements[idx]) {
+      return res.status(404).json({ message: 'Achievement not found' });
+    }
+    user.achievements[idx].likes = Number(user.achievements[idx].likes || 0) + 1;
+    await user.save();
+    return res.json({ likes: user.achievements[idx].likes });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to like achievement', error: err.message });
+  }
+});
+
+// POST /api/players/:memberId/achievements/:index/comment
+router.post('/:memberId/achievements/:index/comment', async (req, res) => {
+  try {
+    const memberId = String(req.params.memberId || '').trim();
+    const idx = Number(req.params.index);
+    const name = String(req.body?.name || 'Supporter').trim().slice(0, 60) || 'Supporter';
+    const text = String(req.body?.text || '').trim().slice(0, 400);
+    if (!text) return res.status(400).json({ message: 'Please write a comment.' });
+
+    const user = await User.findOne({ memberId });
+    if (!user || !Array.isArray(user.achievements) || !user.achievements[idx]) {
+      return res.status(404).json({ message: 'Achievement not found' });
+    }
+    if (!Array.isArray(user.achievements[idx].comments)) {
+      user.achievements[idx].comments = [];
+    }
+    user.achievements[idx].comments.push({ name, text, createdAt: new Date() });
+    await user.save();
+    return res.status(201).json({ comments: user.achievements[idx].comments });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to post comment', error: err.message });
   }
 });
 

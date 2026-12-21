@@ -151,6 +151,12 @@ const userSchema = new mongoose.Schema({
     proofName: String,
     proofType: String,
     stamp: { type: String, default: 'HKN SARSA' },
+    likes: { type: Number, default: 0 },
+    comments: [{
+      name: { type: String, default: 'Supporter' },
+      text: { type: String, required: true },
+      createdAt: { type: Date, default: Date.now },
+    }],
   }],
 }, { timestamps: true });
 
