@@ -109,7 +109,7 @@ const HknSarsaTraining = () => {
         <section className="hkn-training__routine" id="routine">
           <div className="hkn-training__container">
             <div className="hkn-training__section-heading"><div><p className="hkn-home__eyebrow"><span /> 03 / Daily schedule</p><h2>Small habits.<br /><em>Serious progress.</em></h2></div><p>A player’s routine balances physical preparation, school studies, tactical learning, and the discipline to show up consistently.</p></div>
-            <div className="hkn-training__routine-note"><RiTimeLine /><p><strong>For enrolled / selected nursery athletes only.</strong> Morning and evening training has a minimum expectation of 22 days each month. HKN Sarsa is strictly a sports training facility and does not offer academic schooling.</p></div>
+            <div className="hkn-training__routine-note"><RiTimeLine /><p><strong>For enrolled / selected nursery athletes only.</strong> Morning and evening training has a minimum expectation of 22 days each month HKN Sarsa is strictly a sports training facility and does not offer academic schooling.</p></div>
             <div className="hkn-training__routine-grid">{routine.map((item, index) => { const Icon = item.icon; return <article className="hkn-training__routine-card" key={item.title}><div className="hkn-training__routine-top"><span>0{index + 1}</span><Icon /></div><p className="hkn-training__routine-time">{item.time}</p><h3>{item.title}</h3><ul>{item.points.map((point) => <li key={point}><RiCheckLine />{point}</li>)}</ul></article> })}</div>
           </div>
         </section>

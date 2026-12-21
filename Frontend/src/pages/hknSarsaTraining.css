@@ -20,30 +20,3 @@
 .hkn-training__cta { position: relative; overflow: hidden; display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 40px; padding: 78px max(28px, calc((100% - 1184px) / 2)); color: #fff; background: var(--hkn-coral); }.hkn-training__cta::before { content: ""; position: absolute; width: 540px; height: 540px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; right: -160px; top: -280px; box-shadow: 0 0 0 34px rgba(255,255,255,.05), 0 0 0 68px rgba(255,255,255,.04); }.hkn-training__cta-mark { position: relative; z-index: 1; color: rgba(255,255,255,.18); font-family: "Outfit", sans-serif; font-size: 73px; font-weight: 900; letter-spacing: -.09em; transform: rotate(-10deg); }.hkn-training__cta h2 { position: relative; z-index: 1; margin: 0; font-family: "Outfit", sans-serif; font-size: clamp(43px, 5.4vw, 70px); letter-spacing: -.06em; line-height: .95; }.hkn-training__cta h2 em { color: var(--hkn-ink); font-style: normal; }.hkn-training__cta .hkn-home__eyebrow { position: relative; z-index: 1; margin-bottom: 17px; color: #ffe8e9; }.hkn-training__cta .hkn-home__eyebrow > span { background: var(--hkn-blue); }.hkn-training__cta > div:nth-child(2) > p:last-child { position: relative; z-index: 1; max-width: 500px; margin: 23px 0 0; color: #ffe5e7; font-size: 13px; line-height: 1.7; }.hkn-training__cta-actions { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }.hkn-training__cta-actions > a:not(.hkn-home__button) { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 @media (max-width: 980px) { .hkn-training__hero-inner { grid-template-columns: 1fr; max-width: 760px; gap: 38px; }.hkn-training__hero-copy { max-width: 680px; }.hkn-training__hero-art { width: min(100%, 620px); min-height: 360px; }.hkn-training__hero-art img { min-height: 360px; }.hkn-training__join { grid-template-columns: 1fr; max-width: 760px; }.hkn-training__join-copy { max-width: 650px; }.hkn-training__routine-grid { grid-template-columns: repeat(2, 1fr); }.hkn-training__provide-grid article, .hkn-training__provide-grid article:nth-child(4), .hkn-training__provide-grid article:nth-child(5) { grid-column: span 3; }.hkn-training__cta { grid-template-columns: 80px 1fr auto; }.hkn-training__cta-mark { font-size: 48px; } }
 @media (max-width: 700px) { .hkn-training__container, .hkn-training__hero-inner { width: min(100% - 40px, 680px); }.hkn-training__hero-inner { padding: 65px 0 75px; }.hkn-training__hero h1 { font-size: clamp(48px, 13vw, 72px); }.hkn-training__hero-copy > p:not(.hkn-home__eyebrow) { font-size: 13px; }.hkn-training__hero-actions { align-items: stretch; flex-direction: column; }.hkn-training__hero-actions .hkn-home__button, .hkn-training__hero-actions .hkn-home__text-link { width: fit-content; }.hkn-training__hero-note { margin-top: 37px; }.hkn-training__hero-art { min-height: 300px; }.hkn-training__hero-art img { min-height: 300px; }.hkn-training__join { padding-top: 75px; padding-bottom: 75px; }.hkn-training__levels, .hkn-training__routine-grid { grid-template-columns: 1fr; }.hkn-training__level { min-height: 370px; }.hkn-training__routine, .hkn-training__provide { padding-top: 75px; padding-bottom: 80px; }.hkn-training__section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }.hkn-training__section-heading h2 { font-size: clamp(48px, 13vw, 72px); }.hkn-training__routine-note { align-items: flex-start; margin-top: 35px; }.hkn-training__provide-grid { grid-template-columns: 1fr; margin-top: 35px; }.hkn-training__provide-grid article, .hkn-training__provide-grid article:nth-child(4), .hkn-training__provide-grid article:nth-child(5) { grid-column: auto; min-height: 0; }.hkn-training__cta { grid-template-columns: 1fr; gap: 22px; padding: 72px 20px; }.hkn-training__cta-mark { display: none; }.hkn-training__cta-actions { align-items: stretch; }.hkn-training__cta-actions .hkn-home__button, .hkn-training__cta-actions > a:not(.hkn-home__button) { width: fit-content; } }
-
-/* === HKN Sarsa Training Page Readability Floor === */
-.hkn-training p,
-.hkn-training li,
-.hkn-training__note,
-.hkn-training__enrollment p,
-.hkn-training__opportunity p,
-.hkn-training__card p,
-.hkn-training__card li,
-.hkn-training__schedule p,
-.hkn-training__schedule li,
-.hkn-training__routine p,
-.hkn-training__routine li {
-  font-size: clamp(14px, 1.05vw, 15.5px) !important;
-  line-height: 1.6 !important;
-}
-
-.hkn-training small,
-.hkn-training__eyebrow,
-.hkn-training__time,
-.hkn-training__label,
-.hkn-training__card span,
-.hkn-training__routine span,
-.hkn-training__schedule span {
-  font-size: max(12.5px, 0.85em) !important;
-  line-height: 1.5 !important;
-}
