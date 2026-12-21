@@ -161,3 +161,5 @@ const hknKnowledge = [
 ];
 
 module.exports = hknKnowledge;
+// Academic schooling clarification:
+// HKN Sarsa (Handball Khel Nursery Sarsa) is strictly a sports training facility and does not offer academic schooling.
