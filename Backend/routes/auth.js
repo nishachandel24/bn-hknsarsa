@@ -23,7 +23,11 @@ const createToken = (user) => jwt.sign(
 router.post('/register', async (req, res, next) => {
   const { username, email, password, role, clubInfo, personalInfo, guardianInfo, contactInfo, documents, eventId } = req.body;
 
-  const allowedRoles = ['athlete', 'coach', 'club'];
+  const OWNER_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
+  const allowedRoles = ['athlete', 'coach', 'club', 'owner'];
+  if (role === 'owner' && !OWNER_EMAILS.includes(String(email || '').trim().toLowerCase())) {
+    return res.status(403).json({ message: 'Owner registration is restricted to approved HKN Sarsa emails.' });
+  }
   if (!role || !allowedRoles.includes(role)) {
     return res.status(400).json({ message: 'Invalid role selected. Please select Athlete, Coach, or Club.' });
   }
