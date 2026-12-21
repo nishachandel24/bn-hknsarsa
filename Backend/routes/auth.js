@@ -25,8 +25,8 @@ router.post('/register', async (req, res, next) => {
 
   const OWNER_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
   const allowedRoles = ['athlete', 'coach', 'club', 'owner'];
-  if (role === 'owner' && !OWNER_EMAILS.includes(String(email || '').trim().toLowerCase())) {
-    return res.status(403).json({ message: 'Owner registration is restricted to approved HKN Sarsa emails.' });
+  if ((role === 'owner' || role === 'coach') && !OWNER_EMAILS.includes(String(email || '').trim().toLowerCase())) {
+    return res.status(403).json({ message: 'Coach and Owner registration is restricted to the two approved HKN Sarsa emails.' });
   }
   if (!role || !allowedRoles.includes(role)) {
     return res.status(400).json({ message: 'Invalid role selected. Please select Athlete, Coach, or Club.' });

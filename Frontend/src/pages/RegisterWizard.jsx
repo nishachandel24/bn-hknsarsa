@@ -272,7 +272,7 @@ const RegisterWizard = () => {
       if (form.role === 'coach' || form.role === 'owner') { registerLocalUser({ email: form.email, password: form.password, registrationData }) }
       setRegistration(registrationData)
       setFormError('')
-      const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
+      const msg = (form.role === 'coach' || form.role === 'owner') ? `Welcome ${displayName}! Your ${form.role === 'owner' ? 'Owner' : 'Coach'} account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
       setConfirmation(msg)
       window.alert(msg)
       if (form.role !== 'coach' && form.role !== 'owner') { localStorage.removeItem('token'); navigate('/verification-pending', { state: { status: 'pending', memberId: registrationData.memberId } }) } else { navigate('/verifications') }
