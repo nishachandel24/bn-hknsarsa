@@ -1,3 +1,4 @@
+import VerificationPendingPage from './VerificationPendingPage'
 import PlayerAchievementsManager from '../components/Achievements/PlayerAchievementsManager'
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -234,6 +235,18 @@ const AchievementAddForm = ({ setFormData }) => {
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
+
+
+  if (user && !['coach', 'owner', 'admin'].includes(user.role) && !user.isVerified && user.verificationStatus !== 'approved') {
+    return (
+      <VerificationPendingPage
+        status={user.verificationStatus === 'rejected' ? 'rejected' : 'pending'}
+        note={user.verificationNote || ''}
+        flaggedDocuments={user.flaggedDocuments || []}
+        memberId={user.memberId || ''}
+      />
+    )
+  }
 
   return (
     <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-50 border-2 border-indigo-100 rounded-[3rem] p-8 sm:p-12 space-y-8 relative overflow-hidden">
