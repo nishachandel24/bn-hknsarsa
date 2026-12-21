@@ -77,7 +77,7 @@ const HknSarsaIDCard = ({ registration, logo }) => {
         ? 'Owner'
         : (registration.eventName?.includes('Admission') ? 'Regular Player' : 'Event Player')
 
-  const dobRaw = registration.dob || registration.dateOfBirth || registration.date_of_birth || ''
+  const dobRaw = registration.dob || registration.personalInfo?.dob || registration.dateOfBirth || registration.date_of_birth || ''
   const dob = dobRaw ? String(dobRaw).split('T')[0].split('-').reverse().join('/') : '—'
   const fatherName = registration.fatherName || registration.father || registration.father_name || '—'
   const phone = registration.phone || registration.clubPhone || '+91 98964 50005'
@@ -85,7 +85,7 @@ const HknSarsaIDCard = ({ registration, logo }) => {
   const ageGender = [registration.age ? `${registration.age} yrs` : '', registration.gender || ''].filter(Boolean).join(' · ') || '—'
   const bloodGroup = registration.bloodGroup || registration.blood_group || '—'
   const memberId = registration.memberId || 'HKN-SARSA-ID'
-  let resolvedPhoto = registration.photo || registration.photoPreview || ''
+  let resolvedPhoto = registration.photo || registration.documents?.photo || registration.personalInfo?.photo || registration.photoPreview || ''
   if (!resolvedPhoto) {
     try {
       const latest = JSON.parse(window.localStorage.getItem('hknSarsaLatestRegistration') || 'null')
