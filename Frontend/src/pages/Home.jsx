@@ -122,7 +122,7 @@ const HknSarsaHome = () => {
             <button type="button" onClick={() => setSuccessMessage('')} aria-label="Dismiss message" style={{ background: 'transparent', border: 'none', color: '#ffffff', cursor: 'pointer', fontSize: '18px', lineHeight: 1 }}>×</button>
           </div>
         )}
-        <section id="meet-the-coach" className="hkn-home__hero" aria-labelledby="hkn-hero-title">
+        <section className="hkn-home__hero" aria-labelledby="hkn-hero-title">
           <div className="hkn-home__hero-grid">
             <div className="hkn-home__hero-copy">
               <p className="hkn-home__eyebrow"><span /> Join the handball journey</p>
@@ -228,7 +228,7 @@ const HknSarsaHome = () => {
           </div>
         </section>
 
-        <section className="hkn-home__trainer hkn-home__section" id="trainer">
+        <section className="hkn-home__trainer hkn-home__section" id="trainer" style={{ scrollMarginTop: "90px" }}>
           <div className="hkn-home__trainer-image-wrap">
             <div className="hkn-home__trainer-image-frame"><img src={trainerImage} alt="Rajender Kumar, HKN Sarsa trainer" /></div>
             <span className="hkn-home__trainer-number">04</span>

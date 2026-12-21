@@ -32,7 +32,7 @@ export default function HknSarsaHeader() {
     { label: 'Gallery', to: '/gallery' },
     { label: 'Players', to: '/players' },
     ...(isRegisteredPlayer ? [{ label: 'Attendance', to: '/attendance' }] : []),
-    { label: 'Coach', to: '/#meet-the-coach' },
+    { label: 'Coach', to: '/#trainer' },
     { label: 'Events', to: '/events' },
     { label: 'Training', to: '/training' },
     { label: 'Contact', to: '/contact' },
@@ -55,7 +55,16 @@ export default function HknSarsaHeader() {
         scrollToEl();
       } else {
         navigate('/');
-        setTimeout(scrollToEl, 250);
+        let tries = 0;
+        const timer = setInterval(() => {
+          const el = document.getElementById(hashId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            clearInterval(timer);
+          } else if (++tries > 20) {
+            clearInterval(timer);
+          }
+        }, 100);
       }
     }
   };
@@ -146,7 +155,6 @@ export default function HknSarsaHeader() {
               to={item.to}
               end={Boolean(item.end)}
               onClick={(e) => handleNavClick(e, item.to)}
-              onClick={() => setMenuOpen(false)}
               className={({ isActive }) => (isActive ? 'active' : '')}
             >
               {item.label}
