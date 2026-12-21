@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
+  followersCount: { type: Number, default: 0 },
   memberId: {
     type: String,
     unique: true,
@@ -150,6 +151,8 @@ const userSchema = new mongoose.Schema({
     proofUrl: String,
     proofName: String,
     proofType: String,
+    proofUrls: [{ type: String }],
+    taggedMembers: [{ type: String }],
     stamp: { type: String, default: 'HKN SARSA' },
     likes: { type: Number, default: 0 },
     comments: [{

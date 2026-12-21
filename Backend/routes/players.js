@@ -17,8 +17,9 @@ const toPublicPlayer = (u) => {
     villageCity: u.contactInfo?.address?.city || '',
     location: [u.contactInfo?.address?.city, u.contactInfo?.address?.district, u.contactInfo?.address?.state].filter(Boolean).join(', ') || 'Sarsa, Kurukshetra, Haryana',
     photo: u.documents?.photo || u.documents?.photograph || u.personalInfo?.photo || '',
-    category: u.role === 'coach' ? 'Coach' : 'Regular Player',
+    category: u.role === 'coach' ? 'Coach' : u.role === 'club' ? 'Club / Team' : 'Regular Player',
     isVerified: Boolean(u.isVerified),
+    followersCount: Number(u.followersCount || 0),
     achievements: (u.achievements || []).map((a) => ({
       _id: a._id ? String(a._id) : '',
       title: a.title || '',
@@ -30,8 +31,10 @@ const toPublicPlayer = (u) => {
       date: a.date || '',
       description: a.description || '',
       proofUrl: a.proofUrl || '',
+      proofUrls: Array.isArray(a.proofUrls) ? a.proofUrls.filter(Boolean) : [],
       proofName: a.proofName || '',
       proofType: a.proofType || '',
+      taggedMembers: Array.isArray(a.taggedMembers) ? a.taggedMembers.filter(Boolean) : [],
       stamp: a.stamp || 'HKN SARSA',
       likes: Number(a.likes || 0),
       comments: Array.isArray(a.comments) ? a.comments.map((c) => ({
@@ -52,8 +55,8 @@ router.get('/', async (req, res) => {
       return res.json(rawUsers.map(toPublicPlayer).filter((p) => p.memberId));
     }
 
-    const users = await User.find({ role: { $in: ['athlete', 'coach', 'user'] } })
-      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
+    const users = await User.find({ role: { $in: ['athlete', 'coach', 'club', 'user'] } })
+      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
       .sort({ createdAt: -1 })
       .lean();
 
@@ -76,13 +79,28 @@ router.get('/:memberId', async (req, res) => {
     }
 
     const user = await User.findOne({ memberId })
-      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
+      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
       .lean();
 
     if (!user) return res.status(404).json({ message: 'Player not found' });
     return res.json(toPublicPlayer(user));
   } catch (err) {
     return res.status(500).json({ message: 'Failed to load player profile', error: err.message });
+  }
+});
+
+// POST /api/players/:memberId/follow
+router.post('/:memberId/follow', async (req, res) => {
+  try {
+    const memberId = String(req.params.memberId || '').trim();
+    const action = req.body?.action === 'unfollow' ? -1 : 1;
+    const user = await User.findOne({ memberId });
+    if (!user) return res.status(404).json({ message: 'Player not found' });
+    user.followersCount = Math.max(0, Number(user.followersCount || 0) + action);
+    await user.save();
+    return res.json({ followersCount: user.followersCount });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update follow status', error: err.message });
   }
 });
 
