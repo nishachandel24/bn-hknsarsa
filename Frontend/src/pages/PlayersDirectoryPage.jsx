@@ -1,13 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RiArrowRightUpLine, RiMapPin2Line, RiTeamLine, RiTrophyLine, RiUserLine } from 'react-icons/ri'
-import { getPublicPlayers } from '../utils/publicPlayers'
+import { fetchPublicPlayers } from '../utils/publicPlayers'
 import './hknSarsaPlayers.css'
 
 const PlayersDirectoryPage = () => {
   const [search, setSearch] = useState('')
   const [genderFilter, setGenderFilter] = useState('All')
-  const players = useMemo(() => getPublicPlayers(), [])
+  const [players, setPlayers] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    fetchPublicPlayers()
+      .then((list) => { if (active) setPlayers(list) })
+      .catch((err) => {
+        console.error('Failed to load players from server:', err)
+        if (active) setPlayers([])
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()

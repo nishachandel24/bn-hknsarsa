@@ -1,53 +1,35 @@
-export const getPublicPlayers = () => {
-  try {
-    const rawUsers = JSON.parse(localStorage.getItem('hknSarsaUsers') || '[]')
-    const latest = JSON.parse(localStorage.getItem('hknSarsaLatestRegistration') || 'null')
+import api from '../api/apiConfig'
 
-    const toPublicRecord = (entry) => {
-      const reg = entry?.registration || entry
-      if (!reg) return null
-      const role = entry?.role || reg?.role || 'player'
-      if (role !== 'player') return null
-
-      const name =
-        reg.name ||
-        `${entry?.personalInfo?.firstName || ''} ${entry?.personalInfo?.lastName || ''}`.trim() ||
-        entry?.username ||
-        'HKN Sarsa Player'
-      const memberId = reg.memberId || `HKN-P-${String(entry?._id || 'DEMO').slice(-5).toUpperCase()}`
-      const locationParts = [
-        reg.villageCity || entry?.contactInfo?.address?.city || '',
-        reg.district || entry?.contactInfo?.address?.district || '',
-        reg.state || entry?.contactInfo?.address?.state || '',
-      ].filter(Boolean)
-
-      return {
-        memberId,
-        name,
-        role: 'Player',
-        gender: reg.gender || entry?.personalInfo?.gender || '',
-        villageCity: reg.villageCity || entry?.contactInfo?.address?.city || '',
-        location: locationParts.join(', ') || 'Sarsa, Kurukshetra, Haryana',
-        schoolName: reg.schoolName || '',
-        experience: reg.experience || 'Beginner',
-        eventName: reg.eventName || 'HKN Sarsa Regular Admission',
-        photo: reg.photo || entry?.documents?.photograph || '',
-        achievements: Array.isArray(entry?.achievements) ? entry.achievements : [],
-      }
-    }
-
-    const mapped = rawUsers.map(toPublicRecord).filter(Boolean)
-    const seen = new Set(mapped.map((p) => p.memberId))
-
-    if (latest) {
-      const latestRec = toPublicRecord(latest)
-      if (latestRec && !seen.has(latestRec.memberId)) {
-        mapped.unshift(latestRec)
-      }
-    }
-
-    return mapped
-  } catch {
-    return []
+const normalizePlayer = (p) => {
+  if (!p) return null
+  const locationParts = [p.villageCity || p.city || ''].filter(Boolean)
+  return {
+    memberId: p.memberId || '',
+    name: p.name || 'HKN Sarsa Player',
+    role: p.category || 'Player',
+    gender: p.gender || '',
+    villageCity: p.villageCity || p.city || '',
+    location: p.location || locationParts.join(', ') || 'Sarsa, Kurukshetra, Haryana',
+    schoolName: p.schoolName || '',
+    experience: p.experience || '',
+    eventName: p.eventName || 'HKN Sarsa Regular Admission',
+    photo: p.photo || '',
+    isVerified: Boolean(p.isVerified),
+    achievements: Array.isArray(p.achievements) ? p.achievements : [],
   }
 }
+
+export const fetchPublicPlayers = async () => {
+  const { data } = await api.get('/players')
+  const list = Array.isArray(data) ? data : []
+  return list.map(normalizePlayer).filter((p) => p && p.memberId)
+}
+
+export const fetchPublicPlayerById = async (memberId) => {
+  if (!memberId) return null
+  const { data } = await api.get(`/players/${encodeURIComponent(memberId)}`)
+  return normalizePlayer(data)
+}
+
+// Legacy sync fallback kept empty so stale localStorage records never show up
+export const getPublicPlayers = () => []

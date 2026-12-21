@@ -14,7 +14,9 @@ const toPublicPlayer = (u) => {
     name: fullName,
     gender: u.personalInfo?.gender || '',
     city: u.contactInfo?.address?.city || u.contactInfo?.address?.district || 'Sarsa',
-    photo: u.documents?.photograph || '',
+    villageCity: u.contactInfo?.address?.city || '',
+    location: [u.contactInfo?.address?.city, u.contactInfo?.address?.district, u.contactInfo?.address?.state].filter(Boolean).join(', ') || 'Sarsa, Kurukshetra, Haryana',
+    photo: u.documents?.photo || u.documents?.photograph || u.personalInfo?.photo || '',
     category: u.role === 'coach' ? 'Coach' : 'Regular Player',
     isVerified: Boolean(u.isVerified),
     achievements: (u.achievements || []).map((a) => ({
@@ -44,7 +46,7 @@ router.get('/', async (req, res) => {
     }
 
     const users = await User.find({ role: { $in: ['athlete', 'coach', 'user'] } })
-      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender contactInfo.address.city contactInfo.address.district documents.photograph achievements')
+      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
       .sort({ createdAt: -1 })
       .lean();
 
@@ -67,7 +69,7 @@ router.get('/:memberId', async (req, res) => {
     }
 
     const user = await User.findOne({ memberId })
-      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender contactInfo.address.city contactInfo.address.district documents.photograph achievements')
+      .select('memberId username role isVerified personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
       .lean();
 
     if (!user) return res.status(404).json({ message: 'Player not found' });
