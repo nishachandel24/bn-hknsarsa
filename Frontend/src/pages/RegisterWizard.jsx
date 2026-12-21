@@ -1,3 +1,4 @@
+import api from '../api/apiConfig'
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
 import { useMemo, useState } from 'react'
@@ -165,17 +166,110 @@ const RegisterWizard = () => {
     return ''
   }
   const next = () => { const error = validateStep(step); if (error) { setFormError(error); return } setStep((current) => Math.min(5, current + 1)) }
+  const uploadToCloudinary = async (file) => {
+    if (!file) return ''
+    const fd = new FormData()
+    fd.append('file', file)
+    const { data } = await api.post('/upload', fd)
+    return data?.secure_url || ''
+  }
   const submit = async (event) => {
     event.preventDefault()
     const error = validateStep(5)
     if (error) { setFormError(error); return }
     if (form.role === 'owner') { setOwnerUnlocked(true); setConfirmation('Owner registration successful. The owner workspace is now available below.'); setFormError(''); return }
-    let photoPreview = form.photoPreview
-    if (form.role === 'player' && form.photo && !photoPreview) {
-      try { photoPreview = await readFileAsDataUrl(form.photo) } catch { setFormError('The player photo could not be read. Please upload it again.'); return }
+    setFormError('')
+    try {
+      const [photoUrl, aadhaarFrontUrl, aadhaarBackUrl, birthCertUrl, familyIdUrl] = await Promise.all([
+        uploadToCloudinary(form.photo),
+        uploadToCloudinary(form.aadhaarFront),
+        uploadToCloudinary(form.aadhaarBack),
+        uploadToCloudinary(form.birthCertificate),
+        uploadToCloudinary(form.familyId),
+      ])
+      const apiRole = form.role === 'player' ? 'athlete' : form.role
+      const emailBase = (form.email || 'member').split('@')[0].replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase() || 'member'
+      const username = `${emailBase}_${Date.now().toString().slice(-4)}`
+      const phone = (form.phone || form.clubPhone || '').trim()
+      const fullAddress = [form.address, form.villageCity, form.district, form.state, form.pincode].filter(Boolean).join(', ')
+      const { data: savedUser } = await api.post('/auth/register', {
+        username,
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        role: apiRole,
+        personalInfo: {
+          fullName: displayName,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          dob: form.dob,
+          gender: form.gender,
+          bloodGroup: form.bloodGroup,
+          weight: form.weight,
+          fatherName: form.fatherName,
+          motherName: form.motherName,
+          schoolName: form.schoolName,
+          aadhaarNumber: form.aadhaarNumber || '',
+          phone,
+          photo: photoUrl || form.photoPreview || '',
+        },
+        contactInfo: {
+          phone,
+          email: form.email.trim().toLowerCase(),
+          address: fullAddress,
+          city: form.villageCity,
+          district: form.district,
+          state: form.state,
+          pincode: form.pincode,
+        },
+        guardianInfo: {
+          fatherName: form.fatherName,
+          motherName: form.motherName,
+        },
+        clubInfo: form.role === 'club' ? {
+          clubName: form.clubName,
+          contactPerson: form.clubContact,
+          phone: form.clubPhone,
+        } : undefined,
+        documents: {
+          photo: photoUrl || '',
+          aadhaarFront: aadhaarFrontUrl || '',
+          aadhaarBack: aadhaarBackUrl || '',
+          birthCertificate: birthCertUrl || '',
+          familyId: familyIdUrl || '',
+        },
+      })
+      if (savedUser?.token) localStorage.setItem('token', savedUser.token)
+      const registrationData = {
+        memberId: savedUser?.memberId || makeMemberId(form.role),
+        role: form.role,
+        name: displayName,
+        age: form.age,
+        dob: form.dob,
+        fatherName: form.fatherName,
+        motherName: form.motherName,
+        bloodGroup: form.bloodGroup,
+        weight: form.weight,
+        gender: form.gender,
+        phone,
+        villageCity: form.villageCity,
+        schoolName: form.schoolName,
+        address: fullAddress,
+        eventName: form.role === 'player' && form.purpose === 'event' ? selectedEvent.label : form.role === 'player' ? 'HKN Sarsa Regular Admission' : form.role === 'coach' ? 'HKN Sarsa Coach Registration' : 'HKN Sarsa Club / Team Registration',
+        photo: photoUrl || form.photoPreview || '',
+        submittedAt: new Date().toISOString(),
+      }
+      registerLocalUser({ email: form.email, password: form.password, registrationData })
+      setRegistration(registrationData)
+      setFormError('')
+      const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Opening your Profile & ID card.`
+      setConfirmation(msg)
+      window.alert(msg)
+      navigate('/profile?tab=id-card')
+    } catch (err) {
+      console.error('Registration error:', err)
+      const serverMsg = err?.response?.data?.message || err?.message || 'Could not save registration. Please try again.'
+      setFormError(serverMsg)
     }
-    const registrationData = { memberId: makeMemberId(form.role), role: form.role, name: displayName, age: form.age, dob: form.dob, fatherName: form.fatherName, motherName: form.motherName, bloodGroup: form.bloodGroup, weight: form.weight, gender: form.gender, phone: form.phone || form.clubPhone, villageCity: form.villageCity, schoolName: form.schoolName, address: [form.address, form.villageCity, form.district, form.state, form.pincode].filter(Boolean).join(', '), eventName: form.role === 'player' && form.purpose === 'event' ? selectedEvent.label : form.role === 'player' ? 'HKN Sarsa Regular Admission' : form.role === 'coach' ? 'HKN Sarsa Coach Registration' : 'HKN Sarsa Club / Team Registration', photo: photoPreview, submittedAt: new Date().toISOString() }
-    try { registerLocalUser({ email: form.email, password: form.password, registrationData }); setRegistration(registrationData); setFormError(''); const msg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Opening your Profile & ID card.`; setConfirmation(msg); window.alert(msg); navigate('/profile?tab=id-card') } catch (err) { console.error(err); setFormError('Could not save registration. Please try again.') }
   }
   const handleLogout = async () => { await logout(); setMenuOpen(false); navigate('/') }
   const registerViaWhatsApp = () => { const message = ['Hello HKN Sarsa, I want to register.', `Role: ${form.role}`, `Name: ${displayName || 'Not provided'}`, `Age: ${form.age || 'Not provided'}`, `Gender: ${form.gender || 'Not provided'}`, `Village / City: ${form.villageCity || 'Not provided'}`, `Phone: ${form.phone || form.clubPhone || 'Not provided'}`, `Event: ${form.role === 'player' && form.purpose === 'event' ? selectedEvent?.label : 'Regular admission'}`, 'I will attach Aadhaar proof in WhatsApp for manual verification.'].join('\n'); window.open(`https://wa.me/919896450005?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }

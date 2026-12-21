@@ -42,7 +42,7 @@ const userSchema = new mongoose.Schema({
     bloodGroup: String,
     aadhaarNumber: {
       type: String,
-      required: [true, 'Please provide your Aadhaar number'],
+      required: false, default: '',
       match: [/^\d{12}$/, 'Aadhaar number must be exactly 12 digits']
     },
   },
@@ -76,11 +76,11 @@ const userSchema = new mongoose.Schema({
     dobProof: String,
     aadhaarFront: {
       type: String,
-      required: [true, 'Please upload Aadhaar card front image'],
+      required: false, default: '',
     },
     aadhaarBack: {
       type: String,
-      required: [true, 'Please upload Aadhaar card back image'],
+      required: false, default: '',
     },
     idProof: String,
     addressProof: String,
