@@ -452,4 +452,76 @@ router.post('/forgot-password-reset', async (req, res, next) => {
   }
 });
 
+
+// POST /api/auth/convert-role - convert Visitor (or upgrade role) following exact role rules
+router.post('/convert-role', async (req, res) => {
+  try {
+    const jwtLib = require('jsonwebtoken');
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    if (!token) return res.status(401).json({ error: 'Authentication required' });
+
+    const decoded = jwtLib.verify(token, process.env.JWT_SECRET || 'secret');
+    const userId = decoded?.id || decoded?._id || decoded?.userId;
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const { targetRole, personalInfo, contactInfo, documents } = req.body || {};
+    const nextRole = String(targetRole || '').trim().toLowerCase();
+    const allowedRoles = ['athlete', 'coach', 'owner'];
+    if (!allowedRoles.includes(nextRole)) {
+      return res.status(400).json({ error: 'Invalid target role. Choose athlete, coach, or owner.' });
+    }
+
+    const APPROVED = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
+    const userEmail = String(user.email || '').trim().toLowerCase();
+
+    // Coach & Owner restricted strictly to the 2 approved HKN Sarsa emails
+    if ((nextRole === 'coach' || nextRole === 'owner') && !APPROVED.includes(userEmail)) {
+      return res.status(403).json({
+        error: 'Coach and Owner access is restricted only to the two approved HKN Sarsa accounts.'
+      });
+    }
+
+    const update = { role: nextRole };
+
+    if (nextRole === 'coach' || nextRole === 'owner') {
+      update.verificationStatus = 'approved';
+      update.verificationNote = '';
+      update.flaggedDocuments = [];
+    } else if (nextRole === 'athlete') {
+      update.verificationStatus = 'pending';
+      update.verificationNote = '';
+      update.flaggedDocuments = [];
+      if (personalInfo && typeof personalInfo === 'object') {
+        update.personalInfo = { ...(user.personalInfo?.toObject ? user.personalInfo.toObject() : user.personalInfo || {}), ...personalInfo };
+      }
+      if (contactInfo && typeof contactInfo === 'object') {
+        update.contactInfo = { ...(user.contactInfo?.toObject ? user.contactInfo.toObject() : user.contactInfo || {}), ...contactInfo };
+      }
+      if (documents && typeof documents === 'object') {
+        update.documents = { ...(user.documents?.toObject ? user.documents.toObject() : user.documents || {}), ...documents };
+      }
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      user._id,
+      { $set: update },
+      { new: true, runValidators: false }
+    ).select('-password');
+
+    res.json({
+      ok: true,
+      user: updated,
+      requiresVerification: nextRole === 'athlete',
+      message: nextRole === 'athlete'
+        ? 'Your player conversion request has been submitted for Coach/Owner verification.'
+        : `Your role has been updated to ${nextRole}.`
+    });
+  } catch (err) {
+    console.error('Convert role error:', err);
+    res.status(500).json({ error: err.message || 'Failed to convert role' });
+  }
+});
+
 module.exports = router;

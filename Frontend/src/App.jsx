@@ -1,3 +1,4 @@
+import SwitchRolePage from './pages/SwitchRolePage';
 import VerificationPendingPage from './pages/VerificationPendingPage'
 import VerificationRequestsPage from './pages/VerificationRequestsPage'
 import { Routes, Route } from 'react-router-dom'
@@ -112,7 +113,8 @@ function App() {
                       <Route path="/terms-conditions" element={<PageTransition><TermsConditionsPage /></PageTransition>} />
                       <Route path="/refund-policy" element={<PageTransition><RefundPolicyPage /></PageTransition>} />
           <Route path="/verifications" element={<VerificationRequestsPage />} />
-          <Route path="/verification-pending" element={<VerificationPendingPage />} />
+          <Route path="/switch-role" element={<SwitchRolePage user={user} onUserUpdate={setUser} onLogout={handleLogout} />} />
+        <Route path="/verification-pending" element={<VerificationPendingPage />} />
                         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
                               <Route path="/attendance" element={<AttendancePage />} />
 </Routes>

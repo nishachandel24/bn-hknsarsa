@@ -36,6 +36,7 @@ export default function HknSarsaHeader() {
     { label: 'Events', to: '/events' },
     { label: 'Training', to: '/training' },
     { label: 'Contact', to: '/contact' },
+    ...(user && user.role === 'visitor' ? [{ label: 'Switch Role', to: '/switch-role' }] : []),
     ...(user && (['coach', 'owner', 'admin'].includes(user.role) || ['hknsarsa@gmail.com', 'nisha070706@gmail.com'].includes(String(user?.email || '').toLowerCase())) ? [{ label: 'Verifications', to: '/verifications' }] : []),
     ...(user && user.role !== 'owner' ? [{ label: 'Profile', to: '/profile?tab=id-card' }] : []),
   ];
