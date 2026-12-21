@@ -215,7 +215,13 @@ const RegisterWizard = () => {
         contactInfo: {
           phone,
           email: form.email.trim().toLowerCase(),
-          address: fullAddress,
+          address: {
+            street: form.address || fullAddress,
+            city: form.villageCity || '',
+            district: form.district || '',
+            state: form.state || '',
+            pincode: form.pincode || '',
+          },
           city: form.villageCity,
           district: form.district,
           state: form.state,
