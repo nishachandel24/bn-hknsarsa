@@ -51,22 +51,24 @@ router.get('/', protect, requireReviewer, async (req, res) => {
 // POST /api/verifications/:userId/approve
 router.post('/:userId/approve', protect, requireReviewer, async (req, res) => {
   try {
-    const user = await User.findById(req.params.userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    user.isVerified = true;
-    user.verificationStatus = 'approved';
-    user.verificationNote = '';
-    user.flaggedDocuments = [];
-    user.verifiedByName = reviewerName(req.user);
-    user.verifiedAt = new Date();
-    await user.save();
-
-    const out = user.toObject();
-    delete out.password;
-    return res.json({ message: 'Player verified successfully.', user: out });
+    const updated = await User.findByIdAndUpdate(
+      req.params.userId,
+      {
+        $set: {
+          isVerified: true,
+          verificationStatus: 'verified',
+          verificationNote: '',
+          flaggedDocuments: [],
+          verifiedByName: reviewerName(req.user),
+          verifiedAt: new Date(),
+        },
+      },
+      { new: true, runValidators: false }
+    ).select('-password');
+    if (!updated) return res.status(404).json({ message: 'User not found' });
+    return res.json({ message: 'Player verified successfully.', user: updated });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to approve user', error: err.message });
+    return res.status(500).json({ message: `Failed to approve user: ${err.message}` });
   }
 });
 
@@ -82,22 +84,24 @@ router.post('/:userId/reject', protect, requireReviewer, async (req, res) => {
       return res.status(400).json({ message: 'Please select wrong document(s) or write a rejection reason.' });
     }
 
-    const user = await User.findById(req.params.userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    user.isVerified = false;
-    user.verificationStatus = 'rejected';
-    user.verificationNote = reason;
-    user.flaggedDocuments = flaggedDocuments;
-    user.verifiedByName = reviewerName(req.user);
-    user.verifiedAt = new Date();
-    await user.save();
-
-    const out = user.toObject();
-    delete out.password;
-    return res.json({ message: 'Verification cancelled with feedback.', user: out });
+    const updated = await User.findByIdAndUpdate(
+      req.params.userId,
+      {
+        $set: {
+          isVerified: false,
+          verificationStatus: 'rejected',
+          verificationNote: reason,
+          flaggedDocuments,
+          verifiedByName: reviewerName(req.user),
+          verifiedAt: new Date(),
+        },
+      },
+      { new: true, runValidators: false }
+    ).select('-password');
+    if (!updated) return res.status(404).json({ message: 'User not found' });
+    return res.json({ message: 'Verification cancelled with feedback.', user: updated });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to reject user', error: err.message });
+    return res.status(500).json({ message: `Failed to reject user: ${err.message}` });
   }
 });
 

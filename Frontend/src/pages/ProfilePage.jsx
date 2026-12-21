@@ -237,7 +237,7 @@ const AchievementAddForm = ({ setFormData }) => {
   };
 
 
-  if (user && !['coach', 'owner', 'admin'].includes(user.role) && !user.isVerified && user.verificationStatus !== 'approved') {
+  if (user && !['coach', 'owner', 'admin'].includes(user.role) && !user.isVerified && user.verificationStatus !== 'approved' && user.verificationStatus !== 'verified') {
     return (
       <VerificationPendingPage
         status={user.verificationStatus === 'rejected' ? 'rejected' : 'pending'}
