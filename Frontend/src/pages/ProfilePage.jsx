@@ -238,19 +238,30 @@ const AchievementAddForm = ({ setFormData }) => {
 
 
   if (user?.role === 'visitor') { return <Navigate to="/players" replace />; }
-  if (user && !['coach', 'owner', 'admin'].includes(user.role) && !user.isVerified && user.verificationStatus !== 'approved' && user.verificationStatus !== 'verified') {
-    return (
-      <VerificationPendingPage
-        status={user.verificationStatus === 'rejected' ? 'rejected' : 'pending'}
-        note={user.verificationNote || ''}
-        flaggedDocuments={user.flaggedDocuments || []}
-        memberId={user.memberId || ''}
-      />
-    )
-  }
+  const isUnverifiedPlayer = Boolean(
+    user &&
+    !['coach', 'owner', 'admin', 'visitor'].includes(user.role) &&
+    !user.isVerified &&
+    user.verificationStatus !== 'approved' &&
+    user.verificationStatus !== 'verified'
+  );
 
   return (
     <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-50 border-2 border-indigo-100 rounded-[3rem] p-8 sm:p-12 space-y-8 relative overflow-hidden">
+      {isUnverifiedPlayer && (
+        <div style={{
+          maxWidth: '1100px', margin: '16px auto 0', padding: '14px 20px',
+          borderRadius: '14px',
+          background: user?.verificationStatus === 'rejected' ? '#fef2f2' : '#fffbeb',
+          border: `1px solid ${user?.verificationStatus === 'rejected' ? '#fecaca' : '#fde68a'}`,
+          color: user?.verificationStatus === 'rejected' ? '#b91c1c' : '#92400e',
+          fontSize: '14px', fontWeight: 600
+        }}>
+          {user?.verificationStatus === 'rejected'
+            ? `Verification Rejected — Please review flagged details${user?.verificationNote ? ': ' + user.verificationNote : '.'}`
+            : 'Verification Pending — Read-Only View. You can view your profile here, but editing, managing achievements, and downloading your ID card are locked until the Coach/Owner confirms verification.'}
+        </div>
+      )}
       <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-200/30 rounded-full blur-3xl -mr-16 -mt-16" />
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-200/30 rounded-full blur-3xl -ml-16 -mb-16" />
 
@@ -868,7 +879,7 @@ return (
             <div className="bg-white rounded-[2.5rem] p-8 lg:p-12 shadow-2xl shadow-slate-200/40 border border-slate-100 min-h-[600px]">
               {activeTab === 'id-card' && idCardRegistration && (
                 <div className="hkn-profile-id-embed animate-in fade-in duration-500">
-                  <HknSarsaIDCard registration={idCardRegistration} logo={logo} />
+                  <HknSarsaIDCard canDownload={!isUnverifiedPlayer} registration={idCardRegistration} logo={logo} />
                 </div>
               )}
               
@@ -1642,7 +1653,7 @@ return (
               )}
 
               {activeTab === 'achievements' && (
-                <PlayerAchievementsManager user={user} />
+                isUnverifiedPlayer ? <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '12px', color: '#64748b', fontSize: '14px' }}>Achievements management is locked until your registration is verified by the Coach/Owner.</div> : <PlayerAchievementsManager user={user} />
               )}
             </div>
           </div>

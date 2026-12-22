@@ -1,3 +1,45 @@
+
+const sendApprovalEmail = async (toEmail, playerName, memberId) => {
+  try {
+    const user = process.env.SMTP_USER || process.env.EMAIL_USER || process.env.GMAIL_USER;
+    const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS || process.env.GMAIL_PASS;
+    if (!user || !pass || !toEmail) return false;
+    let nodemailer;
+    try { nodemailer = require('nodemailer'); } catch { return false; }
+
+    const transporter = process.env.SMTP_HOST
+      ? nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT) === 465,
+          auth: { user, pass }
+        })
+      : nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user, pass }
+        });
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM || `"HKN Sarsa" <${user}>`,
+      to: toEmail,
+      subject: 'Your HKN Sarsa Registration is Approved!',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;">
+          <h2 style="color:#0f2f46;margin-top:0;">Congratulations, ${playerName}!</h2>
+          <p style="color:#334155;font-size:15px;">Your HKN Sarsa registration profile has been <strong>verified and approved</strong> by the Coach/Owner.</p>
+          ${memberId ? `<p style="color:#0f4c81;font-weight:bold;">Member ID: ${memberId}</p>` : ''}
+          <p style="color:#334155;font-size:14px;">You can now manage your profile, add achievements, appear in the Players directory, and download your official ID card.</p>
+          <a href="https://bnhknsarsa.netlify.app/profile" style="display:inline-block;margin-top:12px;padding:10px 20px;background:#0f2f46;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;">Open My Profile</a>
+        </div>
+      `
+    });
+    return true;
+  } catch (err) {
+    console.warn('Approval email failed:', err.message);
+    return false;
+  }
+};
+
 const express = require('express');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
@@ -66,7 +108,25 @@ router.post('/:userId/approve', protect, requireReviewer, async (req, res) => {
       { new: true, runValidators: false }
     ).select('-password');
     if (!updated) return res.status(404).json({ message: 'User not found' });
-    return res.json({ message: 'Player verified successfully.', user: updated });
+    return     // Notify player in-app & via email
+    let emailSent = false;
+    try {
+      const Notification = require('../models/Notification');
+      if (user?._id) {
+        await Notification.create({
+          recipient: user._id,
+          recipientMemberId: user.memberId || '',
+          actorName: 'HKN Sarsa Coach/Owner',
+          actorRole: 'coach',
+          type: 'verification',
+          message: 'Your registration has been verified and approved! You can now manage your profile and download your ID card.'
+        });
+      }
+    } catch (e) { console.warn('Approval notification error:', e.message); }
+    try {
+      emailSent = await sendApprovalEmail(user?.email, user?.personalInfo?.fullName || user?.username || 'Player', user?.memberId || '');
+    } catch {}
+    res.json({ message: 'Player verified successfully.', user: updated });
   } catch (err) {
     return res.status(500).json({ message: `Failed to approve user: ${err.message}` });
   }

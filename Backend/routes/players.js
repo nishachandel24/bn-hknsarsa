@@ -55,7 +55,8 @@ router.get('/', async (req, res) => {
       return res.json(rawUsers.map(toPublicPlayer).filter((p) => p.memberId));
     }
 
-    const users = await User.find({ role: { $in: ['athlete', 'user'] } })
+    const users = await User.find({ role: { $in: ['athlete', 'user'] },
+      $or: [{ isVerified: true }, { verificationStatus: { $in: ['approved', 'verified'] } }] })
       .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
       .sort({ createdAt: -1 })
       .lean();
