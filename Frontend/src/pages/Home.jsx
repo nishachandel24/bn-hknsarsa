@@ -1,3 +1,4 @@
+import HomeMasonryGallery from '../components/Home/HomeMasonryGallery';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
 import { useEffect, useState } from 'react'
@@ -214,7 +215,7 @@ const HknSarsaHome = () => {
             <div><div className="hkn-home__section-label">02 / In the arena</div><h2>Small steps.<br /><em>Big moments.</em></h2></div>
             <p>Every medal, match, and shared celebration is proof that consistent support can change the direction of a young athlete&apos;s life.</p>
           </div>
-          <div className="hkn-home__gallery">{achievementImages.map((image) => <figure key={image.src} className={`hkn-home__gallery-item ${image.className}`}><img src={image.src} alt={image.alt} loading="lazy" /><figcaption><span>{image.label}</span><RiArrowRightUpLine /></figcaption></figure>)}</div>
+          <HomeMasonryGallery images={achievementImages} />
           <div className="hkn-home__gallery-footer"><p>Explore achievements, training moments, team photos, and certificates.</p><Link to="/gallery" className="hkn-home__gallery-cta">View full gallery <RiArrowRightUpLine /></Link></div>
         </section>
 
