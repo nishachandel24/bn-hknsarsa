@@ -1,3 +1,4 @@
+import KhelMahakumbhSection from '../components/Events/KhelMahakumbhSection';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
 import { useState } from 'react'
@@ -159,7 +160,9 @@ const HknSarsaEvents = () => {
             ))}
           </div>
         </section>
-      </main>
+      
+      <KhelMahakumbhSection />
+    </main>
 
       <HknSarsaFooter />
     </div>
