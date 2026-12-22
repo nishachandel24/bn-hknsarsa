@@ -54,26 +54,12 @@ const HknSarsaAbout = () => {
             <p className="hkn-home__eyebrow"><span /> About HKN Sarsa</p>
             <h1>More than a team.<br /><em>A place to grow.</em></h1>
             <p>HKN Sarsa is a grassroots handball nursery where young athletes find coaching, confidence, and a community that believes in them.</p>
-            <a className="hkn-home__button hkn-home__button--bright" href="#story">Explore our story <RiArrowRightUpLine /></a>
+            <a className="hkn-home__button hkn-home__button--bright" to="/register">Explore our story <RiArrowRightUpLine /></a>
           </div>
           <div className="hkn-about__hero-mark">HKN<br />SARSA</div>
         </section>
 
-        <section className="hkn-about__intro hkn-about__container" id="story">
-          <div className="hkn-about__intro-art">
-            <img className="hkn-about__intro-main" src={trainingTwo} alt="HKN Sarsa athletes practicing handball" />
-            <img className="hkn-about__intro-float" src={achievementNine} alt="HKN Sarsa athletes and coaches together" />
-            <span className="hkn-about__image-label">HKN SARSA · THE JOURNEY</span>
-          </div>
-          <div className="hkn-about__copy">
-            <p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> Join the Handball Khel Nursery</p>
-            <h2>Handball builds<br /><em>more than players.</em></h2>
-            <p>At HKN Sarsa, we’re more than just a handball club—we’re a community that celebrates the sport and the athletes who play it.</p>
-            <p>Whether you’re looking to compete, develop new skills, or be part of an exciting journey, there’s a place for you with us.</p>
-            <Link className="hkn-about__text-link" to="/register" reloadDocument>Join the academy <RiArrowRightUpLine /></Link>
-          </div>
-        </section>
-                <style>{`
+        <style>{`
           .hkn-about__impact--clean {
             padding-top: 48px !important;
             padding-bottom: 0 !important;
