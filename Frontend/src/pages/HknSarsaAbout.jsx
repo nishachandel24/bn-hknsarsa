@@ -73,7 +73,85 @@ const HknSarsaAbout = () => {
             <Link className="hkn-about__text-link" to="/register" reloadDocument>Join the academy <RiArrowRightUpLine /></Link>
           </div>
         </section>
-        </main>
+                <style>{`
+          .hkn-about__impact--clean {
+            padding-top: 48px !important;
+            padding-bottom: 0 !important;
+            background: #0b1421 !important;
+          }
+          .hkn-about__impact--clean .hkn-about__highlights,
+          .hkn-about__impact--clean .hkn-about__proof {
+            background: transparent !important;
+            padding-top: 0 !important;
+            padding-bottom: 42px !important;
+          }
+          .hkn-about__impact--clean article {
+            background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03)) !important;
+            border: 1px solid rgba(255,255,255,0.14) !important;
+            border-radius: 18px !important;
+            color: #f8fafc !important;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.28) !important;
+          }
+          .hkn-about__impact--clean article svg {
+            color: #f7d229 !important;
+          }
+          .hkn-about__impact--clean article strong {
+            color: #ffffff !important;
+          }
+          .hkn-about__impact--clean article span {
+            color: #cbd5e1 !important;
+          }
+          .hkn-about__impact--clean .hkn-about__stats,
+          .hkn-about__impact .hkn-about__stats {
+            background: linear-gradient(135deg, #0d2642 0%, #10375c 100%) !important;
+            border-top: 1px solid rgba(255,255,255,0.12) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+          }
+          .hkn-about__impact--clean .hkn-about__stats > *,
+          .hkn-about__impact .hkn-about__stats > * {
+            border-color: rgba(255,255,255,0.12) !important;
+          }
+          .hkn-about__impact--clean .hkn-about__stats svg,
+          .hkn-about__impact .hkn-about__stats svg {
+            color: #38bdf8 !important;
+          }
+          .hkn-about__impact--clean .hkn-about__stats strong,
+          .hkn-about__impact .hkn-about__stats strong {
+            color: #ffffff !important;
+          }
+          .hkn-about__impact--clean .hkn-about__stats strong span,
+          .hkn-about__impact .hkn-about__stats strong span {
+            color: #f7d229 !important;
+          }
+        `}</style>
+        <section className="hkn-about__impact">
+          <div className="hkn-about__container hkn-about__impact-top">
+            <div className="hkn-about__impact-copy">
+              <p className="hkn-home__eyebrow"><span /> Our impact</p>
+              <h2>Experience that<br /><em>creates opportunity.</em></h2>
+              <p>HKN Sarsa’s journey is built on consistent coaching, community support, and a commitment to helping young athletes move forward.</p>
+            </div>
+
+            <div className="hkn-about__impact-collage">
+              <img className="hkn-about__impact-image hkn-about__impact-image--main" src={achievementTwo} alt="HKN Sarsa athletes and coaches celebrating together" />
+              <img className="hkn-about__impact-image hkn-about__impact-image--float" src={achievementSix} alt="HKN Sarsa athletes taking part in an outdoor handball event" />
+              <div className="hkn-about__impact-badge"><strong>100<span>+</span></strong><small>young athletes<br />reached</small></div>
+            </div>
+          </div>
+
+          <div className="hkn-about__container hkn-about__impact-highlights">
+            <article><RiLeafLine /><div><strong>Over 30 Years of Experience</strong><span>Building a stronger sporting community</span></div></article>
+            <article><RiSunLine /><div><strong>1000+ Successful</strong><span>Players and sporting journeys supported</span></div></article>
+          </div>
+
+          <div className="hkn-about__stats">
+            <div><RiTeamLine /><strong>5,000<span>+</span></strong><small>Qualified Staff</small></div>
+            <div><RiBuildingLine /><strong>700<span>+</span></strong><small>Best Player Team</small></div>
+            <div><RiEarthLine /><strong>245<span>+</span></strong><small>Full Day Session</small></div>
+            <div><RiTrophyLine /><strong>648<span>+</span></strong><small>International Awards</small></div>
+          </div>
+        </section>
+      </main>
 
       <HknSarsaFooter />
     </div>
