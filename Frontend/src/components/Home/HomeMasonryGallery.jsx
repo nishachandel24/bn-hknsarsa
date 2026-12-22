@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RiArrowRightUpLine, RiAwardLine, RiGroupLine, RiMedalLine, RiTrophyLine } from 'react-icons/ri';
+import { RiArrowLeftLine, RiArrowRightLine, RiArrowRightUpLine, RiAwardLine, RiCloseLine, RiGroupLine, RiMedalLine, RiTrophyLine } from 'react-icons/ri';
 
 const HIGHLIGHTS = [
   { icon: RiTrophyLine, label: 'State & District Championships' },
@@ -28,6 +28,8 @@ export default function HomeMasonryGallery({ images = [] }) {
 
   if (!Array.isArray(images) || images.length === 0) return null;
 
+  const current = lightboxIndex !== null ? images[lightboxIndex] : null;
+
   return (
     <div className="hkn-mg-wrap">
       <style>{`
@@ -48,7 +50,6 @@ export default function HomeMasonryGallery({ images = [] }) {
           color: #e2e8f0;
           font-size: 13px;
           font-weight: 500;
-          letter-spacing: 0.01em;
         }
         .hkn-mg-grid {
           column-count: 3;
@@ -70,7 +71,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           background: #0b192c;
           cursor: pointer;
           box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
-          transition: transform 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+          transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
         .hkn-mg-card:hover {
           transform: translateY(-4px);
@@ -81,7 +82,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           width: 100%;
           height: auto;
           display: block;
-          transition: transform 0.48s ease;
+          transition: transform 0.45s ease;
         }
         .hkn-mg-card:hover img {
           transform: scale(1.05);
@@ -108,6 +109,71 @@ export default function HomeMasonryGallery({ images = [] }) {
         }
         .hkn-mg-card:hover .hkn-mg-cap svg {
           transform: translate(3px, -3px);
+        }
+        .hkn-lb-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 99999;
+          background: rgba(7, 17, 30, 0.90);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 32px 72px;
+        }
+        @media (max-width: 640px) {
+          .hkn-lb-overlay { padding: 24px 16px; }
+        }
+        .hkn-lb-btn {
+          position: fixed;
+          width: 44px;
+          height: 44px;
+          border-radius: 999px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          background: rgba(255, 255, 255, 0.08);
+          color: #f8fafc;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .hkn-lb-btn:hover {
+          background: rgba(255, 255, 255, 0.2);
+          transform: scale(1.05);
+        }
+        .hkn-lb-content {
+          max-width: min(920px, 82vw);
+          width: fit-content;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .hkn-lb-img {
+          max-width: min(920px, 82vw);
+          max-height: 74vh;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          border-radius: 4px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+          display: block;
+        }
+        .hkn-lb-meta {
+          margin-top: 14px;
+          text-align: left;
+        }
+        .hkn-lb-title {
+          margin: 0;
+          color: #ffffff;
+          font-size: 18px;
+          font-weight: 700;
+          line-height: 1.3;
+        }
+        .hkn-lb-sub {
+          margin: 4px 0 0;
+          color: #cbd5e1;
+          font-size: 13px;
         }
       `}</style>
 
@@ -145,83 +211,51 @@ export default function HomeMasonryGallery({ images = [] }) {
         ))}
       </div>
 
-      {lightboxIndex !== null && images[lightboxIndex] && (
-        <div
-          onClick={() => setLightboxIndex(null)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 99999,
-            background: 'rgba(3, 10, 22, 0.93)', backdropFilter: 'blur(8px)',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            padding: '24px'
-          }}
-        >
+      {current && (
+        <div className="hkn-lb-overlay" onClick={() => setLightboxIndex(null)}>
           <button
             type="button"
+            className="hkn-lb-btn"
+            style={{ top: '24px', right: '24px' }}
             onClick={() => setLightboxIndex(null)}
-            aria-label="Close image preview"
-            style={{
-              position: 'fixed', top: '20px', right: '24px', width: '44px', height: '44px',
-              borderRadius: '999px', border: '1px solid rgba(255,255,255,0.25)',
-              background: 'rgba(15,23,42,0.88)', color: '#fff', fontSize: '26px',
-              lineHeight: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}
+            aria-label="Close preview"
           >
-            ×
+            <RiCloseLine size={22} />
           </button>
 
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex - 1 + images.length) % images.length); }}
+            className="hkn-lb-btn"
+            style={{ left: '20px', top: '50%', transform: 'translateY(-50%)' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex((lightboxIndex - 1 + images.length) % images.length);
+            }}
             aria-label="Previous image"
-            style={{
-              position: 'fixed', left: '16px', top: '50%', transform: 'translateY(-50%)',
-              width: '46px', height: '46px', borderRadius: '999px',
-              border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(15,23,42,0.88)',
-              color: '#fff', fontSize: '28px', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}
           >
-            ‹
+            <RiArrowLeftLine size={20} />
           </button>
 
-          <img
-            src={images[lightboxIndex].src}
-            alt={images[lightboxIndex].alt || images[lightboxIndex].label || 'Preview'}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '90vw', maxHeight: '78vh', objectFit: 'contain',
-              borderRadius: '16px', boxShadow: '0 24px 60px rgba(0,0,0,0.65)',
-              border: '1px solid rgba(255,255,255,0.16)'
-            }}
-          />
+          <div className="hkn-lb-content" onClick={(e) => e.stopPropagation()}>
+            <img className="hkn-lb-img" src={current.src} alt={current.alt || current.label || 'Preview'} />
+            <div className="hkn-lb-meta">
+              <h3 className="hkn-lb-title">{current.label || 'HKN Sarsa Moment'}</h3>
+              <p className="hkn-lb-sub">{current.alt || 'The HKN Sarsa community growing together.'}</p>
+            </div>
+          </div>
 
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % images.length); }}
+            className="hkn-lb-btn"
+            style={{ right: '20px', top: '50%', transform: 'translateY(-50%)' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex((lightboxIndex + 1) % images.length);
+            }}
             aria-label="Next image"
-            style={{
-              position: 'fixed', right: '16px', top: '50%', transform: 'translateY(-50%)',
-              width: '46px', height: '46px', borderRadius: '999px',
-              border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(15,23,42,0.88)',
-              color: '#fff', fontSize: '28px', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}
           >
-            ›
+            <RiArrowRightLine size={20} />
           </button>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              marginTop: '16px', textAlign: 'center', color: '#f1f5f9',
-              display: 'flex', alignItems: 'center', gap: '12px', fontSize: '15px', fontWeight: 600
-            }}
-          >
-            <span>{images[lightboxIndex].label}</span>
-            <span style={{ color: '#94a3b8', fontSize: '13px' }}>
-              {lightboxIndex + 1} / {images.length}
-            </span>
-          </div>
         </div>
       )}
     </div>
