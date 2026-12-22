@@ -60,54 +60,155 @@ const HknSarsaAbout = () => {
         </section>
 
         <style>{`
-          .hkn-about__impact--clean {
-            padding-top: 48px !important;
-            padding-bottom: 0 !important;
-            background: #0b1421 !important;
+          .hkn-about__impact--clean,
+          .hkn-about__impact {
+            background: #f8fafc !important;
+            padding: 48px 0 0 !important;
           }
-          .hkn-about__impact--clean .hkn-about__highlights,
-          .hkn-about__impact--clean .hkn-about__proof {
-            background: transparent !important;
-            padding-top: 0 !important;
-            padding-bottom: 42px !important;
+          .hkn-about__impact--clean article,
+          .hkn-about__impact article {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            color: #0f172a !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
           }
-          .hkn-about__impact--clean article {
-            background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03)) !important;
-            border: 1px solid rgba(255,255,255,0.14) !important;
-            border-radius: 18px !important;
-            color: #f8fafc !important;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.28) !important;
+          .hkn-about__impact article svg {
+            color: #0f4c81 !important;
           }
-          .hkn-about__impact--clean article svg {
-            color: #f7d229 !important;
+          .hkn-about__impact article strong {
+            color: #0b1f3a !important;
           }
-          .hkn-about__impact--clean article strong {
-            color: #ffffff !important;
-          }
-          .hkn-about__impact--clean article span {
-            color: #cbd5e1 !important;
+          .hkn-about__impact article span {
+            color: #475569 !important;
           }
           .hkn-about__impact--clean .hkn-about__stats,
           .hkn-about__impact .hkn-about__stats {
             background: linear-gradient(135deg, #0d2642 0%, #10375c 100%) !important;
-            border-top: 1px solid rgba(255,255,255,0.12) !important;
-            border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+            margin-top: 40px !important;
+            border: none !important;
           }
-          .hkn-about__impact--clean .hkn-about__stats > *,
-          .hkn-about__impact .hkn-about__stats > * {
-            border-color: rgba(255,255,255,0.12) !important;
-          }
-          .hkn-about__impact--clean .hkn-about__stats svg,
           .hkn-about__impact .hkn-about__stats svg {
             color: #38bdf8 !important;
           }
-          .hkn-about__impact--clean .hkn-about__stats strong,
           .hkn-about__impact .hkn-about__stats strong {
             color: #ffffff !important;
           }
-          .hkn-about__impact--clean .hkn-about__stats strong span,
           .hkn-about__impact .hkn-about__stats strong span {
             color: #f7d229 !important;
+          }
+          .hkn-about-clean-strip {
+            background: #f8fafc !important;
+            padding: 56px 24px 32px !important;
+          }
+          .hkn-about-clean-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+          }
+          .hkn-about-clean-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #0f4c81;
+            margin: 0 0 8px;
+          }
+          .hkn-about-clean-title {
+            font-size: clamp(24px, 3vw, 34px);
+            font-weight: 800;
+            color: #0b1f3a;
+            margin: 0 0 28px;
+            line-height: 1.15;
+          }
+          .hkn-about-clean-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+          }
+          @media (max-width: 860px) {
+            .hkn-about-clean-grid { grid-template-columns: 1fr; }
+          }
+          .hkn-about-clean-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 26px 24px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+          }
+          .hkn-about-clean-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09);
+          }
+          .hkn-about-clean-card h3 {
+            margin: 0 0 8px;
+            color: #0b1f3a;
+            font-size: 17px;
+            font-weight: 700;
+          }
+          .hkn-about-clean-card p {
+            margin: 0;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+          }
+          .hkn-about-cta-wrap {
+            background: #f8fafc !important;
+            padding: 12px 24px 64px !important;
+          }
+          .hkn-about-clean-cta {
+            max-width: 1120px;
+            margin: 0 auto !important;
+            padding: 30px 34px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #0d2642 0%, #10375c 100%);
+            box-shadow: 0 18px 40px rgba(11, 31, 58, 0.16);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+            justify-content: space-between;
+          }
+          .hkn-about-clean-cta h3 {
+            margin: 0 0 4px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+          }
+          .hkn-about-clean-cta p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+          }
+          .hkn-about-cta-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+          }
+          .hkn-btn-gold {
+            background: #f7d229 !important;
+            color: #071521 !important;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+          }
+          .hkn-btn-outline {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.45) !important;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
           }
         `}</style>
         <section className="hkn-about__impact">
@@ -274,7 +375,7 @@ const HknSarsaAbout = () => {
           </div>
         </section>
 
-        <section style={{ background: '#0b1421', padding: '0 24px 8px' }}>
+        <section className="hkn-about-cta-wrap">
           <div className="hkn-about-clean-cta">
             <div>
               <h3>Ready to step onto the court?</h3>
