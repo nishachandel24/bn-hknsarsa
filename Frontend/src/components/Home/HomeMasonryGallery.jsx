@@ -33,57 +33,79 @@ export default function HomeMasonryGallery({ images = [] }) {
   return (
     <div className="hkn-mg-wrap">
       <style>{`
+        .hkn-mg-wrap {
+          margin-top: 22px;
+        }
         .hkn-mg-pills {
           display: flex;
           flex-wrap: wrap;
           gap: 10px;
-          margin: 0 0 26px;
+          margin: 0 0 28px;
         }
         .hkn-mg-pill {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          padding: 8px 14px;
+          gap: 8px;
+          padding: 9px 16px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.06);
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
           border: 1px solid rgba(255, 255, 255, 0.14);
-          color: #e2e8f0;
+          backdrop-filter: blur(8px);
+          color: #f1f5f9;
           font-size: 13px;
           font-weight: 500;
+          letter-spacing: 0.01em;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+          transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+        }
+        .hkn-mg-pill:hover {
+          transform: translateY(-1px);
+          border-color: rgba(251, 113, 133, 0.45);
+          background: rgba(251, 113, 133, 0.10);
+        }
+        .hkn-mg-pill svg {
+          color: #fb7185;
         }
         .hkn-mg-grid {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          grid-auto-rows: 240px;
-          gap: 14px;
+          grid-auto-rows: 245px;
+          gap: 16px;
         }
         .hkn-mg-card {
           position: relative;
           margin: 0;
           width: 100%;
           height: 100%;
-          border-radius: 14px;
+          border-radius: 18px;
           overflow: hidden;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          background: #0b192c;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: #071322;
           cursor: pointer;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30);
-          transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+          box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
         }
-        /* Flush 4x2 Bento: zero empty holes */
+        .hkn-mg-card::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          background:
+            radial-gradient(circle at top right, rgba(251, 113, 133, 0.10), transparent 45%),
+            linear-gradient(to bottom, rgba(4, 12, 24, 0.34) 0%, transparent 28%, transparent 52%, rgba(4, 12, 24, 0.90) 100%);
+        }
         .hkn-mg-card:nth-child(1) { grid-column: span 2; grid-row: span 1; }
         .hkn-mg-card:nth-child(2) { grid-column: span 1; grid-row: span 1; }
-        .hkn-mg-card:nth-child(3) { grid-column: span 1; grid-row: span 2; }
+        .hkn-mg-card:nth-child(3) { grid-column: 4; grid-row: 1 / span 2; }
         .hkn-mg-card:nth-child(4) { grid-column: span 1; grid-row: span 1; }
         .hkn-mg-card:nth-child(5) { grid-column: span 1; grid-row: span 1; }
         .hkn-mg-card:nth-child(6) { grid-column: span 1; grid-row: span 1; }
-        /* Put the tall trophy photo cleanly in the 2-row right slot */
-        .hkn-mg-card:nth-child(3) { grid-column: 4; grid-row: 1 / span 2; }
         .hkn-mg-card:nth-child(5) img { object-position: center 20%; }
         @media (max-width: 960px) {
           .hkn-mg-grid {
             grid-template-columns: repeat(2, 1fr);
-            grid-auto-rows: 220px;
+            grid-auto-rows: 225px;
           }
           .hkn-mg-card:nth-child(1),
           .hkn-mg-card:nth-child(2),
@@ -99,40 +121,91 @@ export default function HomeMasonryGallery({ images = [] }) {
         @media (max-width: 560px) {
           .hkn-mg-grid {
             grid-template-columns: 1fr;
-            grid-auto-rows: 230px;
+            grid-auto-rows: 235px;
           }
           .hkn-mg-card:nth-child(1) { grid-column: span 1; }
         }
         .hkn-mg-card:hover {
-          transform: translateY(-3px);
-          border-color: rgba(255, 255, 255, 0.34);
-          box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
+          transform: translateY(-5px);
+          border-color: rgba(251, 113, 133, 0.48);
+          box-shadow: 0 24px 52px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(251, 113, 133, 0.22);
         }
         .hkn-mg-card img {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          object-position: center 25%;
+          object-position: center 24%;
+          filter: contrast(1.06) saturate(1.08) brightness(0.95);
           display: block;
-          transition: transform 0.45s ease;
+          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
         }
         .hkn-mg-card:hover img {
-          transform: scale(1.05);
+          transform: scale(1.07);
+          filter: contrast(1.08) saturate(1.14) brightness(1.02);
+        }
+        .hkn-mg-idx {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          z-index: 2;
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: rgba(5, 13, 25, 0.62);
+          backdrop-filter: blur(8px);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          color: #f8fafc;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+        }
+        .hkn-mg-view {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          z-index: 2;
+          padding: 5px 11px;
+          border-radius: 999px;
+          background: rgba(251, 113, 133, 0.90);
+          color: #fff;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          opacity: 0;
+          transform: translateY(-4px);
+          transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .hkn-mg-card:hover .hkn-mg-view {
+          opacity: 1;
+          transform: translateY(0);
         }
         .hkn-mg-cap {
           position: absolute;
           left: 0;
           right: 0;
           bottom: 0;
+          z-index: 2;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 10px;
-          padding: 34px 16px 14px;
-          background: linear-gradient(to top, rgba(3, 10, 22, 0.92) 0%, rgba(3, 10, 22, 0.45) 55%, transparent 100%);
-          color: #f8fafc;
-          font-size: 13.5px;
-          font-weight: 600;
+          padding: 18px 18px 16px;
+          color: #ffffff;
+          font-size: 14.5px;
+          font-weight: 700;
+          letter-spacing: 0.01em;
+        }
+        .hkn-mg-cap-left {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+        }
+        .hkn-mg-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 999px;
+          background: #fb7185;
+          box-shadow: 0 0 10px rgba(251, 113, 133, 0.85);
+          flex-shrink: 0;
         }
         .hkn-mg-cap svg {
           color: #fb7185;
@@ -187,7 +260,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           width: auto;
           height: auto;
           object-fit: contain;
-          border-radius: 4px;
+          border-radius: 6px;
           box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
           display: block;
         }
@@ -234,9 +307,14 @@ export default function HomeMasonryGallery({ images = [] }) {
             }}
             aria-label={`View full image: ${image.label || 'Gallery photo'}`}
           >
+            <span className="hkn-mg-idx">{String(idx + 1).padStart(2, '0')}</span>
+            <span className="hkn-mg-view">View ↗</span>
             <img src={image.src} alt={image.alt || image.label || 'HKN Sarsa moment'} loading="lazy" />
             <figcaption className="hkn-mg-cap">
-              <span>{image.label || 'HKN Sarsa'}</span>
+              <span className="hkn-mg-cap-left">
+                <span className="hkn-mg-dot" />
+                {image.label || 'HKN Sarsa'}
+              </span>
               <RiArrowRightUpLine size={17} />
             </figcaption>
           </figure>
