@@ -51,19 +51,32 @@ const buildQrMatrix = (seed = 'HKN-SARSA') => {
   return grid
 }
 
-const QrSvg = ({ value, size = 66 }) => {
-  const grid = buildQrMatrix(value)
-  const cell = size / grid.length
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={`ID code for ${value}`}>
-      <rect width={size} height={size} rx="4" fill="#ffffff" />
-      {grid.map((row, r) =>
-        row.map((on, c) =>
-          on ? <rect key={`${r}-${c}`} x={c * cell} y={r * cell} width={cell} height={cell} fill="#071521" /> : null
-        )
-      )}
-    </svg>
-  )
+const getPublicProfileUrl = (memberId) => {
+  const id = encodeURIComponent(String(memberId || 'HKN-SARSA').trim())
+  const base = (typeof window !== 'undefined' && window.location?.origin && !window.location.origin.includes('localhost'))
+    ? window.location.origin
+    : 'https://bnhknsarsa.netlify.app'
+  return `${base}/players/${id}`
+}
+
+const QrSvg = ({ value, size = 76 }) => {
+  const [dataUrl, setDataUrl] = useState('')
+  const targetUrl = String(value || '').startsWith('http') ? value : getPublicProfileUrl(value)
+  useEffect(() => {
+    let active = true
+    QRCode.toDataURL(targetUrl, {
+      width: 280,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#071521', light: '#ffffff' }
+    }).then((url) => {
+      if (active) setDataUrl(url)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [targetUrl])
+  return dataUrl
+    ? <img src={dataUrl} width={size} height={size} alt={`QR code for ${value}`} style={{ borderRadius: '6px', background: '#fff', display: 'block' }} />
+    : <div style={{ width: size, height: size, background: '#fff', borderRadius: '6px' }} />
 }
 
 const HknSarsaIDCard = ({ registration, logo }) => {
@@ -94,13 +107,26 @@ const HknSarsaIDCard = ({ registration, logo }) => {
       }
     } catch {}
   }
-  const qrGrid = buildQrMatrix(memberId)
+  const qrTargetUrl = getPublicProfileUrl(memberId)
+  const [realQrDataUrl, setRealQrDataUrl] = useState('')
+  useEffect(() => {
+    let active = true
+    QRCode.toDataURL(qrTargetUrl, {
+      width: 320,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#071521', light: '#ffffff' }
+    }).then((url) => {
+      if (active) setRealQrDataUrl(url)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [qrTargetUrl])
 
-  const createDownloadSvg = ({ logoSource = '', photoSource = '' }) => {
-    const qrCell = 84 / qrGrid.length
-    const qrRects = qrGrid.map((row, r) =>
-      row.map((on, c) => (on ? `<rect x="${128 + c * qrCell}" y="${336 + r * qrCell}" width="${qrCell}" height="${qrCell}" fill="#071521"/>` : '')).join('')
-    ).join('')
+  const createDownloadSvg = ({ logoSource = '', photoSource = '', qrSource = '' }) => {
+    const activeQr = qrSource || realQrDataUrl
+    const qrRects = activeQr
+      ? `<rect x="122" y="330" width="96" height="96" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/><image href="${escapeXml(activeQr)}" x="126" y="334" width="88" height="88" preserveAspectRatio="xMidYMid meet"/>`
+      : `<rect x="122" y="330" width="96" height="96" rx="6" fill="#ffffff" stroke="#e2e8f0"/>`
     const addrLines = wrapText(address, 34, 2)
     return `
     <svg xmlns="http://www.w3.org/2000/svg" width="700" height="520" viewBox="0 0 700 520">
@@ -171,7 +197,8 @@ const HknSarsaIDCard = ({ registration, logo }) => {
         toDataUrl(logo),
         toDataUrl(resolvedPhoto),
       ])
-      const blob = new Blob([createDownloadSvg({ logoSource, photoSource })], { type: 'image/svg+xml;charset=utf-8' })
+      const qrSource = realQrDataUrl || await QRCode.toDataURL(qrTargetUrl, { width: 320, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#071521', light: '#ffffff' } }).catch(() => '');
+      const blob = new Blob([createDownloadSvg({ qrSource, logoSource, photoSource })], { type: 'image/svg+xml;charset=utf-8' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
