@@ -74,23 +74,6 @@ const HknSarsaAbout = () => {
           </div>
         </section>
 
-        <section className="hkn-about__mission">
-          <div className="hkn-about__container hkn-about__mission-grid">
-            <div className="hkn-about__copy hkn-about__copy--light">
-              <p className="hkn-home__eyebrow"><span /> Our mission</p>
-              <h2>Grow talent.<br /><em>Shape character.</em></h2>
-              <p>At HKN Sarsa, our mission is to inspire and develop players by providing a strong foundation in handball skills, sportsmanship, and community.</p>
-              <p>We focus on creating an environment where every athlete can grow, learn, and achieve their personal best.</p>
-              <div className="hkn-about__mission-note"><RiHeartPulseLine /> Free coaching. Structured training. Steady mentorship.</div>
-            </div>
-            <div className="hkn-about__mission-art">
-              <img className="hkn-about__mission-main" src={achievementOne} alt="HKN Sarsa athletes celebrating after an event" />
-              <img className="hkn-about__mission-float" src={trainingThree} alt="HKN Sarsa players training outdoors" />
-              <div className="hkn-about__year-badge"><strong>100<span>+</span></strong><small>young athletes<br />reached</small></div>
-            </div>
-          </div>
-        </section>
-
         <section className="hkn-about__impact">
           <div className="hkn-about__container hkn-about__impact-top">
             <div className="hkn-about__impact-copy">
