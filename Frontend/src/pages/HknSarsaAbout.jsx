@@ -125,20 +125,6 @@ const HknSarsaAbout = () => {
           }
         `}</style>
         <section className="hkn-about__impact">
-          <div className="hkn-about__container hkn-about__impact-top">
-            <div className="hkn-about__impact-copy">
-              <p className="hkn-home__eyebrow"><span /> Our impact</p>
-              <h2>Experience that<br /><em>creates opportunity.</em></h2>
-              <p>HKN Sarsa’s journey is built on consistent coaching, community support, and a commitment to helping young athletes move forward.</p>
-            </div>
-
-            <div className="hkn-about__impact-collage">
-              <img className="hkn-about__impact-image hkn-about__impact-image--main" src={achievementTwo} alt="HKN Sarsa athletes and coaches celebrating together" />
-              <img className="hkn-about__impact-image hkn-about__impact-image--float" src={achievementSix} alt="HKN Sarsa athletes taking part in an outdoor handball event" />
-              <div className="hkn-about__impact-badge"><strong>100<span>+</span></strong><small>young athletes<br />reached</small></div>
-            </div>
-          </div>
-
           <div className="hkn-about__container hkn-about__impact-highlights">
             <article><RiLeafLine /><div><strong>Over 30 Years of Experience</strong><span>Building a stronger sporting community</span></div></article>
             <article><RiSunLine /><div><strong>1000+ Successful</strong><span>Players and sporting journeys supported</span></div></article>
