@@ -574,6 +574,137 @@ const HknSarsaTraining = () => {
           margin: 0 !important;
         }
 
+      
+        /* EDITORIAL SPLIT-LIST REDESIGN FOR 04 / WHAT WE PROVIDE (zero card boxes) */
+        .hkn-training-page .hkn-training__provide {
+          display: grid !important;
+          grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.45fr) !important;
+          gap: 56px !important;
+          align-items: start !important;
+          padding-top: 60px !important;
+          padding-bottom: 52px !important;
+          background: #f8fafc !important;
+          border-top: 1px solid #e2e8f0 !important;
+        }
+        .hkn-training-page .hkn-training__provide .hkn-training__section-heading {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 14px !important;
+          margin: 0 !important;
+          position: sticky !important;
+          top: 120px !important;
+        }
+        .hkn-training-page .hkn-training__provide .hkn-training__section-heading > p {
+          margin: 0 !important;
+          max-width: 340px !important;
+          font-size: 0.96rem !important;
+          line-height: 1.65 !important;
+          color: #475569 !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 0 !important;
+          border-top: 1px solid #cbd5e1 !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured,
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(4),
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(5) {
+          display: grid !important;
+          grid-template-columns: 36px 46px minmax(0, 1fr) !important;
+          grid-template-areas:
+            "num icon title"
+            "num icon desc" !important;
+          column-gap: 18px !important;
+          row-gap: 4px !important;
+          align-items: center !important;
+          background: transparent !important;
+          border: none !important;
+          border-bottom: 1px solid #cbd5e1 !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
+          padding: 20px 14px !important;
+          margin: 0 !important;
+          color: #0f172a !important;
+          transition: background 0.18s ease, padding-left 0.18s ease !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article:hover,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured:hover {
+          background: rgba(11, 34, 61, 0.035) !important;
+          padding-left: 20px !important;
+          transform: none !important;
+          box-shadow: none !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article > span,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured > span {
+          grid-area: num !important;
+          font-size: 0.9rem !important;
+          font-weight: 800 !important;
+          color: #10375c !important;
+          letter-spacing: 0.04em !important;
+          margin: 0 !important;
+          align-self: center !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured > span {
+          color: #b45309 !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article .hkn-training__provide-icon,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured .hkn-training__provide-icon {
+          grid-area: icon !important;
+          width: 44px !important;
+          height: 44px !important;
+          border-radius: 50% !important;
+          background: #0b223d !important;
+          color: #f7d229 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          margin: 0 !important;
+          align-self: center !important;
+          font-size: 1.15rem !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured .hkn-training__provide-icon {
+          background: #f7d229 !important;
+          color: #0b223d !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article h3,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured h3 {
+          grid-area: title !important;
+          color: #0b223d !important;
+          font-size: 1.08rem !important;
+          font-weight: 800 !important;
+          margin: 0 !important;
+          align-self: end !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article p,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured p {
+          grid-area: desc !important;
+          color: #475569 !important;
+          font-size: 0.9rem !important;
+          line-height: 1.5 !important;
+          margin: 0 !important;
+          align-self: start !important;
+        }
+        @media (max-width: 960px) {
+          .hkn-training-page .hkn-training__provide {
+            grid-template-columns: 1fr !important;
+            gap: 28px !important;
+          }
+          .hkn-training-page .hkn-training__provide .hkn-training__section-heading {
+            position: static !important;
+          }
+          .hkn-training-page .hkn-training__provide-grid > article,
+          .hkn-training-page .hkn-training__provide-grid > article.is-featured,
+          .hkn-training-page .hkn-training__provide-grid > article:nth-child(4),
+          .hkn-training-page .hkn-training__provide-grid > article:nth-child(5) {
+            grid-template-columns: 28px 40px minmax(0, 1fr) !important;
+            column-gap: 12px !important;
+            padding: 16px 6px !important;
+          }
+        }
+
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
       
