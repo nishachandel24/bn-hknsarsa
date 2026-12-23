@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightUpLine, RiAwardLine } from 'react-icons/ri'
 import rajenderImg from '../../assets/HKNSarsa/trainer/rajender-kumar.png'
 import sanjayImg from '../../assets/HKNSarsa/trainer/sanjay-kumar.png'
+
+const AUTO_SWIPE_MS = 5000
 
 const coaches = [
   {
@@ -18,6 +20,7 @@ const coaches = [
     meta: [
       { label: 'Founder', value: 'HKN Sarsa' },
       { label: 'Focus', value: 'Youth development' },
+      { label: 'Location', value: 'Sarsa, Kurukshetra' },
     ],
     ctaLabel: 'Know the trainer',
     ctaTo: '/about',
@@ -35,6 +38,7 @@ const coaches = [
     meta: [
       { label: 'Role', value: 'Coach · HKN Sarsa' },
       { label: 'Focus', value: 'Handball training' },
+      { label: 'Location', value: 'Sarsa, Kurukshetra' },
     ],
     ctaLabel: 'Explore training',
     ctaTo: '/training',
@@ -43,10 +47,19 @@ const coaches = [
 
 const CoachCarousel = () => {
   const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
   const touchStartX = useRef(null)
 
   const prev = () => setActive((i) => (i - 1 + coaches.length) % coaches.length)
   const next = () => setActive((i) => (i + 1) % coaches.length)
+
+  useEffect(() => {
+    if (paused) return undefined
+    const timer = setInterval(() => {
+      setActive((i) => (i + 1) % coaches.length)
+    }, AUTO_SWIPE_MS)
+    return () => clearInterval(timer)
+  }, [paused, active])
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX
@@ -65,6 +78,8 @@ const CoachCarousel = () => {
     <section
       className="hkn-coach"
       id="trainer"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -74,25 +89,51 @@ const CoachCarousel = () => {
           to { transform: rotate(360deg); }
         }
         @keyframes hknCoachSlide {
-          from { opacity: 0; transform: translateX(28px); }
+          from { opacity: 0; transform: translateX(30px); }
           to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes hknTabProgress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
         }
         .hkn-coach {
           position: relative;
           width: 100%;
-          padding: 68px max(24px, calc((100% - 1240px) / 2)) 58px;
+          padding: 56px max(24px, calc((100% - 1240px) / 2)) 48px;
           background: linear-gradient(125deg, #f0f9f4 0%, #ffffff 48%, #fef9e7 100%);
           border-top: 1px solid #e2e8f0;
           border-bottom: 1px solid #e2e8f0;
           overflow: hidden;
           box-sizing: border-box;
         }
+        /* Subtle decorative watermark to fill empty space gracefully */
+        .hkn-coach__watermark {
+          position: absolute;
+          right: max(24px, calc((100% - 1240px) / 2));
+          top: 52%;
+          transform: translateY(-50%);
+          font-size: clamp(7rem, 15vw, 13rem);
+          font-weight: 900;
+          letter-spacing: 0.04em;
+          line-height: 1;
+          color: transparent;
+          -webkit-text-stroke: 2px rgba(11, 34, 61, 0.06);
+          pointer-events: none;
+          user-select: none;
+          z-index: 0;
+        }
+        .hkn-coach__top,
+        .hkn-coach__stage,
+        .hkn-coach__tabs {
+          position: relative;
+          z-index: 2;
+        }
         .hkn-coach__top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 24px;
-          margin-bottom: 42px;
+          margin-bottom: 34px;
           flex-wrap: wrap;
         }
         .hkn-coach__eyebrow {
@@ -147,7 +188,7 @@ const CoachCarousel = () => {
         }
         .hkn-coach__stage {
           display: grid;
-          grid-template-columns: minmax(280px, 410px) minmax(0, 1fr);
+          grid-template-columns: minmax(290px, 420px) minmax(0, 1fr);
           gap: 64px;
           align-items: center;
           animation: hknCoachSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -155,12 +196,12 @@ const CoachCarousel = () => {
         .hkn-coach__portrait-wrap {
           position: relative;
           width: 100%;
-          max-width: 390px;
+          max-width: 400px;
           margin: 0 auto;
         }
         .hkn-coach__arch {
           width: 100%;
-          aspect-ratio: 4 / 4.6;
+          aspect-ratio: 4 / 4.55;
           border-radius: 999px 999px 22px 22px;
           overflow: hidden;
           background: #e2e8f0;
@@ -174,13 +215,12 @@ const CoachCarousel = () => {
           object-position: center top;
           display: block;
         }
-        /* Rotating circular yellow/gold seal (HKCA reference style) */
         .hkn-coach__seal {
           position: absolute;
           left: -26px;
           bottom: 24px;
-          width: 108px;
-          height: 108px;
+          width: 110px;
+          height: 110px;
           border-radius: 50%;
           background: #f7d229;
           border: 4px solid #ffffff;
@@ -216,32 +256,32 @@ const CoachCarousel = () => {
           margin-bottom: 14px;
         }
         .hkn-coach__name {
-          font-size: clamp(2rem, 3.6vw, 3rem);
+          font-size: clamp(2.1rem, 3.6vw, 3.1rem);
           font-weight: 800;
           line-height: 1.08;
           color: #0b223d;
           margin: 0 0 6px;
         }
         .hkn-coach__role {
-          font-size: 1rem;
+          font-size: 1.02rem;
           font-weight: 700;
           color: #10375c;
-          margin: 0 0 20px;
+          margin: 0 0 18px;
         }
         .hkn-coach__bio p {
-          font-size: 0.96rem;
+          font-size: 0.98rem;
           line-height: 1.7;
           color: #334155;
           margin: 0 0 12px;
-          max-width: 580px;
+          max-width: 640px;
         }
         .hkn-coach__meta {
-          display: flex;
-          gap: 36px;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(120px, max-content));
+          gap: 28px 36px;
           margin: 22px 0 24px;
           padding-top: 18px;
-          border-top: 1px solid #e2e8f0;
-          flex-wrap: wrap;
+          border-top: 1px solid rgba(11, 34, 61, 0.12);
         }
         .hkn-coach__meta small {
           display: block;
@@ -256,34 +296,41 @@ const CoachCarousel = () => {
           font-size: 0.95rem;
           color: #0b223d;
         }
-        .hkn-coach__cta {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 12px 24px;
-          border-radius: 999px;
-          background: #0b223d;
-          color: #ffffff;
-          font-size: 0.82rem;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          text-decoration: none;
-          box-shadow: 0 10px 22px rgba(11, 34, 61, 0.16);
-          transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        .hkn-coach a.hkn-coach__cta {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 8px !important;
+          padding: 13px 26px !important;
+          border-radius: 999px !important;
+          background: #0b223d !important;
+          color: #ffffff !important;
+          font-size: 0.82rem !important;
+          font-weight: 800 !important;
+          letter-spacing: 0.06em !important;
+          text-transform: uppercase !important;
+          text-decoration: none !important;
+          box-shadow: 0 10px 22px rgba(11, 34, 61, 0.18) !important;
+          transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
         }
-        .hkn-coach__cta:hover {
-          background: #f7d229;
-          color: #0b223d;
-          transform: translateY(-1px);
+        .hkn-coach a.hkn-coach__cta svg {
+          color: #f7d229 !important;
+          font-size: 1rem !important;
+          transition: color 0.2s ease !important;
         }
-        /* Bottom swipe tabs */
+        .hkn-coach a.hkn-coach__cta:hover {
+          background: #f7d229 !important;
+          color: #0b223d !important;
+          transform: translateY(-1px) !important;
+        }
+        .hkn-coach a.hkn-coach__cta:hover svg {
+          color: #0b223d !important;
+        }
         .hkn-coach__tabs {
           display: flex;
           align-items: center;
-          gap: 14px;
-          margin-top: 44px;
-          padding-top: 24px;
+          gap: 16px;
+          margin-top: 38px;
+          padding-top: 22px;
           border-top: 1px solid rgba(11, 34, 61, 0.10);
           flex-wrap: wrap;
         }
@@ -291,41 +338,43 @@ const CoachCarousel = () => {
           display: inline-flex;
           align-items: center;
           gap: 12px;
-          padding: 10px 18px 10px 10px;
+          min-width: 240px;
+          padding: 11px 20px 12px 11px;
           border-radius: 14px;
-          border: 1px solid transparent;
-          background: transparent;
+          border: 1px solid rgba(11, 34, 61, 0.08);
+          background: rgba(255, 255, 255, 0.55);
           cursor: pointer;
           text-align: left;
           position: relative;
+          overflow: hidden;
           transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .hkn-coach__tab img {
-          width: 44px;
-          height: 44px;
+          width: 46px;
+          height: 46px;
           border-radius: 50%;
           object-fit: cover;
           object-position: center top;
           border: 2px solid #e2e8f0;
-          filter: grayscale(30%);
+          filter: grayscale(25%);
           transition: filter 0.2s ease, border-color 0.2s ease;
         }
         .hkn-coach__tab strong {
           display: block;
-          font-size: 0.9rem;
+          font-size: 0.92rem;
           color: #334155;
           line-height: 1.2;
         }
         .hkn-coach__tab small {
           display: block;
-          font-size: 0.75rem;
+          font-size: 0.76rem;
           color: #64748b;
           margin-top: 2px;
         }
         .hkn-coach__tab.is-active {
           background: #ffffff;
-          border-color: #e2e8f0;
-          box-shadow: 0 10px 24px rgba(11, 34, 61, 0.08);
+          border-color: #dce4ee;
+          box-shadow: 0 10px 26px rgba(11, 34, 61, 0.09);
         }
         .hkn-coach__tab.is-active img {
           filter: none;
@@ -334,20 +383,30 @@ const CoachCarousel = () => {
         .hkn-coach__tab.is-active strong {
           color: #0b223d;
         }
-        .hkn-coach__tab.is-active::after {
-          content: '';
+        .hkn-coach__progress {
           position: absolute;
-          left: 14px;
-          right: 14px;
+          left: 0;
+          right: 0;
           bottom: 0;
           height: 3px;
-          border-radius: 999px;
           background: #f7d229;
+          transform-origin: left center;
+          animation: hknTabProgress ${AUTO_SWIPE_MS}ms linear forwards;
         }
         @media (max-width: 900px) {
+          .hkn-coach__watermark {
+            display: none;
+          }
           .hkn-coach__stage {
             grid-template-columns: 1fr;
-            gap: 36px;
+            gap: 32px;
+          }
+          .hkn-coach__meta {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .hkn-coach__tab {
+            min-width: 0;
+            flex: 1 1 200px;
           }
           .hkn-coach__seal {
             left: -8px;
@@ -357,6 +416,8 @@ const CoachCarousel = () => {
           }
         }
       `}</style>
+
+      <div className="hkn-coach__watermark" aria-hidden="true">HKN</div>
 
       <div className="hkn-coach__top">
         <div>
@@ -429,6 +490,7 @@ const CoachCarousel = () => {
               <strong>{item.name}</strong>
               <small>{item.role}</small>
             </span>
+            {idx === active && !paused && <span key={`${active}-bar`} className="hkn-coach__progress" />}
           </button>
         ))}
       </div>
