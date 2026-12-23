@@ -218,9 +218,6 @@ const HknSarsaFooter = () => (
             <small>Handball Khel Nursery</small>
           </span>
         </Link>
-        <p className="hkn-ft__desc">
-          Free grassroots handball coaching for emerging talent in Sarsa, Haryana. Non-residential sports training facility.
-        </p>
         <div className="hkn-ft__socials" aria-label="Social links">
           <a href="https://www.facebook.com/HKNSarsa/" target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebookF /></a>
           <a href="https://www.instagram.com/hknsarsa/" target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a>
