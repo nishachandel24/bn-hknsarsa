@@ -92,16 +92,28 @@ const HknSarsaTraining = () => {
           box-sizing: border-box !important;
         }
 
-        /* 01 / HERO — About-page style compact banner (fixed z-index!) */
+        /* 01 / HERO — Full-bleed edge-to-edge photo + strong left scrim for readable text */
         .hkn-training-page .hkn-training__hero {
           position: relative !important;
           overflow: hidden !important;
           background: #08182b !important;
-          min-height: 410px !important;
-          padding: 58px 0 54px !important;
+          min-height: 420px !important;
+          padding: 0 !important;
           display: flex !important;
           align-items: center !important;
           border-bottom: 2px solid rgba(247, 210, 41, 0.35) !important;
+        }
+        .hkn-training-page .hkn-training__hero::after {
+          display: none !important;
+        }
+        .hkn-training-page .hkn-training__hero-inner {
+          position: static !important;
+          max-width: none !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding-left: max(24px, calc((100% - 1280px) / 2)) !important;
+          padding-right: max(24px, calc((100% - 1280px) / 2)) !important;
+          display: block !important;
         }
         .hkn-training-page .hkn-training__hero-art {
           position: absolute !important;
@@ -116,40 +128,31 @@ const HknSarsaTraining = () => {
           box-shadow: none !important;
         }
         .hkn-training-page .hkn-training__hero-art::before,
-        .hkn-training-page .hkn-training__hero-art::after,
         .hkn-training-page .hkn-training__hero-art span {
           display: none !important;
+        }
+        .hkn-training-page .hkn-training__hero-art::after {
+          content: '' !important;
+          display: block !important;
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 1 !important;
+          background: linear-gradient(90deg, rgba(6, 20, 38, 0.94) 0%, rgba(10, 30, 56, 0.84) 44%, rgba(10, 30, 56, 0.38) 74%, rgba(10, 30, 56, 0.16) 100%) !important;
+          pointer-events: none !important;
         }
         .hkn-training-page .hkn-training__hero-art img {
           width: 100% !important;
           height: 100% !important;
           object-fit: cover !important;
-          object-position: center 35% !important;
+          object-position: center 30% !important;
           border-radius: 0 !important;
-          display: block !important;
-        }
-        .hkn-training-page .hkn-training__hero::after {
-          content: '' !important;
-          position: absolute !important;
-          inset: 0 !important;
-          z-index: 1 !important;
-          background: linear-gradient(90deg, rgba(7, 22, 40, 0.90) 0%, rgba(11, 34, 61, 0.72) 52%, rgba(11, 34, 61, 0.30) 100%) !important;
-          pointer-events: none !important;
-        }
-        .hkn-training-page .hkn-training__hero-inner {
-          position: relative !important;
-          z-index: 5 !important;
-          max-width: none !important;
-          width: 100% !important;
-          margin: 0 !important;
-          padding-left: max(24px, calc((100% - 1280px) / 2)) !important;
-          padding-right: max(24px, calc((100% - 1280px) / 2)) !important;
           display: block !important;
         }
         .hkn-training-page .hkn-training__hero-copy {
           position: relative !important;
-          z-index: 6 !important;
+          z-index: 10 !important;
           max-width: 650px !important;
+          padding: 58px 0 54px !important;
         }
         .hkn-training-page .hkn-training__hero .hkn-home__eyebrow {
           color: #f7d229 !important;
