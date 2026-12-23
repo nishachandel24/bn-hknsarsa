@@ -415,9 +415,43 @@ const CoachCarousel = () => {
             height: 92px;
           }
         }
-      `}</style>
+      
+        .hkn-coach__watermark { display: none !important; }
+        .hkn-coach__counter {
+          font-size: 0.84rem;
+          letter-spacing: 0.08em;
+          color: #64748b;
+          font-weight: 600;
+          margin-right: 6px;
+        }
+        .hkn-coach__counter strong {
+          color: #0b223d;
+          font-weight: 800;
+        }
+        .hkn-coach__info {
+          position: relative;
+        }
+        .hkn-coach__bg-num {
+          position: absolute;
+          top: -12px;
+          right: 0;
+          font-size: clamp(4.8rem, 8.5vw, 7.6rem);
+          font-weight: 800;
+          line-height: 1;
+          color: transparent;
+          -webkit-text-stroke: 1.5px rgba(11, 34, 61, 0.14);
+          letter-spacing: -0.04em;
+          pointer-events: none;
+          user-select: none;
+          animation: hknCoachSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (max-width: 900px) {
+          .hkn-coach__bg-num {
+            display: none;
+          }
+        }
 
-      <div className="hkn-coach__watermark" aria-hidden="true">HKN</div>
+      `}</style>
 
       <div className="hkn-coach__top">
         <div>
@@ -425,6 +459,7 @@ const CoachCarousel = () => {
           <h2 className="hkn-coach__heading">Our Coaching Team</h2>
         </div>
         <div className="hkn-coach__nav">
+          <span className="hkn-coach__counter"><strong>0{active + 1}</strong> / 0{coaches.length}</span>
           <button type="button" className="hkn-coach__arrow" onClick={prev} aria-label="Previous coach">
             <RiArrowLeftSLine />
           </button>
@@ -455,6 +490,7 @@ const CoachCarousel = () => {
         </div>
 
         <div className="hkn-coach__info">
+          <span className="hkn-coach__bg-num" aria-hidden="true">0{active + 1}</span>
           <div className="hkn-coach__badge"><RiAwardLine /> {coach.badge}</div>
           <h3 className="hkn-coach__name">{coach.name}</h3>
           <p className="hkn-coach__role">{coach.role}</p>
