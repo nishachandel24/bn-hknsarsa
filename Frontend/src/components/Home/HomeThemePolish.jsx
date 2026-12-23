@@ -38,7 +38,7 @@ export default function HomeThemeStyles() {
     <style>{`
       .hkn-home {
         background: #f8fafc !important;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
       /* Shared full-bleed background + crisp 1160px centered content rhythm */
@@ -154,48 +154,94 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__training-grid p,
       .hkn-home .hkn-home__training-grid span { color: #475569 !important; }
 
-      /* 04 / Meet the Coach — balanced light slate + clean rounded portrait */
+      /* 04 / Meet the Coach — Hall-of-Honour inspired warm gradient + arch portrait + gold seal */
       .hkn-home .hkn-home__trainer {
-        background: #ffffff !important;
+        background: linear-gradient(115deg, #f0fdf4 0%, #ffffff 42%, #fef9c3 100%) !important;
         border-top: 1px solid #e2e8f0 !important;
         border-bottom: 1px solid #e2e8f0 !important;
-        padding-top: 64px !important;
-        padding-bottom: 64px !important;
+        padding-top: 72px !important;
+        padding-bottom: 72px !important;
       }
       .hkn-home .hkn-home__trainer-image-wrap {
+        position: relative !important;
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
+        max-width: 340px !important;
+        margin: 0 auto !important;
       }
       .hkn-home .hkn-home__trainer-image-wrap::before,
       .hkn-home .hkn-home__trainer-image-wrap::after { display: none !important; }
       .hkn-home .hkn-home__trainer-image-frame {
-        border-radius: 20px !important;
+        border-radius: 999px 999px 18px 18px !important;
         overflow: hidden !important;
-        border: 4px solid #ffffff !important;
-        box-shadow: 0 18px 40px rgba(11, 31, 58, 0.14) !important;
+        border: 6px solid #ffffff !important;
+        box-shadow: 0 22px 48px rgba(11, 31, 58, 0.16) !important;
+        aspect-ratio: 3 / 3.7 !important;
+        background: #e2e8f0 !important;
       }
-      .hkn-home .hkn-home__trainer-image-frame img { object-position: center top !important; }
+      .hkn-home .hkn-home__trainer-image-frame img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center top !important;
+      }
       .hkn-home .hkn-home__trainer-number {
-        background: #0d2642 !important;
-        color: #f7d229 !important;
-        border: 2px solid #ffffff !important;
+        position: absolute !important;
+        top: auto !important;
+        bottom: 14px !important;
+        left: -18px !important;
+        width: 64px !important;
+        height: 64px !important;
+        border-radius: 999px !important;
+        background: #f7d229 !important;
+        color: #071521 !important;
+        border: 4px solid #ffffff !important;
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 10px 24px rgba(11, 31, 58, 0.20) !important;
       }
       .hkn-home .hkn-home__trainer-image-meta {
-        background: #0d2642 !important;
-        border: 1px solid rgba(255,255,255,0.16) !important;
-        border-radius: 12px !important;
-        color: #ffffff !important;
+        display: none !important;
       }
-      .hkn-home .hkn-home__trainer-image-meta span { color: #f7d229 !important; }
-      .hkn-home .hkn-home__trainer-image-meta strong { color: #ffffff !important; }
-      .hkn-home .hkn-home__trainer .hkn-home__section-label { color: #0f4c81 !important; }
-      .hkn-home .hkn-home__trainer h2 { color: #0b1f3a !important; }
-      .hkn-home .hkn-home__trainer h2 em { color: #e11d48 !important; font-style: normal !important; }
-      .hkn-home .hkn-home__trainer p { color: #334155 !important; }
-      .hkn-home .hkn-home__trainer-signature { color: #0b1f3a !important; }
-      .hkn-home .hkn-home__trainer-link { color: #0f4c81 !important; font-weight: 700 !important; }
+      .hkn-home .hkn-home__trainer .hkn-home__section-label {
+        color: #0f4c81 !important;
+        font-weight: 700 !important;
+      }
+      .hkn-home .hkn-home__trainer h2 {
+        color: #0b1f3a !important;
+        font-size: clamp(30px, 3.2vw, 44px) !important;
+        line-height: 1.1 !important;
+      }
+      .hkn-home .hkn-home__trainer h2 em {
+        color: #0f4c81 !important;
+        font-style: normal !important;
+      }
+      .hkn-home .hkn-home__trainer p {
+        color: #334155 !important;
+        font-size: 15px !important;
+        line-height: 1.65 !important;
+      }
+      .hkn-home .hkn-home__trainer-signature {
+        color: #0b1f3a !important;
+        font-weight: 700 !important;
+      }
+      .hkn-home .hkn-home__trainer-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: #0d2642 !important;
+        color: #ffffff !important;
+        padding: 10px 20px !important;
+        border-radius: 999px !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        text-decoration: none !important;
+      }
 
       /* 05 / Good words. Real impact. — compact refined testimonials */
       .hkn-home .hkn-home__feedback {

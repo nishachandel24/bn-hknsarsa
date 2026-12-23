@@ -80,6 +80,15 @@ export default function HknSarsaHeader() {
 
   return (
     <header className="hkn-hdr-wrap">
+      <style>{`
+        header, .hkn-hdr, .hkn-hdr-wrap {
+          position: sticky !important;
+          top: 0 !important;
+          z-index: 9999 !important;
+          box-shadow: 0 4px 18px rgba(11, 31, 58, 0.08) !important;
+        }
+      `}</style>
+
       <div className="hkn-hdr-topbar">
         <div className="hkn-hdr-topbar-inner">
           <span className="hkn-hdr-topbar-item">
