@@ -705,6 +705,34 @@ const HknSarsaTraining = () => {
           }
         }
 
+      
+        /* KILL OLD min-height ON 04 / EDITORIAL SPLIT-LIST ROWS */
+        .hkn-training-page .hkn-training__provide {
+          padding-top: 44px !important;
+          padding-bottom: 40px !important;
+          min-height: auto !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured,
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(4),
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(5) {
+          min-height: 0 !important;
+          height: auto !important;
+          padding: 15px 14px !important;
+          grid-template-rows: auto auto !important;
+          align-content: center !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article:hover,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured:hover {
+          padding: 15px 14px 15px 20px !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article .hkn-training__provide-icon,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured .hkn-training__provide-icon {
+          width: 40px !important;
+          height: 40px !important;
+          font-size: 1.05rem !important;
+        }
+
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
       
