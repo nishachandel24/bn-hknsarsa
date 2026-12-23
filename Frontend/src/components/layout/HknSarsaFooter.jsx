@@ -34,26 +34,26 @@ const HknSarsaFooter = () => (
         max-width: 1380px;
         width: min(94%, 1380px);
         margin: 0 auto;
-        padding: 60px 0 48px;
+        padding: 32px 0 24px;
         display: grid;
         grid-template-columns: minmax(260px, 1.35fr) minmax(240px, 1.15fr) minmax(170px, 0.85fr) minmax(230px, 1fr);
-        gap: 48px;
+        gap: 32px;
         align-items: start;
       }
       .hkn-ft__brand-link {
         display: inline-flex;
         align-items: center;
-        gap: 14px;
+        gap: 10px;
         text-decoration: none;
         color: #ffffff;
-        margin-bottom: 16px;
+        margin-bottom: 10px;
       }
       .hkn-ft__logo-wrap {
-        width: 68px;
-        height: 68px;
+        width: 96px;
+        height: 96px;
         border-radius: 50%;
         background: #ffffff;
-        padding: 4px;
+        padding: 2px;
         flex-shrink: 0;
         border: 2px solid rgba(247, 210, 41, 0.75);
         box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
@@ -65,7 +65,7 @@ const HknSarsaFooter = () => (
       .hkn-ft__logo-wrap img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
         border-radius: 50%;
         display: block;
       }
@@ -92,7 +92,7 @@ const HknSarsaFooter = () => (
         line-height: 1.65;
         color: #94a3b8;
         max-width: 320px;
-        margin: 0 0 22px;
+        margin: 0 0 12px;
       }
       .hkn-ft__socials {
         display: flex;
@@ -125,17 +125,17 @@ const HknSarsaFooter = () => (
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: #f7d229;
-        margin: 0 0 20px;
+        margin: 0 0 12px;
       }
       .hkn-ft__quick-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px 24px;
+        gap: 8px 22px;
       }
       .hkn-ft__list {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
       }
       .hkn-ft__link {
         color: #cbd5e1;
@@ -152,12 +152,12 @@ const HknSarsaFooter = () => (
       .hkn-ft__contact-list {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 10px;
       }
       .hkn-ft__contact-item {
         display: flex;
         align-items: flex-start;
-        gap: 12px;
+        gap: 8px;
         color: #cbd5e1;
         font-size: 0.9rem;
         line-height: 1.5;
@@ -179,7 +179,7 @@ const HknSarsaFooter = () => (
         max-width: 1380px;
         width: min(94%, 1380px);
         margin: 0 auto;
-        padding: 20px 0;
+        padding: 12px 0;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -197,7 +197,7 @@ const HknSarsaFooter = () => (
       @media (max-width: 640px) {
         .hkn-ft__inner {
           grid-template-columns: 1fr;
-          padding: 44px 0 36px;
+          padding: 26px 0 20px;
           gap: 32px;
         }
         .hkn-ft__bottom-inner {

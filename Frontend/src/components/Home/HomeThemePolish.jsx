@@ -505,30 +505,161 @@ export default function HomeThemeStyles() {
         }
       }
     
-/* === WIDE FLOATING CTA BANNER (reference match) === */
-.hkn-home__cta {
-  background: #ffffff !important;
-  padding: 56px 24px 64px !important;
-  margin: 0 !important;
-}
-.hkn-home__cta .hkn-home__cta-inner,
-.hkn-home__cta > div {
+
+/* === RECOGNITION + WIDE COMPACT CTA FIX === */
+.hkn-home__recognition {
   max-width: 1380px !important;
   width: min(94%, 1380px) !important;
   margin: 0 auto !important;
-  border-radius: 22px !important;
-  padding: 52px 64px !important;
-  box-shadow: 0 20px 50px rgba(13, 38, 66, 0.14) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  background: #ffffff !important;
+}
+.hkn-home__recognition-images {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+  min-height: auto !important;
+}
+.hkn-home__recognition-badge {
+  position: static !important;
+  grid-column: 1 / -1 !important;
+  justify-self: start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: #0b223d !important;
+  color: #f7d229 !important;
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 18px rgba(11, 34, 61, 0.14) !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  margin: 0 0 2px !important;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
+}
+.hkn-home__recognition-badge br {
+  display: none !important;
+}
+.hkn-home__recognition-badge span strong {
+  margin-left: 4px !important;
+  color: #ffffff !important;
+}
+.hkn-home__recognition-main,
+.hkn-home__recognition-float {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 320px !important;
+  min-height: 320px !important;
+  max-height: 320px !important;
+  object-fit: contain !important;
+  background: #ffffff !important;
+  padding: 12px !important;
+  border-radius: 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 12px 28px rgba(13, 38, 66, 0.08) !important;
+  display: block !important;
+}
+
+/* Wide horizontal, compact vertical Deep Navy CTA card */
+.hkn-home__cta {
+  position: relative !important;
+  max-width: 1380px !important;
+  width: min(94%, 1380px) !important;
+  margin: 24px auto 48px !important;
+  padding: 32px 52px !important;
+  min-height: auto !important;
+  border-radius: 20px !important;
+  background: linear-gradient(120deg, #0b223d 0%, #10375c 100%) !important;
+  box-shadow: 0 18px 40px rgba(11, 34, 61, 0.16) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 32px !important;
+  overflow: hidden !important;
+}
+.hkn-home__cta-mark {
+  display: none !important;
+}
+.hkn-home__cta > div:not(.hkn-home__cta-actions) {
+  max-width: 680px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.hkn-home__cta h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.3rem) !important;
+  line-height: 1.15 !important;
+  margin: 6px 0 8px !important;
+}
+.hkn-home__cta h2 br {
+  display: none !important;
+}
+.hkn-home__cta h2 em {
+  margin-left: 8px !important;
+}
+.hkn-home__cta p:last-child {
+  margin: 0 !important;
+  font-size: 0.94rem !important;
+  line-height: 1.5 !important;
+}
+.hkn-home__cta-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  flex-shrink: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hkn-home__cta-actions .hkn-home__button--light {
+  white-space: nowrap !important;
+  padding: 13px 26px !important;
+  border-radius: 999px !important;
+  font-size: 0.85rem !important;
+}
+.hkn-home__cta-actions a:not(.hkn-home__button--light) {
+  white-space: nowrap !important;
+  padding: 12px 22px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  font-size: 0.85rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+}
+.hkn-home__cta-actions a:not(.hkn-home__button--light):hover {
+  border-color: #f7d229 !important;
+  color: #f7d229 !important;
 }
 @media (max-width: 900px) {
-  .hkn-home__cta {
-    padding: 36px 16px 44px !important;
+  .hkn-home__recognition-images {
+    grid-template-columns: 1fr !important;
   }
-  .hkn-home__cta .hkn-home__cta-inner,
-  .hkn-home__cta > div {
-    width: 100% !important;
-    padding: 36px 28px !important;
-    border-radius: 18px !important;
+  .hkn-home__cta {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 28px 24px !important;
+    gap: 20px !important;
+  }
+  .hkn-home__cta-actions {
+    flex-wrap: wrap !important;
   }
 }
 `}</style>
