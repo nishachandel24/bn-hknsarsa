@@ -4,7 +4,7 @@ import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightUpLine, RiAwardLine } 
 import rajenderImg from '../../assets/HKNSarsa/trainer/rajender-kumar.png'
 import sanjayImg from '../../assets/HKNSarsa/trainer/sanjay-kumar.png'
 
-const AUTO_SWIPE_MS = 5000
+const AUTO_SWIPE_MS = 4500
 
 const coaches = [
   {
@@ -47,19 +47,17 @@ const coaches = [
 
 const CoachCarousel = () => {
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
   const touchStartX = useRef(null)
 
   const prev = () => setActive((i) => (i - 1 + coaches.length) % coaches.length)
   const next = () => setActive((i) => (i + 1) % coaches.length)
 
   useEffect(() => {
-    if (paused) return undefined
     const timer = setInterval(() => {
       setActive((i) => (i + 1) % coaches.length)
     }, AUTO_SWIPE_MS)
     return () => clearInterval(timer)
-  }, [paused, active])
+  }, [active])
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX
@@ -78,8 +76,6 @@ const CoachCarousel = () => {
     <section
       className="hkn-coach"
       id="trainer"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -527,7 +523,7 @@ const CoachCarousel = () => {
               <strong>{item.name}</strong>
               <small>{item.role}</small>
             </span>
-            {idx === active && !paused && <span key={`${active}-bar`} className="hkn-coach__progress" />}
+            {idx === active && <span key={`${active}-bar`} className="hkn-coach__progress" />}
           </button>
         ))}
       </div>
