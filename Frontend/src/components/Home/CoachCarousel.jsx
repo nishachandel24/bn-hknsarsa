@@ -99,8 +99,8 @@ const CoachCarousel = () => {
         .hkn-coach {
           position: relative;
           width: 100%;
-          padding: 56px max(24px, calc((100% - 1240px) / 2)) 48px;
-          background: linear-gradient(125deg, #f0f9f4 0%, #ffffff 48%, #fef9e7 100%);
+          padding: 56px max(32px, calc((100% - 1440px) / 2)) 48px;
+          background: linear-gradient(122deg, #e4f3ea 0%, #fffdf5 46%, #fcecb0 100%);
           border-top: 1px solid #e2e8f0;
           border-bottom: 1px solid #e2e8f0;
           overflow: hidden;
@@ -188,8 +188,8 @@ const CoachCarousel = () => {
         }
         .hkn-coach__stage {
           display: grid;
-          grid-template-columns: minmax(290px, 420px) minmax(0, 1fr);
-          gap: 64px;
+          grid-template-columns: minmax(310px, 440px) minmax(0, 1fr);
+          gap: 72px;
           align-items: center;
           animation: hknCoachSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -338,7 +338,7 @@ const CoachCarousel = () => {
           display: inline-flex;
           align-items: center;
           gap: 12px;
-          min-width: 240px;
+          min-width: 270px;
           padding: 11px 20px 12px 11px;
           border-radius: 14px;
           border: 1px solid rgba(11, 34, 61, 0.08);
@@ -435,11 +435,11 @@ const CoachCarousel = () => {
           position: absolute;
           top: -12px;
           right: 0;
-          font-size: clamp(4.8rem, 8.5vw, 7.6rem);
+          font-size: clamp(5.8rem, 10vw, 9.2rem);
           font-weight: 800;
           line-height: 1;
-          color: transparent;
-          -webkit-text-stroke: 1.5px rgba(11, 34, 61, 0.14);
+          color: rgba(247, 210, 41, 0.16);
+          -webkit-text-stroke: 2px rgba(11, 34, 61, 0.22);
           letter-spacing: -0.04em;
           pointer-events: none;
           user-select: none;
