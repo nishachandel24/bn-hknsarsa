@@ -804,6 +804,77 @@ const HknSarsaTraining = () => {
           padding: 20px 18px 20px 24px !important;
         }
 
+      
+        /* INVERTED 03 / DAILY SCHEDULE: LIGHT BG + DEEP NAVY CARDS */
+        .hkn-training-page .hkn-training__routine {
+          background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 100%) !important;
+          border-top: 1px solid #e2e8f0 !important;
+          border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .hkn-training-page .hkn-training__routine .hkn-home__eyebrow {
+          color: #0b223d !important;
+        }
+        .hkn-training-page .hkn-training__routine .hkn-home__eyebrow span {
+          background: #f7d229 !important;
+        }
+        .hkn-training-page .hkn-training__routine h2 {
+          color: #0b223d !important;
+        }
+        .hkn-training-page .hkn-training__routine h2 em {
+          color: #10375c !important;
+        }
+        .hkn-training-page .hkn-training__routine .hkn-training__section-heading > p {
+          color: #475569 !important;
+        }
+        .hkn-training-page .hkn-training__routine-note {
+          background: #ffffff !important;
+          border: 1px solid #dde5ef !important;
+          border-left: 4px solid #f7d229 !important;
+          color: #334155 !important;
+          box-shadow: 0 4px 14px rgba(11, 34, 61, 0.04) !important;
+        }
+        .hkn-training-page .hkn-training__routine-note strong {
+          color: #0b223d !important;
+        }
+        .hkn-training-page .hkn-training__routine-note svg {
+          color: #b45309 !important;
+        }
+        .hkn-training-page .hkn-training__routine-card {
+          background: linear-gradient(155deg, #0b223d 0%, #10375c 100%) !important;
+          border: 1px solid rgba(11, 34, 61, 0.15) !important;
+          border-top: 4px solid #f7d229 !important;
+          box-shadow: 0 12px 28px rgba(11, 34, 61, 0.16) !important;
+          color: #ffffff !important;
+        }
+        .hkn-training-page .hkn-training__routine-card:hover {
+          transform: translateY(-4px) !important;
+          box-shadow: 0 18px 34px rgba(11, 34, 61, 0.24) !important;
+        }
+        .hkn-training-page .hkn-training__routine-top span {
+          color: #f7d229 !important;
+        }
+        .hkn-training-page .hkn-training__routine-top svg {
+          background: rgba(247, 210, 41, 0.16) !important;
+          color: #f7d229 !important;
+        }
+        .hkn-training-page .hkn-training__routine-time {
+          background: rgba(247, 210, 41, 0.16) !important;
+          color: #f7d229 !important;
+          border: 1px solid rgba(247, 210, 41, 0.35) !important;
+        }
+        .hkn-training-page .hkn-training__routine-card h3 {
+          color: #ffffff !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul {
+          border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul li {
+          color: #e2e8f0 !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul li svg {
+          color: #f7d229 !important;
+        }
+
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
       
