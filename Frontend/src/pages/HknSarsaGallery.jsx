@@ -1,4 +1,5 @@
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
+import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FaFacebookF, FaInstagram, FaYoutube } from 'react-icons/fa'
@@ -181,6 +182,7 @@ const HknSarsaGallery = () => {
           <button className="hkn-gallery__lightbox-arrow hkn-gallery__lightbox-arrow--right" type="button" aria-label="Next image" onClick={(event) => { event.stopPropagation(); showNext() }}><RiArrowRightLine /></button>
         </div>
       )}
+          <HknSarsaFooter />
     </div>
   )
 }
