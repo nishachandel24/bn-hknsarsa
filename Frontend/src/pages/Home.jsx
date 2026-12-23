@@ -199,7 +199,7 @@ const HknSarsaHome = () => {
           <div className="hkn-home__section-label">01 / The idea</div>
           <div className="hkn-home__story-layout">
             <div className="hkn-home__story-art">
-              <img className="hkn-home__player-art" src={handballPlaying} alt="Handball player illustration" />
+              <img className="hkn-home__player-art" src={homeSlideTwo} alt="Handball player illustration" />
               <span className="hkn-home__story-art-label">HKN SARSA · THE IDEA</span>
             </div>
             <div className="hkn-home__story-copy">
