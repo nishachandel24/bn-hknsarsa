@@ -100,7 +100,7 @@ const CoachCarousel = () => {
           position: relative;
           width: 100%;
           padding: 56px max(32px, calc((100% - 1440px) / 2)) 48px;
-          background: linear-gradient(122deg, #e4f3ea 0%, #fffdf5 46%, #fcecb0 100%);
+          background: linear-gradient(125deg, #e6eff8 0%, #f8fbff 48%, #dce8f6 100%);
           border-top: 1px solid #e2e8f0;
           border-bottom: 1px solid #e2e8f0;
           overflow: hidden;
@@ -242,15 +242,16 @@ const CoachCarousel = () => {
           font-size: 1.75rem;
           color: #0b223d;
         }
+        .hkn-coach__badge svg { color: #f7d229; }
         .hkn-coach__badge {
           display: inline-flex;
           align-items: center;
           gap: 7px;
           padding: 7px 14px;
           border-radius: 999px;
-          background: #fef9c3;
-          border: 1px solid #f7d229;
-          color: #0b223d;
+          background: #0b223d;
+          border: 1px solid #10375c;
+          color: #ffffff;
           font-size: 0.8rem;
           font-weight: 700;
           margin-bottom: 14px;
@@ -438,8 +439,8 @@ const CoachCarousel = () => {
           font-size: clamp(5.8rem, 10vw, 9.2rem);
           font-weight: 800;
           line-height: 1;
-          color: rgba(247, 210, 41, 0.16);
-          -webkit-text-stroke: 2px rgba(11, 34, 61, 0.22);
+          color: rgba(16, 55, 92, 0.08);
+          -webkit-text-stroke: 2px rgba(11, 34, 61, 0.24);
           letter-spacing: -0.04em;
           pointer-events: none;
           user-select: none;
