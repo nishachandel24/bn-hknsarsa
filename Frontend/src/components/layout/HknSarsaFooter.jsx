@@ -17,7 +17,6 @@ const quickLinks = [
 const portalLinks = [
   { label: 'Register as Athlete', to: '/register' },
   { label: 'Log in', to: '/login' },
-  { label: 'Switch Role', to: '/switch-role' },
   { label: 'Players Directory', to: '/players' },
 ]
 

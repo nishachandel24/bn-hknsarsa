@@ -277,7 +277,7 @@ const HknSarsaHome = () => {
             <p>Our athletes and coaches carry the HKN Sarsa spirit into every room they enter. From local tournaments to moments of national recognition, their journey keeps opening doors for the next player.</p>
             <ul><li><RiCheckLine /> Competitive opportunities at district and state level</li><li><RiCheckLine /> A supportive space for girls to lead and excel</li><li><RiCheckLine /> A culture that celebrates effort before results</li></ul>
           </div>
-          <div className="hkn-home__recognition-images"><img className="hkn-home__recognition-main" src={awardFeature} alt="Rajender Kumar receiving recognition" loading="lazy" /><img className="hkn-home__recognition-float" src={pressFeature} alt="HKN Sarsa in the news" loading="lazy" /><div className="hkn-home__recognition-badge"><RiAwardLine /><span>Recognition<br /><strong>with purpose</strong></span></div></div>
+          <div className="hkn-home__recognition-images"><img className="hkn-home__recognition-main" src={awardFeature} alt="Rajender Kumar receiving recognition" loading="lazy" /><img className="hkn-home__recognition-float" src={pressFeature} alt="HKN Sarsa in the news" loading="lazy" /></div>
         </section>
 
         <section className="hkn-home__cta" id="contact">
