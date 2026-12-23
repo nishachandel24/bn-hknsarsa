@@ -78,76 +78,133 @@ const HknSarsaTraining = () => {
     <div className="hkn-home hkn-training-page">
       {/* HKN_TRAINING_THEME_START */}
       <style>{`
-        .hkn-training-page {
+        .hkn-training-page,
+        .hkn-training-page main {
           background: #ffffff !important;
           color: #0f172a !important;
         }
+        /* Full-bleed edge-to-edge sections (NO boxed white rectangle seam) */
         .hkn-training-page .hkn-training__container {
-          max-width: 1280px !important;
-          width: min(94%, 1280px) !important;
-          margin: 0 auto !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
+          max-width: none !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding-left: max(24px, calc((100% - 1280px) / 2)) !important;
+          padding-right: max(24px, calc((100% - 1280px) / 2)) !important;
+          box-sizing: border-box !important;
         }
 
-        /* 01 / HERO */
+        /* 01 / HERO — About-page style compact full-bleed banner */
         .hkn-training-page .hkn-training__hero {
-          background: linear-gradient(135deg, #08182b 0%, #0d2642 58%, #10375c 100%) !important;
-          padding: 64px 0 68px !important;
+          position: relative !important;
+          overflow: hidden !important;
+          background: #08182b !important;
+          min-height: 410px !important;
+          padding: 58px 0 54px !important;
+          display: flex !important;
+          align-items: center !important;
           border-bottom: 2px solid rgba(247, 210, 41, 0.28) !important;
         }
+        .hkn-training-page .hkn-training__hero::after {
+          content: '' !important;
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 1 !important;
+          background: linear-gradient(90deg, rgba(7, 22, 40, 0.92) 0%, rgba(11, 34, 61, 0.78) 52%, rgba(11, 34, 61, 0.34) 100%) !important;
+          pointer-events: none !important;
+        }
         .hkn-training-page .hkn-training__hero-inner {
-          max-width: 1280px !important;
-          width: min(94%, 1280px) !important;
-          margin: 0 auto !important;
-          gap: 48px !important;
+          position: static !important;
+          max-width: none !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding-left: max(24px, calc((100% - 1280px) / 2)) !important;
+          padding-right: max(24px, calc((100% - 1280px) / 2)) !important;
+          display: block !important;
+        }
+        .hkn-training-page .hkn-training__hero-copy {
+          position: relative !important;
+          z-index: 2 !important;
+          max-width: 660px !important;
         }
         .hkn-training-page .hkn-training__hero .hkn-home__eyebrow {
           color: #f7d229 !important;
+          margin-bottom: 12px !important;
         }
         .hkn-training-page .hkn-training__hero .hkn-home__eyebrow span {
           background: #f7d229 !important;
         }
+        .hkn-training-page .hkn-training__hero h1 {
+          font-size: clamp(2.2rem, 4.2vw, 3.4rem) !important;
+          line-height: 1.08 !important;
+          margin: 0 0 14px !important;
+          color: #ffffff !important;
+        }
         .hkn-training-page .hkn-training__hero h1 em {
           color: #f7d229 !important;
+        }
+        .hkn-training-page .hkn-training__hero-copy > p:not(.hkn-home__eyebrow) {
+          color: rgba(226, 232, 240, 0.92) !important;
+          font-size: 1rem !important;
+          line-height: 1.6 !important;
+          max-width: 560px !important;
+          margin: 0 0 22px !important;
+        }
+        .hkn-training-page .hkn-training__hero-actions {
+          display: flex !important;
+          align-items: center !important;
+          gap: 18px !important;
+          flex-wrap: wrap !important;
+          margin-bottom: 0 !important;
         }
         .hkn-training-page .hkn-training__hero-actions .hkn-home__button--bright {
           background: #f7d229 !important;
           color: #0b223d !important;
-          border-radius: 999px !important;
-          box-shadow: 0 10px 24px rgba(247, 210, 41, 0.24) !important;
+          border-radius: 6px !important;
+          padding: 13px 24px !important;
+          font-size: 0.82rem !important;
+          font-weight: 800 !important;
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22) !important;
         }
         .hkn-training-page .hkn-training__hero-actions .hkn-home__text-link {
-          color: #e2e8f0 !important;
+          color: #f1f5f9 !important;
         }
         .hkn-training-page .hkn-training__hero-actions .hkn-home__text-link:hover {
           color: #f7d229 !important;
         }
         .hkn-training-page .hkn-training__hero-note {
-          border-top-color: rgba(255, 255, 255, 0.14) !important;
+          display: none !important;
         }
-        .hkn-training-page .hkn-training__hero-note svg {
-          color: #f7d229 !important;
-        }
+        /* Turn right-side hero photo into full-bleed background */
         .hkn-training-page .hkn-training__hero-art {
-          box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32) !important;
-          border-radius: 18px !important;
-          border: 1px solid rgba(255, 255, 255, 0.14) !important;
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: none !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
         }
+        .hkn-training-page .hkn-training__hero-art::before,
         .hkn-training-page .hkn-training__hero-art::after,
-        .hkn-training-page .hkn-training__hero-art::before {
+        .hkn-training-page .hkn-training__hero-art span {
           display: none !important;
         }
         .hkn-training-page .hkn-training__hero-art img {
-          border-radius: 18px !important;
-        }
-        .hkn-training-page .hkn-training__hero-art span strong {
-          color: #f7d229 !important;
+          width: 100% !important;
+          height: 100% !important;
+          object-fit: cover !important;
+          object-position: center 35% !important;
+          border-radius: 0 !important;
+          display: block !important;
         }
 
-        /* 02 / WHO CAN JOIN (Light band) */
+        /* 02 / WHO CAN JOIN (Seamless full-bleed white band) */
         .hkn-training-page .hkn-training__join {
-          padding: 72px 0 !important;
+          padding-top: 64px !important;
+          padding-bottom: 64px !important;
           background: #ffffff !important;
           gap: 48px !important;
         }
@@ -194,9 +251,9 @@ const HknSarsaTraining = () => {
           color: #334155 !important;
         }
         .hkn-training-page .hkn-training__level {
-          border-radius: 18px !important;
-          box-shadow: 0 14px 32px rgba(11, 34, 61, 0.14) !important;
-          border: 1px solid rgba(11, 34, 61, 0.08) !important;
+          border-radius: 16px !important;
+          box-shadow: 0 12px 28px rgba(11, 34, 61, 0.14) !important;
+          border: none !important;
           overflow: hidden !important;
         }
         .hkn-training-page .hkn-training__level--beginner {
@@ -216,10 +273,11 @@ const HknSarsaTraining = () => {
           color: rgba(241, 245, 249, 0.92) !important;
         }
 
-        /* 03 / DAILY SCHEDULE (Deep Navy band + Gold accents) */
+        /* 03 / DAILY SCHEDULE (Full-bleed Deep Navy band + Gold accents) */
         .hkn-training-page .hkn-training__routine {
           background: linear-gradient(180deg, #0b223d 0%, #0d2b4c 100%) !important;
-          padding: 72px 0 !important;
+          padding: 64px 0 !important;
+          width: 100% !important;
           border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
           border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
         }
@@ -239,35 +297,28 @@ const HknSarsaTraining = () => {
           border-radius: 12px !important;
           color: #e2e8f0 !important;
         }
-        .hkn-training-page .hkn-training__routine-note svg {
+        .hkn-training-page .hkn-training__routine-note svg,
+        .hkn-training-page .hkn-training__routine-top span,
+        .hkn-training-page .hkn-training__routine-top svg,
+        .hkn-training-page .hkn-training__routine-time,
+        .hkn-training-page .hkn-training__routine-card ul li svg {
           color: #f7d229 !important;
         }
         .hkn-training-page .hkn-training__routine-card {
           background: rgba(255, 255, 255, 0.04) !important;
           border: 1px solid rgba(255, 255, 255, 0.12) !important;
-          border-radius: 16px !important;
+          border-radius: 14px !important;
           transition: transform 0.2s ease, border-color 0.2s ease !important;
         }
         .hkn-training-page .hkn-training__routine-card:hover {
           border-color: rgba(247, 210, 41, 0.45) !important;
           transform: translateY(-2px) !important;
         }
-        .hkn-training-page .hkn-training__routine-top span {
-          color: #f7d229 !important;
-        }
-        .hkn-training-page .hkn-training__routine-top svg {
-          color: #f7d229 !important;
-        }
-        .hkn-training-page .hkn-training__routine-time {
-          color: #f7d229 !important;
-        }
-        .hkn-training-page .hkn-training__routine-card ul li svg {
-          color: #f7d229 !important;
-        }
 
-        /* 04 / WHAT WE PROVIDE (Balanced light band) */
+        /* 04 / WHAT WE PROVIDE (Seamless full-bleed white band, clean About-style cards) */
         .hkn-training-page .hkn-training__provide {
-          padding: 72px 0 44px !important;
+          padding-top: 64px !important;
+          padding-bottom: 40px !important;
           background: #ffffff !important;
         }
         .hkn-training-page .hkn-training__provide h2 em {
@@ -279,16 +330,15 @@ const HknSarsaTraining = () => {
         .hkn-training-page .hkn-training__provide-grid {
           display: grid !important;
           grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-          gap: 20px !important;
+          gap: 18px !important;
         }
         .hkn-training-page .hkn-training__provide-grid > article {
           grid-column: span 2 !important;
           background: #f8fafc !important;
-          border: 1px solid #e2e8f0 !important;
-          border-top: 3px solid #10375c !important;
-          border-radius: 16px !important;
-          padding: 26px !important;
-          box-shadow: 0 8px 24px rgba(11, 34, 61, 0.05) !important;
+          border: 1px solid #e6ecf2 !important;
+          border-radius: 14px !important;
+          padding: 24px !important;
+          box-shadow: 0 6px 18px rgba(11, 34, 61, 0.04) !important;
         }
         .hkn-training-page .hkn-training__provide-grid > article:nth-child(4),
         .hkn-training-page .hkn-training__provide-grid > article:nth-child(5) {
@@ -297,7 +347,6 @@ const HknSarsaTraining = () => {
         .hkn-training-page .hkn-training__provide-grid > article.is-featured {
           background: #0b223d !important;
           border-color: #0b223d !important;
-          border-top: 3px solid #f7d229 !important;
           color: #ffffff !important;
         }
         .hkn-training-page .hkn-training__provide-grid > article.is-featured h3 {
@@ -320,7 +369,7 @@ const HknSarsaTraining = () => {
         .hkn-training-page .hkn-training__provide-icon {
           background: #e8eef6 !important;
           color: #0b223d !important;
-          border-radius: 12px !important;
+          border-radius: 10px !important;
         }
         .hkn-training-page .hkn-training__provide-grid > article h3 {
           color: #0b223d !important;
@@ -334,8 +383,8 @@ const HknSarsaTraining = () => {
           position: relative !important;
           max-width: 1380px !important;
           width: min(94%, 1380px) !important;
-          margin: 24px auto 52px !important;
-          padding: 34px 52px !important;
+          margin: 20px auto 52px !important;
+          padding: 32px 52px !important;
           min-height: auto !important;
           border-radius: 20px !important;
           background: linear-gradient(120deg, #0b223d 0%, #10375c 100%) !important;
@@ -359,7 +408,7 @@ const HknSarsaTraining = () => {
           background: #f7d229 !important;
         }
         .hkn-training-page .hkn-training__cta h2 {
-          font-size: clamp(1.7rem, 2.4vw, 2.2rem) !important;
+          font-size: clamp(1.65rem, 2.3vw, 2.15rem) !important;
           line-height: 1.15 !important;
           color: #ffffff !important;
           margin: 6px 0 8px !important;
@@ -425,6 +474,7 @@ const HknSarsaTraining = () => {
         }
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
+      
       <HknSarsaHeader />
 
       <main>
