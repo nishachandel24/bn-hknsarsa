@@ -51,23 +51,24 @@ const HknSarsaFooter = () => (
       .hkn-ft__logo-wrap {
         width: 96px;
         height: 96px;
-        border-radius: 50%;
-        background: #ffffff;
-        padding: 2px;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
         flex-shrink: 0;
-        border: 2px solid rgba(247, 210, 41, 0.75);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+        border: none;
+        box-shadow: none;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
+        overflow: visible;
       }
       .hkn-ft__logo-wrap img {
         width: 100%;
         height: 100%;
         object-fit: contain;
-        border-radius: 50%;
+        border-radius: 0;
         display: block;
+        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.32));
       }
       .hkn-ft__brand-text {
         display: flex;
