@@ -504,6 +504,33 @@ export default function HomeThemeStyles() {
           row-gap: 6px !important;
         }
       }
-    `}</style>
+    
+/* === WIDE FLOATING CTA BANNER (reference match) === */
+.hkn-home__cta {
+  background: #ffffff !important;
+  padding: 56px 24px 64px !important;
+  margin: 0 !important;
+}
+.hkn-home__cta .hkn-home__cta-inner,
+.hkn-home__cta > div {
+  max-width: 1380px !important;
+  width: min(94%, 1380px) !important;
+  margin: 0 auto !important;
+  border-radius: 22px !important;
+  padding: 52px 64px !important;
+  box-shadow: 0 20px 50px rgba(13, 38, 66, 0.14) !important;
+}
+@media (max-width: 900px) {
+  .hkn-home__cta {
+    padding: 36px 16px 44px !important;
+  }
+  .hkn-home__cta .hkn-home__cta-inner,
+  .hkn-home__cta > div {
+    width: 100% !important;
+    padding: 36px 28px !important;
+    border-radius: 18px !important;
+  }
+}
+`}</style>
   );
 }
