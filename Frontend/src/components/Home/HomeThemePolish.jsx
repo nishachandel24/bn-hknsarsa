@@ -36,39 +36,52 @@ export function HomePathwayStrip() {
 export default function HomeThemeStyles() {
   return (
     <style>{`
-      /* Kill ugly left/right page gutters on light/navy full-bleed bands */
       .hkn-home {
         background: #f8fafc !important;
         overflow-x: hidden;
       }
 
-      /* Stats strip */
+      /* Shared full-bleed background + crisp 1160px centered content rhythm */
+      .hkn-home .hkn-home__stats,
+      .hkn-home .hkn-home__story,
+      .hkn-home .hkn-home__achievements,
+      .hkn-home .hkn-home__training,
+      .hkn-home .hkn-home__trainer,
+      .hkn-home .hkn-home__feedback,
+      .hkn-home .hkn-home__recognition,
+      .hkn-home .hkn-home__cta {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        padding-left: max(24px, calc((100% - 1160px) / 2)) !important;
+        padding-right: max(24px, calc((100% - 1160px) / 2)) !important;
+      }
+
+      /* Stats strip — compact dark navy + gold */
       .hkn-home .hkn-home__stats {
         background: linear-gradient(135deg, #0d2642 0%, #10375c 100%) !important;
         border: none !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 26px !important;
+        padding-bottom: 26px !important;
       }
       .hkn-home .hkn-home__stats strong { color: #ffffff !important; }
       .hkn-home .hkn-home__stats strong span { color: #f7d229 !important; }
       .hkn-home .hkn-home__stats small { color: #cbd5e1 !important; }
 
-      /* 01 / Talent grows when people care — full-bleed clean light + real photo frame */
+      /* 01 / Talent grows when people care — clean light */
       .hkn-home .hkn-home__story {
         background: #f8fafc !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
         box-shadow: none !important;
         border: none !important;
       }
       .hkn-home .hkn-home__story img {
         width: 100% !important;
-        height: 100% !important;
-        min-height: 300px !important;
-        max-height: 380px !important;
+        height: 320px !important;
         object-fit: cover !important;
-        border-radius: 20px !important;
-        box-shadow: 0 18px 42px rgba(11, 31, 58, 0.14) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 14px 34px rgba(11, 31, 58, 0.12) !important;
         border: 4px solid #ffffff !important;
       }
       .hkn-home .hkn-home__story h2,
@@ -77,21 +90,20 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__story .hkn-home__section-label { color: #0f4c81 !important; }
       .hkn-home .hkn-home__story-signature { color: #0b1f3a !important; font-weight: 700 !important; }
 
-      /* 02 / Gallery — richer ambient spotlight */
+      /* 02 / Gallery — dark showcase band */
       .hkn-home .hkn-home__achievements {
         background:
-          radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.12), transparent 36%),
-          radial-gradient(circle at 86% 85%, rgba(251, 113, 133, 0.10), transparent 36%),
+          radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.10), transparent 36%),
           #091423 !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
       }
 
-      /* 03 / Training */
+      /* 03 / Training — clean light */
       .hkn-home .hkn-home__training {
         background: #f8fafc !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
       }
       .hkn-home .hkn-home__training .hkn-home__section-label { color: #0f4c81 !important; }
       .hkn-home .hkn-home__training h2 { color: #0b1f3a !important; }
@@ -100,18 +112,18 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__training-grid > * {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        border-radius: 18px !important;
-        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05) !important;
         color: #0b1f3a !important;
       }
 
-      /* 04 / Meet the Coach — remove awkward circle cutout, crisp editorial frame */
+      /* 04 / Meet the Coach — balanced light slate + clean rounded portrait */
       .hkn-home .hkn-home__trainer {
-        background: #f1f5f9 !important;
+        background: #ffffff !important;
         border-top: 1px solid #e2e8f0 !important;
         border-bottom: 1px solid #e2e8f0 !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
       }
       .hkn-home .hkn-home__trainer-image-wrap {
         background: transparent !important;
@@ -120,119 +132,122 @@ export default function HomeThemeStyles() {
         padding: 0 !important;
       }
       .hkn-home .hkn-home__trainer-image-wrap::before,
-      .hkn-home .hkn-home__trainer-image-wrap::after {
-        display: none !important;
-      }
+      .hkn-home .hkn-home__trainer-image-wrap::after { display: none !important; }
       .hkn-home .hkn-home__trainer-image-frame {
-        border-radius: 22px !important;
+        border-radius: 20px !important;
         overflow: hidden !important;
-        border: 5px solid #ffffff !important;
-        box-shadow: 0 22px 48px rgba(11, 31, 58, 0.18) !important;
-        background: #0d2642 !important;
+        border: 4px solid #ffffff !important;
+        box-shadow: 0 18px 40px rgba(11, 31, 58, 0.14) !important;
       }
-      .hkn-home .hkn-home__trainer-image-frame img {
-        object-position: center top !important;
-      }
+      .hkn-home .hkn-home__trainer-image-frame img { object-position: center top !important; }
       .hkn-home .hkn-home__trainer-number {
         background: #0d2642 !important;
         color: #f7d229 !important;
         border: 2px solid #ffffff !important;
-        box-shadow: 0 8px 18px rgba(11, 31, 58, 0.25) !important;
       }
       .hkn-home .hkn-home__trainer-image-meta {
         background: #0d2642 !important;
         border: 1px solid rgba(255,255,255,0.16) !important;
-        box-shadow: 0 12px 28px rgba(11, 31, 58, 0.24) !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
         color: #ffffff !important;
       }
-      .hkn-home .hkn-home__trainer-image-meta span {
-        color: #f7d229 !important;
-        font-weight: 700 !important;
-      }
-      .hkn-home .hkn-home__trainer-image-meta strong {
-        color: #ffffff !important;
-      }
+      .hkn-home .hkn-home__trainer-image-meta span { color: #f7d229 !important; }
+      .hkn-home .hkn-home__trainer-image-meta strong { color: #ffffff !important; }
       .hkn-home .hkn-home__trainer .hkn-home__section-label { color: #0f4c81 !important; }
       .hkn-home .hkn-home__trainer h2 { color: #0b1f3a !important; }
       .hkn-home .hkn-home__trainer h2 em { color: #e11d48 !important; font-style: normal !important; }
       .hkn-home .hkn-home__trainer p { color: #334155 !important; }
       .hkn-home .hkn-home__trainer-signature { color: #0b1f3a !important; }
-      .hkn-home .hkn-home__trainer-link {
-        color: #0f4c81 !important;
-        font-weight: 700 !important;
-      }
+      .hkn-home .hkn-home__trainer-link { color: #0f4c81 !important; font-weight: 700 !important; }
 
-      /* 05 / Good words. Real impact. — balanced cards with accent bars */
+      /* 05 / Good words. Real impact. — compact refined testimonials (no stretched boxes!) */
       .hkn-home .hkn-home__feedback {
         background: #f8fafc !important;
-        max-width: none !important;
-        width: 100% !important;
+        padding-top: 60px !important;
+        padding-bottom: 60px !important;
       }
-      .hkn-home .hkn-home__feedback h2 { color: #0b1f3a !important; }
+      .hkn-home .hkn-home__feedback h2 {
+        color: #0b1f3a !important;
+        font-size: clamp(28px, 3vw, 38px) !important;
+        line-height: 1.12 !important;
+      }
       .hkn-home .hkn-home__feedback h2 em { color: #0f4c81 !important; font-style: normal !important; }
       .hkn-home .hkn-home__feedback article {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        border-top: 4px solid #0f4c81 !important;
-        border-radius: 16px !important;
-        padding: 24px 26px !important;
+        border-left: 4px solid #0f4c81 !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        padding: 20px 22px !important;
         min-height: 0 !important;
-        gap: 18px !important;
-        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06) !important;
-        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+        transition: transform 0.22s ease, box-shadow 0.22s ease !important;
       }
       .hkn-home .hkn-home__feedback article:nth-child(even) {
-        border-top-color: #f7d229 !important;
+        border-left-color: #f7d229 !important;
       }
       .hkn-home .hkn-home__feedback article:hover {
-        transform: translateY(-3px) !important;
-        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09) !important;
       }
       .hkn-home .hkn-home__feedback article p,
       .hkn-home .hkn-home__feedback article blockquote {
-        color: #1e293b !important;
-        font-size: 15px !important;
+        color: #334155 !important;
+        font-size: 14px !important;
         line-height: 1.6 !important;
         margin: 0 !important;
       }
-      .hkn-home .hkn-home__feedback article strong { color: #0b1f3a !important; }
-
-      /* 06 / Recognition — full-bleed crisp deep navy */
-      .hkn-home .hkn-home__recognition {
-        background: linear-gradient(135deg, #0b223d 0%, #0f3458 100%) !important;
-        max-width: none !important;
-        width: 100% !important;
+      .hkn-home .hkn-home__feedback article strong {
+        color: #0b1f3a !important;
+        font-size: 14px !important;
       }
-      .hkn-home .hkn-home__recognition h2 { color: #ffffff !important; }
-      .hkn-home .hkn-home__recognition h2 em { color: #38bdf8 !important; font-style: normal !important; }
+
+      /* 06 / Hard work gets noticed. — CLEAN LIGHT SURFACE (breaks up dark sections!) */
+      .hkn-home .hkn-home__recognition {
+        background: #ffffff !important;
+        border-top: 1px solid #e2e8f0 !important;
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
+      }
+      .hkn-home .hkn-home__recognition .hkn-home__section-label { color: #0f4c81 !important; }
+      .hkn-home .hkn-home__recognition h2 {
+        color: #0b1f3a !important;
+        font-size: clamp(28px, 3vw, 40px) !important;
+        line-height: 1.12 !important;
+      }
+      .hkn-home .hkn-home__recognition h2 em { color: #0f4c81 !important; font-style: normal !important; }
       .hkn-home .hkn-home__recognition p,
       .hkn-home .hkn-home__recognition li {
-        color: #e2e8f0 !important;
+        color: #334155 !important;
       }
       .hkn-home .hkn-home__recognition img {
         border-radius: 14px !important;
-        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.40) !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10) !important;
       }
 
-      /* Last CTA — fix unreadable black "your part?" -> crisp gold! */
+      /* Last CTA — compact, crisp navy + bright gold "your part?" */
       .hkn-home .hkn-home__cta {
-        background: linear-gradient(135deg, #071521 0%, #0d2642 100%) !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
-        max-width: none !important;
-        width: 100% !important;
+        background: linear-gradient(135deg, #0b223d 0%, #0f3458 100%) !important;
+        padding-top: 52px !important;
+        padding-bottom: 52px !important;
       }
       .hkn-home .hkn-home__cta h2 {
         color: #ffffff !important;
+        font-size: clamp(28px, 3.2vw, 40px) !important;
+        line-height: 1.12 !important;
       }
       .hkn-home .hkn-home__cta h2 em,
       .hkn-home .hkn-home__cta h2 span {
         color: #f7d229 !important;
         font-style: normal !important;
       }
-      .hkn-home .hkn-home__cta p {
-        color: #cbd5e1 !important;
-      }
+      .hkn-home .hkn-home__cta p { color: #cbd5e1 !important; font-size: 14.5px !important; }
       .hkn-home .hkn-home__cta a:first-of-type {
         background: #f7d229 !important;
         color: #071521 !important;
@@ -246,8 +261,8 @@ export default function HomeThemeStyles() {
 
       /* Compact Athlete Pathway strip */
       .hkn-hp-pathway {
-        background: #ffffff;
-        padding: 64px 24px;
+        background: #f8fafc;
+        padding: 56px 24px;
         border-top: 1px solid #e2e8f0;
         border-bottom: 1px solid #e2e8f0;
       }
@@ -265,16 +280,16 @@ export default function HomeThemeStyles() {
         margin: 0 0 8px;
       }
       .hkn-hp-pathway-title {
-        font-size: clamp(24px, 3vw, 34px);
+        font-size: clamp(24px, 2.8vw, 32px);
         font-weight: 800;
         color: #0b1f3a;
-        margin: 0 0 10px;
+        margin: 0 0 8px;
       }
       .hkn-hp-pathway-sub {
-        font-size: 14.5px;
+        font-size: 14px;
         color: #475569;
-        max-width: 560px;
-        margin: 0 auto 40px;
+        max-width: 540px;
+        margin: 0 auto 36px;
       }
       .hkn-hp-steps {
         display: grid;
@@ -285,7 +300,7 @@ export default function HomeThemeStyles() {
       .hkn-hp-steps::before {
         content: '';
         position: absolute;
-        top: 28px;
+        top: 26px;
         left: 10%;
         right: 10%;
         height: 2px;
@@ -293,7 +308,7 @@ export default function HomeThemeStyles() {
         z-index: 0;
       }
       @media (max-width: 820px) {
-        .hkn-hp-steps { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .hkn-hp-steps { grid-template-columns: repeat(2, 1fr); gap: 22px; }
         .hkn-hp-steps::before { display: none; }
       }
       .hkn-hp-step {
@@ -302,11 +317,11 @@ export default function HomeThemeStyles() {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
       }
       .hkn-hp-circle {
-        width: 56px;
-        height: 56px;
+        width: 52px;
+        height: 52px;
         border-radius: 999px;
         background: #ffffff;
         border: 2px solid #0f4c81;
@@ -314,15 +329,15 @@ export default function HomeThemeStyles() {
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 6px 18px rgba(15, 76, 129, 0.12);
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.10);
       }
       .hkn-hp-circle--gold {
         background: #f7d229;
         border-color: #f7d229;
         color: #071521;
       }
-      .hkn-hp-step strong { font-size: 14.5px; font-weight: 700; color: #0b1f3a; }
-      .hkn-hp-step span { font-size: 12.5px; color: #64748b; }
+      .hkn-hp-step strong { font-size: 14px; font-weight: 700; color: #0b1f3a; }
+      .hkn-hp-step span { font-size: 12px; color: #64748b; }
     `}</style>
   );
 }
