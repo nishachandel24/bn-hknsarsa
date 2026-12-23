@@ -81,13 +81,28 @@ export default function HomeThemeStyles() {
         box-shadow: none !important;
         border: none !important;
       }
+      .hkn-home .hkn-home__story figure,
+      .hkn-home .hkn-home__story .hkn-home__story-media,
+      .hkn-home .hkn-home__story .hkn-home__story-image,
+      .hkn-home .hkn-home__story .hkn-home__story-frame {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .hkn-home .hkn-home__story figure::before,
+      .hkn-home .hkn-home__story figure::after,
+      .hkn-home .hkn-home__story .hkn-home__story-media::before,
+      .hkn-home .hkn-home__story .hkn-home__story-media::after {
+        display: none !important;
+      }
       .hkn-home .hkn-home__story img {
         width: 100% !important;
-        height: 320px !important;
+        height: 370px !important;
         object-fit: cover !important;
-        border-radius: 18px !important;
-        box-shadow: 0 14px 34px rgba(11, 31, 58, 0.12) !important;
-        border: 4px solid #ffffff !important;
+        border-radius: 20px !important;
+        box-shadow: 0 18px 42px rgba(11, 31, 58, 0.14) !important;
+        border: 5px solid #ffffff !important;
       }
       .hkn-home .hkn-home__story h2,
       .hkn-home .hkn-home__story h3 { color: #0b1f3a !important; }
@@ -168,7 +183,8 @@ export default function HomeThemeStyles() {
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
-        max-width: 340px !important;
+        width: 100% !important;
+        max-width: 440px !important;
         margin: 0 auto !important;
       }
       .hkn-home .hkn-home__trainer-image-wrap::before,
@@ -178,7 +194,8 @@ export default function HomeThemeStyles() {
         overflow: hidden !important;
         border: 6px solid #ffffff !important;
         box-shadow: 0 22px 48px rgba(11, 31, 58, 0.16) !important;
-        aspect-ratio: 3 / 3.7 !important;
+        aspect-ratio: 3 / 3.45 !important;
+        width: 100% !important;
         background: #e2e8f0 !important;
       }
       .hkn-home .hkn-home__trainer-image-frame img {
@@ -192,8 +209,8 @@ export default function HomeThemeStyles() {
         top: auto !important;
         bottom: 14px !important;
         left: -18px !important;
-        width: 64px !important;
-        height: 64px !important;
+        width: 72px !important;
+        height: 72px !important;
         border-radius: 999px !important;
         background: #f7d229 !important;
         color: #071521 !important;

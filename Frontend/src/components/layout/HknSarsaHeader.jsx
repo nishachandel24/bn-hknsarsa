@@ -82,10 +82,16 @@ export default function HknSarsaHeader() {
     <header className="hkn-hdr-wrap">
       <style>{`
         header, .hkn-hdr, .hkn-hdr-wrap {
-          position: sticky !important;
+          position: fixed !important;
           top: 0 !important;
+          left: 0 !important;
+          right: 0 !important;
+          width: 100% !important;
           z-index: 9999 !important;
-          box-shadow: 0 4px 18px rgba(11, 31, 58, 0.08) !important;
+        }
+        body { padding-top: 96px !important; }
+        .hkn-hdr-spacer {
+          display: none;
         }
       `}</style>
 
