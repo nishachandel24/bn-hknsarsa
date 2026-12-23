@@ -1,3 +1,4 @@
+import HomeThemeStyles, { HomePathwayStrip } from '../components/Home/HomeThemePolish';
 import HomeMasonryGallery from '../components/Home/HomeMasonryGallery';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
@@ -116,6 +117,7 @@ const HknSarsaHome = () => {
       <HknSarsaHeader />
 
       <main>
+        <HomeThemeStyles />
         {successMessage && (
           <div style={{ background: '#0f5132', color: '#ffffff', padding: '14px 20px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '14px', fontSize: '14px', fontWeight: 600 }} role="status">
             <span>{successMessage}</span>
@@ -249,6 +251,8 @@ const HknSarsaHome = () => {
             <Link className="hkn-home__trainer-link" to="/about">Know the trainer <RiArrowRightUpLine /></Link>
           </div>
         </section>
+
+        <HomePathwayStrip />
 
         <section className="hkn-home__feedback hkn-home__section" id="feedback">
           <div className="hkn-home__feedback-heading">
