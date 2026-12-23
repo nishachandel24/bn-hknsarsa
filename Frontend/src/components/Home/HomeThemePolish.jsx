@@ -57,16 +57,21 @@ export default function HomeThemeStyles() {
         padding-right: max(24px, calc((100% - 1160px) / 2)) !important;
       }
 
-      /* Stats strip — compact dark navy + gold */
+      /* Stats strip — clean bright white band (breaks up dark hero -> light page smoothly!) */
       .hkn-home .hkn-home__stats {
-        background: linear-gradient(135deg, #0d2642 0%, #10375c 100%) !important;
-        border: none !important;
-        padding-top: 26px !important;
-        padding-bottom: 26px !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding-top: 28px !important;
+        padding-bottom: 28px !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
       }
-      .hkn-home .hkn-home__stats strong { color: #ffffff !important; }
-      .hkn-home .hkn-home__stats strong span { color: #f7d229 !important; }
-      .hkn-home .hkn-home__stats small { color: #cbd5e1 !important; }
+      .hkn-home .hkn-home__stats > div {
+        border-color: #e2e8f0 !important;
+      }
+      .hkn-home .hkn-home__stats strong { color: #0b1f3a !important; }
+      .hkn-home .hkn-home__stats strong span { color: #0f4c81 !important; }
+      .hkn-home .hkn-home__stats small { color: #475569 !important; }
 
       /* 01 / Talent grows when people care — clean light */
       .hkn-home .hkn-home__story {
