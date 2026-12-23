@@ -733,6 +733,77 @@ const HknSarsaTraining = () => {
           font-size: 1.05rem !important;
         }
 
+      
+        /* BALANCED BREATHING ROOM + VERTICALLY CENTERED 04 HEADING */
+        .hkn-training-page .hkn-training__routine {
+          padding: 56px 0 60px !important;
+        }
+        .hkn-training-page .hkn-training__routine .hkn-training__section-heading {
+          margin-bottom: 24px !important;
+        }
+        .hkn-training-page .hkn-training__routine-note {
+          padding: 12px 18px !important;
+          margin: 0 0 26px !important;
+          font-size: 0.87rem !important;
+        }
+        .hkn-training-page .hkn-training__routine-grid {
+          gap: 22px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card {
+          padding: 24px 22px 22px !important;
+        }
+        .hkn-training-page .hkn-training__routine-top {
+          margin-bottom: 16px !important;
+        }
+        .hkn-training-page .hkn-training__routine-time {
+          margin: 0 0 10px !important;
+          padding: 4px 12px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card h3 {
+          font-size: 1.06rem !important;
+          margin: 0 0 14px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul {
+          padding: 14px 0 0 !important;
+          gap: 10px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul li {
+          font-size: 0.85rem !important;
+          line-height: 1.48 !important;
+        }
+
+        .hkn-training-page .hkn-training__provide {
+          padding-top: 64px !important;
+          padding-bottom: 60px !important;
+          gap: 72px !important;
+          align-items: center !important;
+        }
+        .hkn-training-page .hkn-training__provide .hkn-training__section-heading {
+          position: static !important;
+          justify-content: center !important;
+          align-items: center !important;
+          text-align: center !important;
+          gap: 14px !important;
+        }
+        .hkn-training-page .hkn-training__provide .hkn-training__section-heading .hkn-home__eyebrow {
+          justify-content: center !important;
+        }
+        .hkn-training-page .hkn-training__provide .hkn-training__section-heading > p {
+          text-align: center !important;
+          max-width: 340px !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured,
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(4),
+        .hkn-training-page .hkn-training__provide-grid > article:nth-child(5) {
+          padding: 20px 18px !important;
+          row-gap: 6px !important;
+        }
+        .hkn-training-page .hkn-training__provide-grid > article:hover,
+        .hkn-training-page .hkn-training__provide-grid > article.is-featured:hover {
+          padding: 20px 18px 20px 24px !important;
+        }
+
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
       
