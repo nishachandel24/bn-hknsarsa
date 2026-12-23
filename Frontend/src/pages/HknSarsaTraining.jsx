@@ -137,7 +137,7 @@ const HknSarsaTraining = () => {
           position: absolute !important;
           inset: 0 !important;
           z-index: 1 !important;
-          background: linear-gradient(90deg, rgba(6, 20, 38, 0.94) 0%, rgba(10, 30, 56, 0.84) 44%, rgba(10, 30, 56, 0.38) 74%, rgba(10, 30, 56, 0.16) 100%) !important;
+          background: linear-gradient(90deg, rgba(10, 24, 18, 0.88) 0%, rgba(12, 26, 20, 0.68) 46%, rgba(12, 26, 20, 0.28) 78%, rgba(12, 26, 20, 0.14) 100%) !important;
           pointer-events: none !important;
         }
         .hkn-training-page .hkn-training__hero-art img {
@@ -873,6 +873,13 @@ const HknSarsaTraining = () => {
         }
         .hkn-training-page .hkn-training__routine-card ul li svg {
           color: #f7d229 !important;
+        }
+
+      
+        /* MATCH 03 HEADING SIZE TO OTHER SECTION HEADINGS */
+        .hkn-training-page .hkn-training__routine h2 {
+          font-size: clamp(2.4rem, 4.2vw, 3.6rem) !important;
+          line-height: 1.04 !important;
         }
 
       `}</style>
