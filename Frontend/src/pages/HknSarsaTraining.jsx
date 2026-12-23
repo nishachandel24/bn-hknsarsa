@@ -39,27 +39,27 @@ const navLinks = [
 const routine = [
   {
     time: '05:30 AM – 07:30 AM',
-    title: 'Morning physical conditioning',
+    title: 'Morning conditioning',
     icon: RiSunLine,
-    points: ['Warm-up, dynamic stretching, and military-style discipline roll call.', 'Sprint intervals, agility ladder footwork, stamina runs, and core strength.', 'Athletics and wrestling-inspired work for balance, grip strength, and injury prevention.'],
+    points: ['Warm-up, stretching, and roll call.', 'Sprints, agility footwork, and core work.', 'Balance, grip, and injury prevention.'],
   },
   {
     time: '08:00 AM – 03:30 PM',
-    title: 'Own school hours (no HKN classes)',
+    title: 'Own school hours',
     icon: RiBookOpenLine,
-    points: ['HKN Sarsa is strictly a sports training facility and does not offer academic schooling.', 'Athletes attend their own separate schools during daytime hours.', 'No nursery sessions run during school hours; court training resumes at 04:30 PM.'],
+    points: ['Strictly sports training — no classes.', 'Athletes attend their own schools.', 'Training resumes at 04:30 PM.'],
   },
   {
     time: '04:30 PM – 06:30 PM',
-    title: 'Evening court & tactical training',
+    title: 'Evening court training',
     icon: RiHeartPulseLine,
-    points: ['Passing accuracy, jump-shot mechanics, and goalkeeper reflexes.', 'Team formations, offensive and defensive transitions, and full-court matches.', 'Cool-down stretches and daily feedback from Coach Rajender Kumar.'],
+    points: ['Passing, jump-shots, and goalkeeper drills.', 'Formations, transitions, and match play.', 'Cool-down & Coach Rajender feedback.'],
   },
   {
     time: 'Saturdays · 04:30 PM',
     title: 'Open match simulations',
     icon: RiTrophyLine,
-    points: ['High-intensity inter-squad scrimmages.', 'Open trial matches against visiting players.', 'A practical chance to test skills, teamwork, and match confidence.'],
+    points: ['High-intensity squad scrimmages.', 'Open matches with visiting players.', 'Build teamwork and match confidence.'],
   },
 ]
 
@@ -522,6 +522,58 @@ const HknSarsaTraining = () => {
             flex-wrap: wrap !important;
           }
         }
+      
+        /* COMPACT VERTICAL OVERRIDE FOR 03 / DAILY SCHEDULE */
+        .hkn-training-page .hkn-training__routine {
+          padding: 38px 0 42px !important;
+        }
+        .hkn-training-page .hkn-training__routine .hkn-training__section-heading {
+          margin-bottom: 16px !important;
+          align-items: end !important;
+        }
+        .hkn-training-page .hkn-training__routine h2 {
+          font-size: clamp(1.85rem, 2.8vw, 2.45rem) !important;
+          line-height: 1.06 !important;
+          margin: 4px 0 0 !important;
+        }
+        .hkn-training-page .hkn-training__routine-note {
+          padding: 10px 16px !important;
+          margin: 0 0 18px !important;
+          font-size: 0.84rem !important;
+        }
+        .hkn-training-page .hkn-training__routine-grid {
+          gap: 16px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card {
+          padding: 18px 18px 16px !important;
+          min-height: auto !important;
+        }
+        .hkn-training-page .hkn-training__routine-top {
+          margin-bottom: 12px !important;
+        }
+        .hkn-training-page .hkn-training__routine-time {
+          margin: 0 0 6px !important;
+          padding: 3px 10px !important;
+        }
+        .hkn-training-page .hkn-training__routine-card h3 {
+          font-size: 1rem !important;
+          line-height: 1.25 !important;
+          margin: 0 0 10px !important;
+          min-height: auto !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul {
+          margin: 0 !important;
+          padding: 10px 0 0 !important;
+          gap: 6px !important;
+          display: flex !important;
+          flex-direction: column !important;
+        }
+        .hkn-training-page .hkn-training__routine-card ul li {
+          font-size: 0.81rem !important;
+          line-height: 1.38 !important;
+          margin: 0 !important;
+        }
+
       `}</style>
       {/* HKN_TRAINING_THEME_END */}
       
