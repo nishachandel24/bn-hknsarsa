@@ -125,23 +125,29 @@ export default function HomeThemeStyles() {
         background: #0f4c81 !important;
       }
 
-      /* 03 / Training — clean light */
+      /* 03 / Training — sleek Deep Navy contrast band breaking up the light middle */
       .hkn-home .hkn-home__training {
-        background: #f8fafc !important;
-        padding-top: 64px !important;
-        padding-bottom: 64px !important;
+        background:
+          radial-gradient(circle at 85% 20%, rgba(247, 210, 41, 0.10), transparent 36%),
+          linear-gradient(135deg, #0b223d 0%, #10375c 100%) !important;
+        padding-top: 68px !important;
+        padding-bottom: 68px !important;
       }
-      .hkn-home .hkn-home__training .hkn-home__section-label { color: #0f4c81 !important; }
-      .hkn-home .hkn-home__training h2 { color: #0b1f3a !important; }
-      .hkn-home .hkn-home__training h2 em { color: #0f4c81 !important; }
-      .hkn-home .hkn-home__training-heading p { color: #475569 !important; }
+      .hkn-home .hkn-home__training .hkn-home__section-label { color: #38bdf8 !important; }
+      .hkn-home .hkn-home__training h2 { color: #ffffff !important; }
+      .hkn-home .hkn-home__training h2 em { color: #f7d229 !important; font-style: normal !important; }
+      .hkn-home .hkn-home__training-heading p { color: #cbd5e1 !important; }
       .hkn-home .hkn-home__training-grid > * {
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
         border-radius: 16px !important;
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05) !important;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24) !important;
         color: #0b1f3a !important;
       }
+      .hkn-home .hkn-home__training-grid h3,
+      .hkn-home .hkn-home__training-grid strong { color: #0b1f3a !important; }
+      .hkn-home .hkn-home__training-grid p,
+      .hkn-home .hkn-home__training-grid span { color: #475569 !important; }
 
       /* 04 / Meet the Coach — balanced light slate + clean rounded portrait */
       .hkn-home .hkn-home__trainer {
@@ -186,9 +192,9 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__trainer-signature { color: #0b1f3a !important; }
       .hkn-home .hkn-home__trainer-link { color: #0f4c81 !important; font-weight: 700 !important; }
 
-      /* 05 / Good words. Real impact. — compact refined testimonials (no stretched boxes!) */
+      /* 05 / Good words. Real impact. — compact refined testimonials */
       .hkn-home .hkn-home__feedback {
-        background: #f8fafc !important;
+        background: #f1f5f9 !important;
         padding-top: 60px !important;
         padding-bottom: 60px !important;
       }
@@ -251,10 +257,34 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__recognition li {
         color: #334155 !important;
       }
+      .hkn-home .hkn-home__recognition {
+        background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
+      }
+      .hkn-home .hkn-home__recognition > * {
+        align-items: center !important;
+      }
       .hkn-home .hkn-home__recognition img {
-        border-radius: 14px !important;
-        border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10) !important;
+        width: 100% !important;
+        min-height: 310px !important;
+        max-height: 430px !important;
+        height: auto !important;
+        object-fit: contain !important;
+        background: #ffffff !important;
+        padding: 8px !important;
+        border-radius: 16px !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+      }
+      .hkn-home .hkn-home__recognition img:hover {
+        transform: translateY(-3px) scale(1.01) !important;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16) !important;
+      }
+      @media (min-width: 900px) {
+        .hkn-home .hkn-home__recognition {
+          grid-template-columns: minmax(300px, 0.85fr) minmax(540px, 1.45fr) !important;
+          gap: 44px !important;
+        }
       }
 
       /* Last CTA — compact, crisp navy + bright gold "your part?" */
