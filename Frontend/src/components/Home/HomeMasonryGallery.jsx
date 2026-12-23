@@ -48,14 +48,13 @@ export default function HomeMasonryGallery({ images = [] }) {
           gap: 8px;
           padding: 9px 16px;
           border-radius: 999px;
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          backdrop-filter: blur(8px);
-          color: #f1f5f9;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          color: #0b1f3a;
           font-size: 13px;
           font-weight: 500;
           letter-spacing: 0.01em;
-          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
           transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
         }
         .hkn-mg-pill:hover {
@@ -79,10 +78,10 @@ export default function HomeMasonryGallery({ images = [] }) {
           height: 100%;
           border-radius: 18px;
           overflow: hidden;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: #071322;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
           cursor: pointer;
-          box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
           transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
         }
         .hkn-mg-card::before {
@@ -135,7 +134,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           height: 100%;
           object-fit: cover;
           object-position: center 24%;
-          filter: contrast(1.06) saturate(1.08) brightness(0.95);
+          filter: contrast(1.04) saturate(1.08) brightness(1.0);
           display: block;
           transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
         }

@@ -90,13 +90,39 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__story .hkn-home__section-label { color: #0f4c81 !important; }
       .hkn-home .hkn-home__story-signature { color: #0b1f3a !important; font-weight: 700 !important; }
 
-      /* 02 / Gallery — dark showcase band */
+      /* 02 / Gallery — bright, airy, lively showcase (photos pop!) */
       .hkn-home .hkn-home__achievements {
-        background:
-          radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.10), transparent 36%),
-          #091423 !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
         padding-top: 64px !important;
         padding-bottom: 64px !important;
+      }
+      .hkn-home .hkn-home__achievements .hkn-home__section-label {
+        color: #0f4c81 !important;
+      }
+      .hkn-home .hkn-home__achievements h2 {
+        color: #0b1f3a !important;
+      }
+      .hkn-home .hkn-home__achievements h2 em {
+        color: #e11d48 !important;
+        font-style: normal !important;
+      }
+      .hkn-home .hkn-home__achievements .hkn-home__section-heading p,
+      .hkn-home .hkn-home__gallery-footer p {
+        color: #475569 !important;
+      }
+      .hkn-home .hkn-home__gallery-cta {
+        background: #0d2642 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 999px !important;
+        padding: 11px 22px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 8px 20px rgba(13, 38, 66, 0.18) !important;
+      }
+      .hkn-home .hkn-home__gallery-cta:hover {
+        background: #0f4c81 !important;
       }
 
       /* 03 / Training — clean light */
