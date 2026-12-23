@@ -2,6 +2,7 @@ import HomeThemeStyles, { HomePathwayStrip } from '../components/Home/HomeThemeP
 import HomeMasonryGallery from '../components/Home/HomeMasonryGallery';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
+import CoachCarousel from '../components/Home/CoachCarousel'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -37,7 +38,7 @@ import trainingTwo from '../assets/HKNSarsa/training/training-02.jpeg'
 import trainingThree from '../assets/HKNSarsa/training/training-03.jpeg'
 import './hknSarsaHome.css'
 
-const trainerAssets = import.meta.glob('../assets/HKNSarsa/trainer/*', { eager: true, query: '?url', import: 'default' })
+const trainerAssets = import.meta.glob('../assets/HKNSarsa/trainer/rajender-kumar.png', { eager: true, query: '?url', import: 'default' })
 const trainerImage = Object.entries(trainerAssets).find(([path]) => /hknsarsa-trainer\.(png|jpe?g|webp)$/i.test(path))?.[1] || handballPlaying
 
 const navLinks = [
@@ -231,26 +232,7 @@ const HknSarsaHome = () => {
           </div>
         </section>
 
-        <section className="hkn-home__trainer hkn-home__section" id="trainer" style={{ scrollMarginTop: "90px" }}>
-          <div className="hkn-home__trainer-image-wrap">
-            <div className="hkn-home__trainer-image-frame"><img src={trainerImage} alt="Rajender Kumar, HKN Sarsa trainer" /></div>
-            <span className="hkn-home__trainer-number">04</span>
-            <div className="hkn-home__trainer-image-meta"><span>HKN SARSA</span><strong>Founder &amp; coach</strong></div>
-          </div>
-          <div className="hkn-home__trainer-copy">
-            <div className="hkn-home__section-label">04 / Meet the coach</div>
-            <p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> We help you stay healthy</p>
-            <h2>Meet<br /><em>Rajender Kumar.</em></h2>
-            <p>Rajender Kumar, a retired army officer and passionate handball trainer, established the Handball Khel Nursery in Sarsa village to give young talent a place to train, compete, and believe in themselves.</p>
-            <p>His coaching combines professional discipline with the warmth of a community. Every session is designed to build better athletes and stronger, more confident people.</p>
-            <div className="hkn-home__trainer-facts" aria-label="Trainer highlights">
-              <span><strong>Founder</strong> HKN Sarsa</span>
-              <span><strong>Focus</strong> Youth development</span>
-            </div>
-            <div className="hkn-home__trainer-signature">Rajender Kumar</div>
-            <Link className="hkn-home__trainer-link" to="/about">Know the trainer <RiArrowRightUpLine /></Link>
-          </div>
-        </section>
+        <CoachCarousel />
 
         <HomePathwayStrip />
 

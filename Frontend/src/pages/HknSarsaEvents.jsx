@@ -118,7 +118,7 @@ const HknSarsaEvents = () => {
           <div className="hkn-events__hero-shade" />
           <div className="hkn-events__hero-inner">
             <div className="hkn-events__hero-copy">
-              <p className="hkn-home__eyebrow"><span /> 01 / Events &amp; trials</p>
+              <p className="hkn-home__eyebrow"><span /> Events &amp; trials</p>
               <h1>Where training<br /><em>meets the arena.</em></h1>
               <p>Open selection trials, community tournaments, and milestones earned by HKN Sarsa athletes.</p>
               <Link className="hkn-home__button hkn-home__button--bright" to="/register" reloadDocument>Enroll for trials <RiArrowRightUpLine /></Link>

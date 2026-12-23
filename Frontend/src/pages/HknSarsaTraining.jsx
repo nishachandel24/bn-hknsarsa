@@ -892,7 +892,7 @@ const HknSarsaTraining = () => {
         <section className="hkn-training__hero">
           <div className="hkn-training__hero-inner">
             <div className="hkn-training__hero-copy">
-              <p className="hkn-home__eyebrow"><span /> 01 / How we train</p>
+              <p className="hkn-home__eyebrow"><span /> How we train</p>
               <h1>Discipline built daily,<br /><em>on and off the court.</em></h1>
               <p>Structured morning and evening sessions led by Retired Army Officer Coach Rajender Kumar—designed to turn rural potential into state-level readiness.</p>
               <div className="hkn-training__hero-actions"><Link className="hkn-home__button hkn-home__button--bright" to="/register" reloadDocument>Apply for selection trials <RiArrowRightUpLine /></Link><a className="hkn-home__text-link" href="#routine">See the daily routine <RiArrowRightUpLine /></a></div>
@@ -904,7 +904,7 @@ const HknSarsaTraining = () => {
 
         <section className="hkn-training__join hkn-training__container" id="who-can-join">
           <div className="hkn-training__join-copy">
-            <p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> 02 / Who can join</p>
+            <p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> Who can join</p>
             <h2>A clear path for<br /><em>every young athlete.</em></h2>
             <p>Boys and girls aged 8 to 19 years from Sarsa, Pehowa, and nearby villages in Kurukshetra can grow through HKN Sarsa’s structured nursery programme.</p>
             <div className="hkn-training__equal"><RiTeamLine /><span><strong>Equal opportunity</strong><small>A safe, disciplined environment where girls and boys are encouraged to excel together.</small></span></div>
@@ -918,14 +918,14 @@ const HknSarsaTraining = () => {
 
         <section className="hkn-training__routine" id="routine">
           <div className="hkn-training__container">
-            <div className="hkn-training__section-heading"><div><p className="hkn-home__eyebrow"><span /> 03 / Daily schedule</p><h2>Small habits.<br /><em>Serious progress.</em></h2></div><p>A player’s routine balances physical preparation, school studies, tactical learning, and the discipline to show up consistently.</p></div>
+            <div className="hkn-training__section-heading"><div><p className="hkn-home__eyebrow"><span /> Daily schedule</p><h2>Small habits.<br /><em>Serious progress.</em></h2></div><p>A player’s routine balances physical preparation, school studies, tactical learning, and the discipline to show up consistently.</p></div>
             <div className="hkn-training__routine-note"><RiTimeLine /><p><strong>For enrolled / selected nursery athletes only.</strong> Morning and evening training has a minimum expectation of 22 days each month. HKN Sarsa is strictly a sports training facility and does not offer academic schooling.</p></div>
             <div className="hkn-training__routine-grid">{routine.map((item, index) => { const Icon = item.icon; return <article className="hkn-training__routine-card" key={item.title}><div className="hkn-training__routine-top"><span>0{index + 1}</span><Icon /></div><p className="hkn-training__routine-time">{item.time}</p><h3>{item.title}</h3><ul>{item.points.map((point) => <li key={point}><RiCheckLine />{point}</li>)}</ul></article> })}</div>
           </div>
         </section>
 
         <section className="hkn-training__provide hkn-training__container" id="what-we-provide">
-          <div className="hkn-training__section-heading hkn-training__section-heading--light"><div><p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> 04 / What we provide</p><h2>Training that<br /><em>opens doors.</em></h2></div><p>From the first warm-up to the next tournament, HKN Sarsa gives players the support and structure to keep moving forward.</p></div>
+          <div className="hkn-training__section-heading hkn-training__section-heading--light"><div><p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> What we provide</p><h2>Training that<br /><em>opens doors.</em></h2></div><p>From the first warm-up to the next tournament, HKN Sarsa gives players the support and structure to keep moving forward.</p></div>
           <div className="hkn-training__provide-grid">{supportItems.map((item, index) => { const Icon = item.icon; return <article key={item.title} className={index === 0 ? 'is-featured' : ''}><div className="hkn-training__provide-icon"><Icon /></div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article> })}</div>
         </section>
 
