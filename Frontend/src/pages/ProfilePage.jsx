@@ -237,31 +237,8 @@ const AchievementAddForm = ({ setFormData }) => {
   };
 
 
-  if (user?.role === 'visitor') { return <Navigate to="/players" replace />; }
-  const isUnverifiedPlayer = Boolean(
-    user &&
-    !['coach', 'owner', 'admin', 'visitor'].includes(user.role) &&
-    !user.isVerified &&
-    user.verificationStatus !== 'approved' &&
-    user.verificationStatus !== 'verified'
-  );
-
   return (
     <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-50 border-2 border-indigo-100 rounded-[3rem] p-8 sm:p-12 space-y-8 relative overflow-hidden">
-      {isUnverifiedPlayer && (
-        <div style={{
-          maxWidth: '1100px', margin: '16px auto 0', padding: '14px 20px',
-          borderRadius: '14px',
-          background: user?.verificationStatus === 'rejected' ? '#fef2f2' : '#fffbeb',
-          border: `1px solid ${user?.verificationStatus === 'rejected' ? '#fecaca' : '#fde68a'}`,
-          color: user?.verificationStatus === 'rejected' ? '#b91c1c' : '#92400e',
-          fontSize: '14px', fontWeight: 600
-        }}>
-          {user?.verificationStatus === 'rejected'
-            ? `Verification Rejected — Please review flagged details${user?.verificationNote ? ': ' + user.verificationNote : '.'}`
-            : 'Verification Pending — Read-Only View. You can view your profile here, but editing, managing achievements, and downloading your ID card are locked until the Coach/Owner confirms verification.'}
-        </div>
-      )}
       <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-200/30 rounded-full blur-3xl -mr-16 -mt-16" />
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-200/30 rounded-full blur-3xl -ml-16 -mb-16" />
 
@@ -404,6 +381,13 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, setUser, logout } = useAuth();
+  const isUnverifiedPlayer = Boolean(
+    user &&
+    !['coach', 'owner', 'admin', 'visitor'].includes(user.role) &&
+    !user.isVerified &&
+    user.verificationStatus !== 'approved' &&
+    user.verificationStatus !== 'verified'
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'personal');
   const [formData, setFormData] = useState({});
