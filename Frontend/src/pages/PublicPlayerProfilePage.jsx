@@ -215,7 +215,7 @@ export default function PublicPlayerProfilePage() {
   return (
     <section className="hkn-players-page" style={{ minHeight: '70vh', background: '#f3f2ef', paddingTop: '28px', paddingBottom: '64px' }}>
       {toast && (
-        <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999, background: '#0b1f3a', color: '#fff', padding: '12px 18px', borderRadius: '14px', fontSize: '13px', fontWeight: 700, boxShadow: '0 10px 30px rgba(0,0,0,0.22)' }}>
+        <div style={{ position: 'fixed', top: '114px', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, background: '#0b223d', color: '#ffffff', border: '1px solid #f7d229', padding: '12px 22px', borderRadius: '999px', fontSize: '14px', fontWeight: 700, boxShadow: '0 14px 36px rgba(11, 34, 61, 0.28)', maxWidth: '90vw', textAlign: 'center'}}>
           {toast}
         </div>
       )}
