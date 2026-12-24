@@ -50,14 +50,12 @@ export default function HomeThemeStyles() {
       .hkn-home .hkn-home__feedback,
       .hkn-home .hkn-home__recognition,
       .hkn-home .hkn-home__cta {
+        width: 100% !important;
+        max-width: none !important;
         box-sizing: border-box !important;
         padding-left: max(24px, calc((100% - 1160px) / 2)) !important;
         padding-right: max(24px, calc((100% - 1160px) / 2)) !important;
-  width: min(88vw, 1380px) !important;
-  max-width: 1380px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
+      }
 
       /* Stats strip — clean bright white band (breaks up dark hero -> light page smoothly!) */
       .hkn-home .hkn-home__stats {
