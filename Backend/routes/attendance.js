@@ -131,17 +131,6 @@ router.post('/check-in', protect, async (req, res) => {
     if (existing && existing.status === 'Present' && status === 'Absent') {
       return res.json(existing);
     }
-    if (status === 'Unmarked') {
-      await Attendance.deleteOne({
-        memberId,
-        date: targetDate,
-        $or: [{ session: targetSession }, ...(targetSession === 'Morning' ? [{ session: { $exists: false } }] : [])],
-      });
-      return res.json({
-        message: `Reset to Unmarked for ${displayNameOf(player)}.`,
-        record: { memberId, date: targetDate, session: targetSession, status: 'Not Marked', time: '', markedBy: '', markedByName: '' },
-      });
-    }
 
     const doc = await Attendance.findOneAndUpdate(
       { memberId, date, session },
@@ -318,6 +307,18 @@ router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
     }
     const memberId = player.memberId || String(player._id);
     const coachLabel = displayNameOf(req.user) || 'Coach';
+
+    if (status === 'Unmarked') {
+      await Attendance.deleteOne({
+        memberId,
+        date: targetDate,
+        $or: [{ session: targetSession }, ...(targetSession === 'Morning' ? [{ session: { $exists: false } }] : [])],
+      });
+      return res.json({
+        message: `Reset to Unmarked (${targetSession}) for ${displayNameOf(player)}.`,
+        record: { memberId, date: targetDate, session: targetSession, status: 'Not Marked', time: '', markedBy: '', markedByName: '' },
+      });
+    }
     const doc = await Attendance.findOneAndUpdate(
       { memberId, date: targetDate, session: targetSession },
       {
