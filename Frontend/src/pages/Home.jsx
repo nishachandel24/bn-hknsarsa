@@ -37,6 +37,7 @@ import trainingOne from '../assets/HKNSarsa/training/training-01.jpeg'
 import trainingTwo from '../assets/HKNSarsa/training/training-02.jpeg'
 import trainingThree from '../assets/HKNSarsa/training/training-03.jpeg'
 import './hknSarsaHome.css'
+import TestimonialsMarquee from '../components/Home/TestimonialsMarquee'
 
 const trainerAssets = import.meta.glob('../assets/HKNSarsa/trainer/rajender-kumar.png', { eager: true, query: '?url', import: 'default' })
 const trainerImage = Object.entries(trainerAssets).find(([path]) => /hknsarsa-trainer\.(png|jpe?g|webp)$/i.test(path))?.[1] || handballPlaying
@@ -236,21 +237,7 @@ const HknSarsaHome = () => {
 
         <HomePathwayStrip />
 
-        <section className="hkn-home__feedback hkn-home__section" id="feedback">
-          <div className="hkn-home__feedback-heading">
-            <div><div className="hkn-home__section-label">05 / From the community</div><h2>Good words.<br /><em>Real impact.</em></h2></div>
-            <p>Parents and community members share what makes HKN Sarsa special for young athletes.</p>
-          </div>
-          <div className="hkn-home__feedback-grid">
-            {feedbackItems.map((feedback) => (
-              <article className="hkn-home__feedback-card" key={feedback.name}>
-                <span className="hkn-home__feedback-quote">“</span>
-                <p>{feedback.quote}</p>
-                <div><strong>{feedback.name}</strong><small>{feedback.role}</small></div>
-              </article>
-            ))}
-          </div>
-        </section>
+        <TestimonialsMarquee />
 
         <section className="hkn-home__recognition hkn-home__section">
           <div className="hkn-home__recognition-copy">
