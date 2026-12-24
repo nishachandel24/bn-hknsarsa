@@ -108,25 +108,29 @@ router.post('/:userId/approve', protect, requireReviewer, async (req, res) => {
       { new: true, runValidators: false }
     ).select('-password');
     if (!updated) return res.status(404).json({ message: 'User not found' });
-    return     // Notify player in-app & via email
+    // Notify player in-app & via email
     let emailSent = false;
     try {
       const Notification = require('../models/Notification');
-      if (user?._id) {
-        await Notification.create({
-          recipient: user._id,
-          recipientMemberId: user.memberId || '',
-          actorName: 'HKN Sarsa Coach/Owner',
-          actorRole: 'coach',
-          type: 'verification',
-          message: 'Your registration has been verified and approved! You can now manage your profile and download your ID card.'
-        });
-      }
+      await Notification.create({
+        recipient: updated._id,
+        recipientMemberId: updated.memberId || '',
+        actorName: reviewerName(req.user) || 'HKN Sarsa Coach/Owner',
+        actorRole: req.user?.role || 'coach',
+        type: 'verification',
+        message: 'Congratulations! Your registration has been verified and approved. You can now manage your profile and download your ID card.',
+      });
     } catch (e) { console.warn('Approval notification error:', e.message); }
     try {
-      emailSent = await sendApprovalEmail(user?.email, user?.personalInfo?.fullName || user?.username || 'Player', user?.memberId || '');
-    } catch {}
-    res.json({ message: 'Player verified successfully.', user: updated });
+      const fullName = updated.personalInfo?.fullName
+        || `${updated.personalInfo?.firstName || ''} ${updated.personalInfo?.lastName || ''}`.trim()
+        || updated.username
+        || 'Player';
+      if (typeof sendApprovalEmail === 'function') {
+        emailSent = await sendApprovalEmail(updated.email, fullName, updated.memberId || '');
+      }
+    } catch (e) { console.warn('Approval email error:', e.message); }
+    return res.json({ message: 'Player verified successfully.', user: updated, emailSent });
   } catch (err) {
     return res.status(500).json({ message: `Failed to approve user: ${err.message}` });
   }
@@ -159,6 +163,18 @@ router.post('/:userId/reject', protect, requireReviewer, async (req, res) => {
       { new: true, runValidators: false }
     ).select('-password');
     if (!updated) return res.status(404).json({ message: 'User not found' });
+    try {
+      const Notification = require('../models/Notification');
+      const feedback = reason || `Please re-check: ${flaggedDocuments.join(', ')}`;
+      await Notification.create({
+        recipient: updated._id,
+        recipientMemberId: updated.memberId || '',
+        actorName: reviewerName(req.user) || 'HKN Sarsa Coach/Owner',
+        actorRole: req.user?.role || 'coach',
+        type: 'verification_rejected',
+        message: `Verification needs update: ${feedback}`,
+      });
+    } catch (e) { console.warn('Rejection notification error:', e.message); }
     return res.json({ message: 'Verification cancelled with feedback.', user: updated });
   } catch (err) {
     return res.status(500).json({ message: `Failed to reject user: ${err.message}` });

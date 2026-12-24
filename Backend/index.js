@@ -61,6 +61,7 @@ app.use('/api/upload', require('./routes/upload'));
 app.use('/api/payment', require('./routes/payment'));
 app.use('/api/document-verification', require('./routes/documentVerification'));
 app.use('/api/verifications', require('./routes/verifications'));
+app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/players', require('./routes/players'));
 app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/contact', require('./routes/contact'));

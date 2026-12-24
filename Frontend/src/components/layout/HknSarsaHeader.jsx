@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import logo from '../../assets/HKNSarsa/brand/logo.png';
 import './hknSarsaHeader.css';
+import NotificationsBell from './NotificationsBell'
 
 const OWNER_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
 
@@ -143,13 +144,16 @@ export default function HknSarsaHeader() {
               </Link>
             </>
           ) : (
-            <button
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
+              <NotificationsBell />
+              <button
               type="button"
               onClick={handleLogout}
               className="hkn-hdr-cta hkn-hdr-cta-logout"
             >
               Logout <RiArrowRightUpLine size={15} />
             </button>
+            </div>
           )}
         </div>
 
