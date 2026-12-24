@@ -79,7 +79,7 @@ const QrSvg = ({ value, size = 76 }) => {
     : <div style={{ width: size, height: size, background: '#fff', borderRadius: '6px' }} />
 }
 
-const HknSarsaIDCard = ({ registration, logo }) => {
+const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
   if (!registration) return null
 
   const roleLabel = registration.role === 'coach'
@@ -297,7 +297,8 @@ const HknSarsaIDCard = ({ registration, logo }) => {
         </article>
       </div>
 
-      <div className="hkn-id-actions">
+      {canDownload ? (
+          <div className="hkn-id-actions">
         <button type="button" className="hkn-id-btn hkn-id-btn--primary" onClick={downloadCard}>
           <RiDownload2Line size={16} /> Download ID Card
         </button>
@@ -305,6 +306,15 @@ const HknSarsaIDCard = ({ registration, logo }) => {
           <RiPrinterLine size={16} /> Print / Save PDF
         </button>
       </div>
+        ) : (
+          <div style={{
+            marginTop: '14px', padding: '12px 18px', borderRadius: '12px',
+            background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e',
+            fontSize: '13px', fontWeight: 600, textAlign: 'center', maxWidth: '420px', marginLeft: 'auto', marginRight: 'auto'
+          }}>
+            ID card download &amp; printing unlock after Coach/Owner verification.
+          </div>
+        )}
 
       <div className="hkn-id-note">
         <span><RiCheckLine /> Show at the nursery / trial venue</span>
