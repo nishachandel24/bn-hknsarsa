@@ -1,402 +1,598 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   RiMapPinLine,
   RiCheckDoubleLine,
   RiCloseCircleLine,
-  RiTimeLine,
   RiCrosshair2Line,
-  RiDownloadLine,
   RiTeamLine,
   RiCalendarCheckLine,
   RiShieldUserLine,
+  RiLockLine,
+  RiLockUnlockLine,
 } from 'react-icons/ri';
 import { useAuth } from '../context/AuthContext';
 import {
   HKN_NURSERY_COORDS,
   HKN_ATTENDANCE_RADIUS_M,
-  HKN_OWNER_EMAILS,
   getTodayKey,
   getDistanceMeters,
-  readAllAttendance,
-  recordPlayerAttendance,
-  getRegisteredPlayersList,
-  computeAttendanceStats,
   formatDistance,
 } from '../utils/attendance';
 import './hknSarsaAttendance.css';
 
+const rawBase = (import.meta.env.VITE_API_URL || 'https://bn-hknsarsa-backend.onrender.com/api').replace(/\/+$/, '');
+const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
+
+const getToken = () => window.localStorage.getItem('token') || '';
+
 export default function AttendancePage() {
   const { user } = useAuth();
-  const [allRecords, setAllRecords] = useState(() => readAllAttendance());
-  const [checking, setChecking] = useState(false);
-  const [error, setError] = useState('');
+  const role = String(user?.role || '').toLowerCase();
+  const isCoachView = ['coach', 'owner', 'admin'].includes(role);
+  const isVisitor = role === 'visitor';
+
+  // Player state
+  const [records, setRecords] = useState([]);
+  const [stats, setStats] = useState({ present: 0, absent: 0, total: 0, pct: 0 });
+  const [allowCoach, setAllowCoach] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [togglingPerm, setTogglingPerm] = useState(false);
+  const [lastDistance, setLastDistance] = useState(null);
+  const [todayKey, setTodayKey] = useState(getTodayKey());
+
+  // Coach state
   const [selectedDate, setSelectedDate] = useState(getTodayKey());
-  const autoCheckedRef = useRef(false);
+  const [roster, setRoster] = useState([]);
+  const [loadingRoster, setLoadingRoster] = useState(false);
+  const [savingId, setSavingId] = useState('');
 
-  const playerInfo = useMemo(() => {
-    if (!user) return null;
-    const reg = user.registration || {};
-    const memberId = user.memberId || reg.memberId || '';
-    const email = (user.email || reg.email || '').toLowerCase();
-    const playerKey = String(memberId || email || user.id || '');
-    return {
-      playerKey,
-      playerName: user.name || reg.fullName || 'HKN Player',
-      memberId: memberId || 'PENDING',
-      email,
-    };
-  }, [user]);
+  // Feedback message
+  const [notice, setNotice] = useState(null);
 
-  const isOwner = useMemo(() => {
-    if (!playerInfo?.email) return false;
-    return HKN_OWNER_EMAILS.includes(playerInfo.email.toLowerCase());
-  }, [playerInfo]);
+  const showNotice = (type, text) => {
+    setNotice({ type, text });
+    setTimeout(() => setNotice(null), 5000);
+  };
 
-  const todayKey = getTodayKey();
+  const fetchMyAttendance = useCallback(async () => {
+    const token = getToken();
+    if (!user || !token || isCoachView || isVisitor) return;
+    try {
+      const res = await fetch(`${API_BASE}/attendance/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setRecords(Array.isArray(data.records) ? data.records : []);
+      setStats(data.stats || { present: 0, absent: 0, total: 0, pct: 0 });
+      setAllowCoach(Boolean(data.allowCoachAttendance));
+      if (data.today) setTodayKey(data.today);
+    } catch {
+      // ignore transient errors
+    }
+  }, [user, isCoachView, isVisitor]);
 
-  const myRecords = useMemo(() => {
-    if (!playerInfo) return [];
-    return allRecords
-      .filter((r) => r.playerKey === playerInfo.playerKey)
-      .sort((a, b) => (b.date > a.date ? 1 : -1));
-  }, [allRecords, playerInfo]);
+  const fetchRoster = useCallback(async (dateVal) => {
+    const token = getToken();
+    if (!user || !token || !isCoachView) return;
+    setLoadingRoster(true);
+    try {
+      const res = await fetch(`${API_BASE}/attendance/roster?date=${encodeURIComponent(dateVal)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showNotice('error', data.message || 'Could not load attendance roster.');
+        return;
+      }
+      setRoster(Array.isArray(data.roster) ? data.roster : []);
+    } catch {
+      showNotice('error', 'Failed to reach server. Please try again.');
+    } finally {
+      setLoadingRoster(false);
+    }
+  }, [user, isCoachView]);
+
+  useEffect(() => {
+    if (!user) return;
+    if (isCoachView) fetchRoster(selectedDate);
+    else if (!isVisitor) fetchMyAttendance();
+  }, [user, isCoachView, isVisitor, selectedDate, fetchMyAttendance, fetchRoster]);
 
   const todayRecord = useMemo(
-    () => myRecords.find((r) => r.date === todayKey) || null,
-    [myRecords, todayKey]
+    () => records.find((r) => r.date === todayKey) || null,
+    [records, todayKey]
   );
 
-  const myStats = useMemo(() => computeAttendanceStats(myRecords), [myRecords]);
-
-  const checkLocationAndMark = useCallback(() => {
-    if (!playerInfo) return;
-    if (!('geolocation' in navigator)) {
-      setError('Your browser does not support GPS location. Please use a modern mobile or desktop browser.');
+  const handleCheckIn = () => {
+    if (!navigator.geolocation) {
+      showNotice('error', 'Geolocation is not supported on this device/browser.');
       return;
     }
-
-    setChecking(true);
-    setError('');
-
+    setCheckingIn(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude, accuracy } = pos.coords;
-        const distance = getDistanceMeters(
-          latitude,
-          longitude,
-          HKN_NURSERY_COORDS.lat,
-          HKN_NURSERY_COORDS.lng
-        );
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracyMeters = pos.coords.accuracy || 0;
+        const approxDist = getDistanceMeters(lat, lng, HKN_NURSERY_COORDS.lat, HKN_NURSERY_COORDS.lng);
+        setLastDistance(approxDist);
 
-        recordPlayerAttendance({
-          playerKey: playerInfo.playerKey,
-          playerName: playerInfo.playerName,
-          memberId: playerInfo.memberId,
-          email: playerInfo.email,
-          distanceMeters: distance,
-          accuracyMeters: accuracy,
-          lat: latitude,
-          lng: longitude,
-          dateKey: getTodayKey(),
-        });
-
-        setAllRecords(readAllAttendance());
-        setChecking(false);
-      },
-      (err) => {
-        setChecking(false);
-        if (err.code === 1) {
-          setError('Location permission denied. Please allow location access in your browser settings to mark automatic attendance.');
-        } else if (err.code === 2) {
-          setError('Could not determine your GPS location. Turn on device Location/GPS and try again.');
-        } else {
-          setError('Location check timed out. Please step into an open area and tap Check Location again.');
+        try {
+          const res = await fetch(`${API_BASE}/attendance/check-in`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${getToken()}`,
+            },
+            body: JSON.stringify({ lat, lng, accuracyMeters }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showNotice('error', data.message || 'Check-in failed.');
+          } else {
+            showNotice(
+              data.status === 'Present' ? 'success' : 'warn',
+              data.status === 'Present'
+                ? `Present marked! (${formatDistance(data.distanceMeters)} from nursery)`
+                : `Outside nursery radius (${formatDistance(data.distanceMeters)} away, limit ${HKN_ATTENDANCE_RADIUS_M} m). Marked Absent.`
+            );
+            fetchMyAttendance();
+          }
+        } catch {
+          showNotice('error', 'Network error while marking attendance.');
+        } finally {
+          setCheckingIn(false);
         }
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      (err) => {
+        setCheckingIn(false);
+        showNotice('error', err.message || 'Please allow location access to mark attendance.');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
-  }, [playerInfo]);
+  };
 
-  // Automatically check location once when a logged-in player opens this page (if not already Present today)
-  useEffect(() => {
-    if (!playerInfo || autoCheckedRef.current) return;
-    if (todayRecord?.status === 'Present') {
-      autoCheckedRef.current = true;
+  const handleTogglePermission = async () => {
+    const nextVal = !allowCoach;
+    setTogglingPerm(true);
+    try {
+      const res = await fetch(`${API_BASE}/attendance/permission`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ allowCoachAttendance: nextVal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showNotice('error', data.message || 'Could not update permission.');
+      } else {
+        setAllowCoach(Boolean(data.allowCoachAttendance));
+        showNotice('success', data.message || 'Permission updated.');
+      }
+    } catch {
+      showNotice('error', 'Network error updating permission.');
+    } finally {
+      setTogglingPerm(false);
+    }
+  };
+
+  const handleCoachMark = async (player, status) => {
+    if (!player.allowCoachAttendance) {
+      showNotice('error', 'This player has not enabled coach attendance permission.');
       return;
     }
-    autoCheckedRef.current = true;
-    checkLocationAndMark();
-  }, [playerInfo, todayRecord, checkLocationAndMark]);
+    setSavingId(`${player.playerId}-${status}`);
+    try {
+      const res = await fetch(`${API_BASE}/attendance/coach-mark`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ playerId: player.playerId, date: selectedDate, status }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showNotice('error', data.message || 'Failed to update attendance.');
+      } else {
+        showNotice('success', data.message || `Updated to ${status}.`);
+        setRoster((prev) =>
+          prev.map((row) =>
+            row.playerId === player.playerId
+              ? {
+                  ...row,
+                  status: data.record.status,
+                  time: data.record.time,
+                  markedBy: data.record.markedBy,
+                  markedByName: data.record.markedByName,
+                }
+              : row
+          )
+        );
+      }
+    } catch {
+      showNotice('error', 'Network error updating attendance.');
+    } finally {
+      setSavingId('');
+    }
+  };
 
-  const rosterRows = useMemo(() => {
-    const players = getRegisteredPlayersList();
-    return players.map((p) => {
-      const rec = allRecords.find(
-        (r) => r.playerKey === p.playerKey && r.date === selectedDate
-      );
-      return {
-        ...p,
-        status: rec ? rec.status : 'Not Checked',
-        time: rec?.time || '—',
-        distanceMeters: rec?.distanceMeters,
-      };
-    });
-  }, [allRecords, selectedDate]);
+  const rosterSummary = useMemo(() => {
+    const total = roster.length;
+    const present = roster.filter((r) => r.status === 'Present').length;
+    const absent = roster.filter((r) => r.status === 'Absent').length;
+    const allowed = roster.filter((r) => r.allowCoachAttendance).length;
+    return { total, present, absent, allowed };
+  }, [roster]);
 
-  const exportRosterCsv = () => {
-    const header = ['Date', 'Member ID', 'Player Name', 'Status', 'Time', 'Distance'];
-    const rows = rosterRows.map((r) => [
-      selectedDate,
-      r.memberId,
-      `"${String(r.name).replace(/"/g, '""')}"`,
-      r.status,
-      r.time,
-      typeof r.distanceMeters === 'number' ? formatDistance(r.distanceMeters) : '',
-    ]);
-    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `hkn-sarsa-attendance-${selectedDate}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const cardStyle = {
+    background: '#ffffff',
+    borderRadius: '18px',
+    border: '1px solid #e2e8f0',
+    boxShadow: '0 10px 28px rgba(11, 34, 61, 0.06)',
+    padding: '24px',
   };
 
   return (
-    <section className="hkn-att-page">
-      <div className="hkn-att-hero">
-        <div>
-          <div className="hkn-att-eyebrow">
-            <RiMapPinLine /> Geofence Tracking
-          </div>
-          <h1>
-            Daily <span>Attendance.</span>
+    <main style={{ background: '#f8fafc', minHeight: '80vh', padding: '48px 20px 80px' }}>
+      <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
+        <div style={{ marginBottom: '28px' }}>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#10375c' }}>
+            — HKN SARSA ATTENDANCE
+          </p>
+          <h1 style={{ margin: 0, fontSize: 'clamp(1.9rem, 3.2vw, 2.7rem)', fontWeight: 800, color: '#0b223d' }}>
+            {isCoachView ? 'Daily Attendance Roster' : 'My Nursery Attendance'}
           </h1>
-          <p>
-            Automatic location-based attendance for HKN Sarsa regular players. Turn on GPS —
-            within {HKN_ATTENDANCE_RADIUS_M}m of the nursery marks you Present, otherwise Absent.
+          <p style={{ margin: '8px 0 0', fontSize: '15px', color: '#475569' }}>
+            {isCoachView
+              ? 'View day-wise attendance records. You can edit Present / Absent only for players who have granted permission.'
+              : `Mark your attendance inside the ${HKN_ATTENDANCE_RADIUS_M}m geofence around ${HKN_NURSERY_COORDS.name}.`}
           </p>
         </div>
-      </div>
 
-      {!user ? (
-        <div className="hkn-att-login-box">
-          <RiShieldUserLine size={40} color="#0e4a7b" />
-          <h2 style={{ margin: '10px 0 6px', color: '#061829' }}>Login Required</h2>
-          <p style={{ margin: 0, color: '#475569', fontSize: 14 }}>
-            Please sign in with your registered HKN Sarsa player account to mark and view attendance.
-          </p>
-          <Link to="/login" className="hkn-att-login-btn">
-            Login to Mark Attendance
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="hkn-att-status-card">
-            <div>
-              <div
-                className={`hkn-att-badge ${
-                  todayRecord?.status === 'Present'
-                    ? 'hkn-att-badge-present'
-                    : todayRecord?.status === 'Absent'
-                    ? 'hkn-att-badge-absent'
-                    : 'hkn-att-badge-idle'
-                }`}
-              >
-                {todayRecord?.status === 'Present' ? (
-                  <>
-                    <RiCheckDoubleLine /> Present Today
-                  </>
-                ) : todayRecord?.status === 'Absent' ? (
-                  <>
-                    <RiCloseCircleLine /> Absent Today
-                  </>
-                ) : (
-                  <>
-                    <RiTimeLine /> {checking ? 'Checking Location...' : 'Pending Check'}
-                  </>
-                )}
-              </div>
-
-              <h2 className="hkn-att-status-title">{playerInfo.playerName}</h2>
-              <div className="hkn-att-status-meta">
-                <span>ID: {playerInfo.memberId}</span>
-                <span>
-                  <RiMapPinLine /> {HKN_NURSERY_COORDS.name}
-                </span>
-                {todayRecord && (
-                  <>
-                    <span>
-                      <RiCrosshair2Line /> Distance: {formatDistance(todayRecord.distanceMeters)}
-                    </span>
-                    <span>
-                      <RiTimeLine /> Checked: {todayRecord.time}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="hkn-att-check-btn"
-              onClick={checkLocationAndMark}
-              disabled={checking}
-            >
-              <RiCrosshair2Line size={18} />
-              {checking
-                ? 'Verifying GPS...'
-                : todayRecord?.status === 'Present'
-                ? 'Verified Present'
-                : todayRecord?.status === 'Absent'
-                ? 'Re-verify Location'
-                : 'Check Location & Mark'}
-            </button>
+        {notice && (
+          <div
+            style={{
+              marginBottom: '20px',
+              padding: '13px 18px',
+              borderRadius: '12px',
+              fontSize: '14px',
+              fontWeight: 600,
+              background: notice.type === 'success' ? '#ecfdf5' : notice.type === 'warn' ? '#fffbeb' : '#fef2f2',
+              color: notice.type === 'success' ? '#065f46' : notice.type === 'warn' ? '#92400e' : '#991b1b',
+              border: `1px solid ${notice.type === 'success' ? '#a7f3d0' : notice.type === 'warn' ? '#fde68a' : '#fecaca'}`,
+            }}
+          >
+            {notice.text}
           </div>
+        )}
 
-          {error && <div className="hkn-att-alert hkn-att-alert-err">{error}</div>}
-          {!error && todayRecord?.status === 'Absent' && (
-            <div className="hkn-att-alert hkn-att-alert-info">
-              You are currently {formatDistance(todayRecord.distanceMeters)} away from HKN Sarsa (limit:{' '}
-              {HKN_ATTENDANCE_RADIUS_M} m). Once you reach the nursery ground, tap{' '}
-              <strong>Re-verify Location</strong> to mark yourself Present.
-            </div>
-          )}
-
-          <div className="hkn-att-kpis">
-            <div className="hkn-att-kpi">
-              <div className="hkn-att-kpi-label">Present Days</div>
-              <div className="hkn-att-kpi-val" style={{ color: '#16a34a' }}>
-                {myStats.present}
-              </div>
-            </div>
-            <div className="hkn-att-kpi">
-              <div className="hkn-att-kpi-label">Absent Days</div>
-              <div className="hkn-att-kpi-val" style={{ color: '#dc2626' }}>
-                {myStats.absent}
-              </div>
-            </div>
-            <div className="hkn-att-kpi">
-              <div className="hkn-att-kpi-label">Attendance Rate</div>
-              <div className="hkn-att-kpi-val" style={{ color: '#0284c7' }}>
-                {myStats.pct}%
-              </div>
-            </div>
-            <div className="hkn-att-kpi">
-              <div className="hkn-att-kpi-label">Total Checked</div>
-              <div className="hkn-att-kpi-val">{myStats.total}</div>
+        {!user ? (
+          <div style={{ ...cardStyle, textAlign: 'center', padding: '48px 24px' }}>
+            <RiShieldUserLine size={42} color="#0b223d" />
+            <h2 style={{ margin: '14px 0 8px', color: '#0b223d' }}>Login required</h2>
+            <p style={{ margin: '0 0 22px', color: '#475569' }}>
+              Please log in to mark your nursery attendance or view your day-wise records.
+            </p>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/login" style={{ background: '#0b223d', color: '#fff', padding: '11px 24px', borderRadius: '999px', fontWeight: 700, textDecoration: 'none' }}>
+                Log In
+              </Link>
+              <Link to="/register" style={{ background: '#f7d229', color: '#0b223d', padding: '11px 24px', borderRadius: '999px', fontWeight: 800, textDecoration: 'none' }}>
+                Register
+              </Link>
             </div>
           </div>
-
-          <div className="hkn-att-panel">
-            <div className="hkn-att-panel-head">
-              <h2>
-                <RiCalendarCheckLine /> My Attendance History
-              </h2>
-            </div>
-            <div className="hkn-att-table-wrap">
-              {myRecords.length === 0 ? (
-                <div className="hkn-att-empty">No attendance records yet. Allow GPS above to record today.</div>
-              ) : (
-                <table className="hkn-att-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Status</th>
-                      <th>Time</th>
-                      <th>Distance from Nursery</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {myRecords.map((r) => (
-                      <tr key={r.id}>
-                        <td>{r.date}</td>
-                        <td>
-                          <span
-                            className={`hkn-att-pill ${
-                              r.status === 'Present' ? 'hkn-att-pill-present' : 'hkn-att-pill-absent'
-                            }`}
-                          >
-                            {r.status}
-                          </span>
-                        </td>
-                        <td>{r.time}</td>
-                        <td>{formatDistance(r.distanceMeters)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
+        ) : isVisitor ? (
+          <div style={{ ...cardStyle, textAlign: 'center', padding: '44px 24px' }}>
+            <h2 style={{ margin: '0 0 8px', color: '#0b223d' }}>Players &amp; Coaches Only</h2>
+            <p style={{ margin: 0, color: '#475569' }}>
+              Visitor accounts do not have attendance tracking. Register as a Player to track your nursery sessions.
+            </p>
           </div>
+        ) : isCoachView ? (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '14px', marginBottom: '22px' }}>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>VERIFIED PLAYERS</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#0b223d', marginTop: '4px' }}>{rosterSummary.total}</div>
+              </div>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#059669' }}>PRESENT</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#059669', marginTop: '4px' }}>{rosterSummary.present}</div>
+              </div>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#dc2626' }}>ABSENT</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#dc2626', marginTop: '4px' }}>{rosterSummary.absent}</div>
+              </div>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#0369a1' }}>EDIT ALLOWED</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#0369a1', marginTop: '4px' }}>{rosterSummary.allowed}</div>
+              </div>
+            </div>
 
-          {isOwner && (
-            <div className="hkn-att-panel">
-              <div className="hkn-att-panel-head">
-                <h2>
-                  <RiTeamLine /> Coach / Owner Roster
-                </h2>
-                <div className="hkn-att-controls">
+            <div style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <RiTeamLine size={20} color="#0b223d" />
+                  <h2 style={{ margin: 0, fontSize: '19px', color: '#0b223d' }}>Day-wise Roster</h2>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 700, color: '#0b223d' }}>
+                  Date:
                   <input
                     type="date"
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
+                    style={{
+                      padding: '8px 12px',
+                      borderRadius: '10px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: '#0b223d',
+                    }}
                   />
-                  <button type="button" className="hkn-att-export-btn" onClick={exportRosterCsv}>
-                    <RiDownloadLine /> Export CSV
-                  </button>
-                </div>
+                </label>
               </div>
-              <div className="hkn-att-table-wrap">
-                {rosterRows.length === 0 ? (
-                  <div className="hkn-att-empty">No registered players found on this device.</div>
-                ) : (
-                  <table className="hkn-att-table">
+
+              {loadingRoster ? (
+                <p style={{ color: '#64748b', margin: '12px 0' }}>Loading players...</p>
+              ) : roster.length === 0 ? (
+                <p style={{ color: '#64748b', margin: '12px 0' }}>No verified players found yet.</p>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
                     <thead>
-                      <tr>
-                        <th>Member ID</th>
-                        <th>Player</th>
-                        <th>Status</th>
-                        <th>Time</th>
-                        <th>Distance</th>
+                      <tr style={{ borderBottom: '2px solid #e2e8f0', textAlign: 'left', fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b' }}>
+                        <th style={{ padding: '12px 10px' }}>Player</th>
+                        <th style={{ padding: '12px 10px' }}>Member ID</th>
+                        <th style={{ padding: '12px 10px' }}>Status</th>
+                        <th style={{ padding: '12px 10px' }}>Marked By</th>
+                        <th style={{ padding: '12px 10px' }}>Coach Edit Permission</th>
+                        <th style={{ padding: '12px 10px' }}>Mark / Edit</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {rosterRows.map((row) => (
-                        <tr key={row.playerKey}>
-                          <td>{row.memberId}</td>
-                          <td>{row.name}</td>
-                          <td>
+                      {roster.map((p) => (
+                        <tr key={p.playerId} style={{ borderBottom: '1px solid #f1f5f9', fontSize: '14px' }}>
+                          <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0b223d' }}>{p.playerName}</td>
+                          <td style={{ padding: '12px 10px', color: '#475569' }}>{p.memberId}</td>
+                          <td style={{ padding: '12px 10px' }}>
                             <span
-                              className={`hkn-att-pill ${
-                                row.status === 'Present'
-                                  ? 'hkn-att-pill-present'
-                                  : row.status === 'Absent'
-                                  ? 'hkn-att-pill-absent'
-                                  : 'hkn-att-pill-pending'
-                              }`}
+                              style={{
+                                display: 'inline-block',
+                                padding: '4px 10px',
+                                borderRadius: '999px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                background: p.status === 'Present' ? '#dcfce7' : p.status === 'Absent' ? '#fee2e2' : '#f1f5f9',
+                                color: p.status === 'Present' ? '#166534' : p.status === 'Absent' ? '#991b1b' : '#475569',
+                              }}
                             >
-                              {row.status}
+                              {p.status}
                             </span>
                           </td>
-                          <td>{row.time}</td>
-                          <td>
-                            {typeof row.distanceMeters === 'number'
-                              ? formatDistance(row.distanceMeters)
-                              : '—'}
+                          <td style={{ padding: '12px 10px', color: '#64748b', fontSize: '13px' }}>
+                            {p.markedByName || '—'}{p.time ? ` · ${p.time}` : ''}
+                          </td>
+                          <td style={{ padding: '12px 10px' }}>
+                            {p.allowCoachAttendance ? (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#065f46', fontSize: '12.5px', fontWeight: 700 }}>
+                                <RiLockUnlockLine size={15} /> Allowed
+                              </span>
+                            ) : (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#64748b', fontSize: '12.5px', fontWeight: 600 }}>
+                                <RiLockLine size={15} /> Locked
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: '12px 10px' }}>
+                            {p.allowCoachAttendance ? (
+                              <div style={{ display: 'inline-flex', gap: '6px' }}>
+                                <button
+                                  type="button"
+                                  disabled={savingId === `${p.playerId}-Present`}
+                                  onClick={() => handleCoachMark(p, 'Present')}
+                                  style={{
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    padding: '6px 12px',
+                                    fontSize: '12.5px',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                    background: p.status === 'Present' ? '#059669' : '#dcfce7',
+                                    color: p.status === 'Present' ? '#ffffff' : '#166534',
+                                  }}
+                                >
+                                  Present
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={savingId === `${p.playerId}-Absent`}
+                                  onClick={() => handleCoachMark(p, 'Absent')}
+                                  style={{
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    padding: '6px 12px',
+                                    fontSize: '12.5px',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                    background: p.status === 'Absent' ? '#dc2626' : '#fee2e2',
+                                    color: p.status === 'Absent' ? '#ffffff' : '#991b1b',
+                                  }}
+                                >
+                                  Absent
+                                </button>
+                              </div>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#94a3b8' }}>No permission</span>
+                            )}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', marginBottom: '22px' }}>
+              <div style={{ ...cardStyle, background: 'linear-gradient(135deg, #0b223d 0%, #10375c 100%)', color: '#fff', border: 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 800, color: '#f7d229', letterSpacing: '0.1em' }}>
+                  <RiMapPinLine size={16} /> TODAY · {todayKey}
+                </div>
+                <h2 style={{ margin: '10px 0 6px', fontSize: '24px', color: '#fff' }}>
+                  {todayRecord ? `Marked: ${todayRecord.status}` : 'Ready to Check In'}
+                </h2>
+                <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#cbd5e1' }}>
+                  {todayRecord
+                    ? `${todayRecord.markedByName || 'Recorded'} at ${todayRecord.time || '—'}${todayRecord.distanceMeters ? ` · ${formatDistance(todayRecord.distanceMeters)}` : ''}`
+                    : `Must be within ${HKN_ATTENDANCE_RADIUS_M}m of ${HKN_NURSERY_COORDS.address}.`}
+                </p>
+                <button
+                  type="button"
+                  disabled={checkingIn}
+                  onClick={handleCheckIn}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: '#f7d229',
+                    color: '#0b223d',
+                    border: 'none',
+                    borderRadius: '999px',
+                    padding: '11px 22px',
+                    fontSize: '13.5px',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <RiCrosshair2Line size={17} />
+                  {checkingIn ? 'Checking Location...' : 'Check In with GPS'}
+                </button>
+                {lastDistance !== null && (
+                  <p style={{ margin: '10px 0 0', fontSize: '12px', color: '#93c5fd' }}>
+                    Last measured distance: {formatDistance(lastDistance)}
+                  </p>
                 )}
               </div>
+
+              <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 800, color: '#0369a1', letterSpacing: '0.08em' }}>
+                    {allowCoach ? <RiLockUnlockLine size={16} /> : <RiLockLine size={16} />} COACH ACCESS PERMISSION
+                  </div>
+                  <h2 style={{ margin: '10px 0 8px', fontSize: '20px', color: '#0b223d' }}>
+                    Allow Coaches to Mark/Edit My Attendance
+                  </h2>
+                  <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
+                    {allowCoach
+                      ? 'ON: Coaches can mark or update your Present/Absent record if GPS check-in has an issue.'
+                      : 'OFF: Only you can mark your own attendance via nursery GPS. Coaches cannot edit it.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={togglingPerm}
+                  onClick={handleTogglePermission}
+                  style={{
+                    alignSelf: 'flex-start',
+                    border: allowCoach ? '1px solid #059669' : '1px solid #0b223d',
+                    background: allowCoach ? '#059669' : '#0b223d',
+                    color: '#fff',
+                    borderRadius: '999px',
+                    padding: '10px 20px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {togglingPerm
+                    ? 'Saving...'
+                    : allowCoach
+                    ? 'Permission ON (Click to Turn OFF)'
+                    : 'Permission OFF (Click to Allow Coach)'}
+                </button>
+              </div>
             </div>
-          )}
-        </>
-      )}
-    </section>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '22px' }}>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#059669', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <RiCheckDoubleLine /> PRESENT
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#059669', marginTop: '4px' }}>{stats.present}</div>
+              </div>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#dc2626', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <RiCloseCircleLine /> ABSENT
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#dc2626', marginTop: '4px' }}>{stats.absent}</div>
+              </div>
+              <div style={{ ...cardStyle, padding: '18px 20px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#0b223d', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <RiCalendarCheckLine /> ATTENDANCE %
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#0b223d', marginTop: '4px' }}>{stats.pct}%</div>
+              </div>
+            </div>
+
+            <div style={cardStyle}>
+              <h2 style={{ margin: '0 0 14px', fontSize: '19px', color: '#0b223d' }}>My Attendance History</h2>
+              {records.length === 0 ? (
+                <p style={{ margin: 0, color: '#64748b' }}>No attendance records yet. Use GPS Check In at the nursery!</p>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '2px solid #e2e8f0', textAlign: 'left', fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b' }}>
+                        <th style={{ padding: '10px' }}>Date</th>
+                        <th style={{ padding: '10px' }}>Time</th>
+                        <th style={{ padding: '10px' }}>Status</th>
+                        <th style={{ padding: '10px' }}>Distance</th>
+                        <th style={{ padding: '10px' }}>Marked By</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {records.map((r) => (
+                        <tr key={`${r.memberId}-${r.date}`} style={{ borderBottom: '1px solid #f1f5f9', fontSize: '14px' }}>
+                          <td style={{ padding: '10px', fontWeight: 700, color: '#0b223d' }}>{r.date}</td>
+                          <td style={{ padding: '10px', color: '#475569' }}>{r.time || '—'}</td>
+                          <td style={{ padding: '10px' }}>
+                            <span
+                              style={{
+                                display: 'inline-block',
+                                padding: '3px 10px',
+                                borderRadius: '999px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                background: r.status === 'Present' ? '#dcfce7' : '#fee2e2',
+                                color: r.status === 'Present' ? '#166534' : '#991b1b',
+                              }}
+                            >
+                              {r.status}
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px', color: '#475569' }}>
+                            {r.markedBy === 'coach' ? '—' : formatDistance(r.distanceMeters)}
+                          </td>
+                          <td style={{ padding: '10px', color: '#64748b', fontSize: '13px' }}>{r.markedByName || 'Self (GPS)'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
   );
 }

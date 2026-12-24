@@ -1,18 +1,23 @@
 const mongoose = require('mongoose');
 
-const attendanceSchema = new mongoose.Schema({
-  memberId: { type: String, required: true, index: true },
-  playerName: { type: String, default: 'HKN Player' },
-  email: { type: String, default: '' },
-  date: { type: String, required: true, index: true }, // YYYY-MM-DD
-  time: { type: String, default: '' },
-  status: { type: String, enum: ['Present', 'Absent'], required: true },
-  distanceMeters: { type: Number, required: true },
-  accuracyMeters: { type: Number, default: 0 },
-  lat: { type: Number },
-  lng: { type: Number },
-}, { timestamps: true });
+const attendanceSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+    memberId: { type: String, required: true, index: true },
+    playerName: { type: String, default: 'HKN Player' },
+    date: { type: String, required: true, index: true }, // YYYY-MM-DD (IST)
+    time: { type: String, default: '' },
+    status: { type: String, enum: ['Present', 'Absent'], required: true },
+    distanceMeters: { type: Number, default: 0 },
+    accuracyMeters: { type: Number, default: 0 },
+    markedBy: { type: String, enum: ['self', 'coach'], default: 'self' },
+    markedByName: { type: String, default: '' },
+    lat: { type: Number },
+    lng: { type: Number },
+  },
+  { timestamps: true }
+);
 
 attendanceSchema.index({ memberId: 1, date: 1 }, { unique: true });
 
-module.exports = mongoose.model('Attendance', attendanceSchema);
+module.exports = mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema);
