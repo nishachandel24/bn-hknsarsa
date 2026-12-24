@@ -279,6 +279,42 @@ export default function HomeMasonryGallery({ images = [] }) {
           color: #cbd5e1;
           font-size: 13px;
         }
+      
+        /* HKN HomeMasonryGallery Mobile Fix */
+        section, [class*="masonry"], [class*="gallery"] {
+          box-sizing: border-box;
+          max-width: 100%;
+          overflow-x: hidden;
+        }
+        [class*="masonry"] img, [class*="gallery"] img {
+          max-width: 100% !important;
+          width: 100% !important;
+          display: block;
+        }
+        @media (max-width: 900px) {
+          [class*="grid"], [class*="masonry-grid"], [class*="columns"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            column-count: 2 !important;
+            gap: 12px !important;
+            column-gap: 12px !important;
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+          }
+        }
+        @media (max-width: 560px) {
+          [class*="grid"], [class*="masonry-grid"], [class*="columns"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            column-count: 2 !important;
+            gap: 10px !important;
+            column-gap: 10px !important;
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+          }
+          [class*="card"], [class*="item"], [class*="tile"] {
+            margin-bottom: 10px !important;
+            border-radius: 12px !important;
+          }
+        }
       `}</style>
 
       <div className="hkn-mg-pills">

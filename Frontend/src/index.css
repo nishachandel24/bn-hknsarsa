@@ -63,3 +63,16 @@ html body [class*="eyebrow"] {
   font-weight: 800 !important;
   letter-spacing: 0.14em !important;
 }
+
+/* HKN Hero Button Contrast Fix */
+.hkn-home a[href="/register"],
+.hkn-home .hkn-home__button--gold,
+.hkn-home .hkn-home__button--primary {
+  color: #0b223d !important;
+  font-weight: 800 !important;
+}
+.hkn-home a[href="/register"] svg,
+.hkn-home .hkn-home__button--gold svg {
+  color: #0b223d !important;
+  stroke: #0b223d !important;
+}
