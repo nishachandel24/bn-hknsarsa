@@ -10,6 +10,7 @@ import {
   RiShieldUserLine,
   RiLockLine,
   RiLockUnlockLine,
+  RiEdit2Line,
 } from 'react-icons/ri';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -46,6 +47,7 @@ export default function AttendancePage() {
   const [roster, setRoster] = useState([]);
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [savingId, setSavingId] = useState('');
+  const [openEditId, setOpenEditId] = useState('');
 
   // Feedback message
   const [notice, setNotice] = useState(null);
@@ -186,6 +188,7 @@ export default function AttendancePage() {
       return;
     }
     setSavingId(`${player.playerId}-${status}`);
+    setOpenEditId('');
     try {
       const res = await fetch(`${API_BASE}/attendance/coach-mark`, {
         method: 'POST',
@@ -392,41 +395,79 @@ export default function AttendancePage() {
                           </td>
                           <td style={{ padding: '12px 10px' }}>
                             {p.allowCoachAttendance ? (
-                              <div style={{ display: 'inline-flex', gap: '6px' }}>
+                              <div style={{ position: 'relative', display: 'inline-block' }}>
                                 <button
                                   type="button"
-                                  disabled={savingId === `${p.playerId}-Present`}
-                                  onClick={() => handleCoachMark(p, 'Present')}
+                                  aria-label={`Edit attendance for ${p.playerName}`}
+                                  onClick={() => setOpenEditId((cur) => (cur === p.playerId ? '' : p.playerId))}
+                                  disabled={savingId.startsWith(`${p.playerId}-`)}
                                   style={{
-                                    border: 'none',
-                                    borderRadius: '8px',
-                                    padding: '6px 12px',
-                                    fontSize: '12.5px',
-                                    fontWeight: 700,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '10px',
+                                    border: '1px solid #cbd5e1',
+                                    background: openEditId === p.playerId ? '#0b223d' : '#ffffff',
+                                    color: openEditId === p.playerId ? '#f7d229' : '#0b223d',
                                     cursor: 'pointer',
-                                    background: p.status === 'Present' ? '#059669' : '#dcfce7',
-                                    color: p.status === 'Present' ? '#ffffff' : '#166534',
                                   }}
                                 >
-                                  Present
+                                  <RiEdit2Line size={16} />
                                 </button>
-                                <button
-                                  type="button"
-                                  disabled={savingId === `${p.playerId}-Absent`}
-                                  onClick={() => handleCoachMark(p, 'Absent')}
-                                  style={{
-                                    border: 'none',
-                                    borderRadius: '8px',
-                                    padding: '6px 12px',
-                                    fontSize: '12.5px',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    background: p.status === 'Absent' ? '#dc2626' : '#fee2e2',
-                                    color: p.status === 'Absent' ? '#ffffff' : '#991b1b',
-                                  }}
-                                >
-                                  Absent
-                                </button>
+                                {openEditId === p.playerId && (
+                                  <div
+                                    style={{
+                                      position: 'absolute',
+                                      right: 0,
+                                      top: '40px',
+                                      minWidth: '142px',
+                                      background: '#ffffff',
+                                      border: '1px solid #e2e8f0',
+                                      borderRadius: '12px',
+                                      boxShadow: '0 14px 30px rgba(11, 34, 61, 0.16)',
+                                      padding: '6px',
+                                      zIndex: 40,
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '3px',
+                                    }}
+                                  >
+                                    {[
+                                      { label: 'Present', value: 'Present', bg: '#dcfce7', color: '#166534', dot: '#16a34a' },
+                                      { label: 'Absent', value: 'Absent', bg: '#fee2e2', color: '#991b1b', dot: '#dc2626' },
+                                      { label: 'Unmarked', value: 'Unmarked', bg: '#f1f5f9', color: '#475569', dot: '#94a3b8' },
+                                    ].map((opt) => {
+                                      const active = (opt.value === 'Unmarked' && p.status === 'Not Marked') || p.status === opt.value;
+                                      return (
+                                        <button
+                                          key={opt.value}
+                                          type="button"
+                                          onClick={() => handleCoachMark(p, opt.value)}
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            width: '100%',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px 10px',
+                                            fontSize: '13px',
+                                            fontWeight: active ? 800 : 600,
+                                            background: active ? opt.bg : 'transparent',
+                                            color: opt.color,
+                                            cursor: 'pointer',
+                                            textAlign: 'left',
+                                          }}
+                                        >
+                                          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: opt.dot, flexShrink: 0 }} />
+                                          {opt.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </div>
                             ) : (
                               <span style={{ fontSize: '12px', color: '#94a3b8' }}>No permission</span>

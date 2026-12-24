@@ -131,6 +131,18 @@ router.post('/check-in', protect, async (req, res) => {
     if (existing && existing.status === 'Present' && status === 'Absent') {
       return res.json(existing);
     }
+    if (status === 'Unmarked') {
+      await Attendance.deleteOne({
+        memberId,
+        date: targetDate,
+        $or: [{ session: targetSession }, ...(targetSession === 'Morning' ? [{ session: { $exists: false } }] : [])],
+      });
+      return res.json({
+        message: `Reset to Unmarked for ${displayNameOf(player)}.`,
+        record: { memberId, date: targetDate, session: targetSession, status: 'Not Marked', time: '', markedBy: '', markedByName: '' },
+      });
+    }
+
     const doc = await Attendance.findOneAndUpdate(
       { memberId, date, session },
       {
@@ -282,8 +294,8 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
 router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
   try {
     const { playerId, date, session, status } = req.body || {};
-    if (!playerId || !['Present', 'Absent'].includes(status)) {
-      return res.status(400).json({ message: 'playerId and valid status (Present/Absent) are required.' });
+    if (!playerId || !['Present', 'Absent', 'Unmarked'].includes(status)) {
+      return res.status(400).json({ message: 'playerId and valid status (Present/Absent/Unmarked) are required.' });
     }
     const today = getISTDateKey();
     const targetDate = String(date || today).trim();
