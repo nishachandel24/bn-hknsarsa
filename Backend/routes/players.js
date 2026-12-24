@@ -1,4 +1,5 @@
 const express = require('express');
+const { protect } = require('../middleware/auth');
 const User = require('../models/User');
 
 const router = express.Router();
@@ -91,7 +92,7 @@ router.get('/:memberId', async (req, res) => {
 });
 
 // POST /api/players/:memberId/follow
-router.post('/:memberId/follow', async (req, res) => {
+router.post('/:memberId/follow', protect, async (req, res) => {
   try {
     const memberId = String(req.params.memberId || '').trim();
     const action = req.body?.action === 'unfollow' ? -1 : 1;
@@ -106,7 +107,7 @@ router.post('/:memberId/follow', async (req, res) => {
 });
 
 // POST /api/players/:memberId/achievements/:index/like
-router.post('/:memberId/achievements/:index/like', async (req, res) => {
+router.post('/:memberId/achievements/:index/like', protect, async (req, res) => {
   try {
     const memberId = String(req.params.memberId || '').trim();
     const idx = Number(req.params.index);
@@ -123,7 +124,7 @@ router.post('/:memberId/achievements/:index/like', async (req, res) => {
 });
 
 // POST /api/players/:memberId/achievements/:index/comment
-router.post('/:memberId/achievements/:index/comment', async (req, res) => {
+router.post('/:memberId/achievements/:index/comment', protect, async (req, res) => {
   try {
     const memberId = String(req.params.memberId || '').trim();
     const idx = Number(req.params.index);
@@ -138,7 +139,8 @@ router.post('/:memberId/achievements/:index/comment', async (req, res) => {
     if (!Array.isArray(user.achievements[idx].comments)) {
       user.achievements[idx].comments = [];
     }
-    user.achievements[idx].comments.push({ name, text, createdAt: new Date() });
+    const authName = `${req.user?.personalInfo?.firstName || ''} ${req.user?.personalInfo?.lastName || ''}`.trim() || req.user?.username || name;
+    user.achievements[idx].comments.push({ name: authName, text, createdAt: new Date() });
     await user.save();
     return res.status(201).json({ comments: user.achievements[idx].comments });
   } catch (err) {

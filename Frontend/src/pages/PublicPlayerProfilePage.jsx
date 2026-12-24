@@ -17,6 +17,7 @@ import {
   RiUserLine,
 } from 'react-icons/ri'
 import api from '../api/apiConfig'
+import { useAuth } from '../context/AuthContext'
 import { fetchPublicPlayerById } from '../utils/publicPlayers'
 import './hknSarsaPlayers.css'
 
@@ -64,6 +65,7 @@ export default function PublicPlayerProfilePage() {
   }
 
   const handleFollow = async () => {
+    if (!user) { showToast('Please log in or register to follow, like, or comment.'); return }
     if (followBusy || !player) return
     setFollowBusy(true)
     const nextAction = isFollowing ? 'unfollow' : 'follow'
@@ -80,6 +82,7 @@ export default function PublicPlayerProfilePage() {
   }
 
   const handleLike = async (idx) => {
+    if (!user) { showToast('Please log in or register to follow, like, or comment.'); return }
     if (likedMap[idx] || busyIdx === idx) return
     setBusyIdx(idx)
     try {
@@ -99,6 +102,7 @@ export default function PublicPlayerProfilePage() {
   }
 
   const handleComment = async (e, idx) => {
+    if (!user) { showToast('Please log in or register to follow, like, or comment.'); return }
     e.preventDefault()
     const text = String(commentDraft[idx] || '').trim()
     if (!text) return
@@ -454,7 +458,8 @@ export default function PublicPlayerProfilePage() {
                   {/* Comments Drawer */}
                   {isOpen && (
                     <div style={{ padding: '14px 18px 18px 18px', background: '#f8fafc', borderTop: '1px solid #e2e8f0' }}>
-                      <form onSubmit={(e) => handleComment(e, idx)} style={{ display: 'grid', gap: '8px', marginBottom: comments.length ? '12px' : 0 }}>
+                      {user ? (
+                        <form onSubmit={(e) => handleComment(e, idx)} style={{ display: 'grid', gap: '8px', marginBottom: comments.length ? '12px' : 0 }}>
                         <input
                           type="text"
                           value={nameDraft[idx] || ''}
@@ -479,6 +484,11 @@ export default function PublicPlayerProfilePage() {
                           </button>
                         </div>
                       </form>
+                      ) : (
+                        <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', color: '#475569', fontSize: '13px', marginBottom: comments.length ? '12px' : 0 }}>
+                          Please <Link to="/login" style={{ color: '#0b223d', fontWeight: 700, textDecoration: 'underline' }}>log in</Link> or <Link to="/register" style={{ color: '#0b223d', fontWeight: 700, textDecoration: 'underline' }}>register</Link> to post a comment.
+                        </div>
+                      )}
                       <div style={{ display: 'grid', gap: '8px' }}>
                         {comments.map((c, cIdx) => (
                           <div key={cIdx} style={{ background: '#f1f5f9', borderRadius: '12px', padding: '10px 14px' }}>
