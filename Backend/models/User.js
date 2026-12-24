@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'athlete', 'coach', 'club', 'viewer', 'user'],
+    enum: ['admin', 'athlete', 'coach', 'visitor', 'club', 'viewer', 'user'],
     default: 'user',
   },
   // Profile Data (filled during registration)
