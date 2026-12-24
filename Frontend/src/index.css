@@ -33,3 +33,21 @@
     background: #cbd5e1;
   }
 }
+
+/* HKN Global Bold Headings */
+h1,
+h2 {
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+h3 {
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.hkn-home__eyebrow,
+[class*="eyebrow"] {
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+}
