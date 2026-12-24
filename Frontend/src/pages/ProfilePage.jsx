@@ -512,7 +512,7 @@ const ProfilePage = () => {
       user.contactInfo?.address?.pinCode,
     ].filter(Boolean).join(', '),
     eventName: user.registration?.eventName || 'HKN Sarsa Academy Registration',
-    photo: user.registration?.photo || user.documents?.photograph || '',
+    photo: user.registration?.photo || user.personalInfo?.photo || user.documents?.photograph || user.documents?.photo || user.documents?.profilePhoto || user.photo || user.avatar || '',
   } : null;
 
   if (!user) {

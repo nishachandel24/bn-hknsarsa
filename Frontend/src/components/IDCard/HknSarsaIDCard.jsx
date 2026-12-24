@@ -92,6 +92,7 @@ const HknSarsaIDCard = ({ registration, logo }) => {
 
   const dobRaw = registration.dob || registration.personalInfo?.dob || registration.dateOfBirth || registration.date_of_birth || ''
   const dob = dobRaw ? String(dobRaw).split('T')[0].split('-').reverse().join('/') : '—'
+  const photo = registration.photo || registration.photoPreview || registration.personalInfo?.photo || registration.documents?.photograph || registration.documents?.photo || ''
   const fatherName = registration.fatherName || registration.father || registration.father_name || '—'
   const phone = registration.phone || registration.clubPhone || ''
   const address = registration.address || [registration.villageCity, registration.district, registration.state, registration.pincode].filter(Boolean).join(', ') || 'VPO Sarsa, Kurukshetra, Haryana'
