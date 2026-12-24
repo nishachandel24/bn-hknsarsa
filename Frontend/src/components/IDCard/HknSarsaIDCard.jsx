@@ -93,9 +93,19 @@ const HknSarsaIDCard = ({ registration, logo }) => {
   const dobRaw = registration.dob || registration.personalInfo?.dob || registration.dateOfBirth || registration.date_of_birth || ''
   const dob = dobRaw ? String(dobRaw).split('T')[0].split('-').reverse().join('/') : '—'
   const fatherName = registration.fatherName || registration.father || registration.father_name || '—'
-  const phone = registration.phone || registration.clubPhone || '+91 98964 50005'
+  const phone = registration.phone || registration.clubPhone || ''
   const address = registration.address || [registration.villageCity, registration.district, registration.state, registration.pincode].filter(Boolean).join(', ') || 'VPO Sarsa, Kurukshetra, Haryana'
-  const ageGender = [registration.age ? `${registration.age} yrs` : '', registration.gender || ''].filter(Boolean).join(' · ') || '—'
+  const calcAgeFromDob = (raw) => {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '';
+    const t = new Date();
+    let a = t.getFullYear() - d.getFullYear();
+    if (t < new Date(t.getFullYear(), d.getMonth(), d.getDate())) a -= 1;
+    return a > 0 && a < 120 ? a : '';
+  };
+  const resolvedAge = registration.age || calcAgeFromDob(dobRaw);
+  const ageGender = [resolvedAge ? `${resolvedAge} yrs` : '', registration.gender || ''].filter(Boolean).join(' · ') || '—'
   const bloodGroup = registration.bloodGroup || registration.blood_group || '—'
   const memberId = registration.memberId || 'HKN-SARSA-ID'
   let resolvedPhoto = registration.photo || registration.documents?.photo || registration.personalInfo?.photo || registration.photoPreview || ''
@@ -264,11 +274,11 @@ const HknSarsaIDCard = ({ registration, logo }) => {
           <div className="hkn-id-inner">
             <div className="hkn-id-back-top">
               <div className="hkn-id-row"><b>ID:</b> {memberId}</div>
-              <div className="hkn-id-row"><b>Father:</b> {fatherName}</div>
-              <div className="hkn-id-row"><b>DOB:</b> {dob}</div>
+              {fatherName !== '—' && <div className="hkn-id-row"><b>Father:</b> {fatherName}</div>}
+              {dob !== '—' && <div className="hkn-id-row"><b>DOB:</b> {dob}</div>}
               <div className="hkn-id-row"><b>Age / Gender:</b> {ageGender}</div>
               <div className="hkn-id-row"><b>Blood Group:</b> <span style={{ color: '#dc2626', fontWeight: 700 }}>{bloodGroup}</span></div>
-              <div className="hkn-id-row"><b>Phone:</b> {phone}</div>
+              {phone && <div className="hkn-id-row"><b>Phone:</b> {phone}</div>}
               <div className="hkn-id-found">
                 <strong>If this card is found, please inform:</strong>
                 Office Email: hknsarsa@gmail.com

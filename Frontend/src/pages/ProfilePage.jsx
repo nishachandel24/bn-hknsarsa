@@ -493,26 +493,27 @@ const ProfilePage = () => {
     navigate('/');
   };
 
-  const idCardRegistration = user?.registration
-    ? { ...user.registration, bloodGroup: user.registration.bloodGroup || user.personalInfo?.bloodGroup || '', photo: user.registration.photo || user.documents?.photograph || '' }
-    : (user ? {
-    memberId: user.memberId || `HKN-${String(user._id || 'USER').slice(-6).toUpperCase()}`,
-    role: user.role || 'player',
-    name: `${user.personalInfo?.firstName || ''} ${user.personalInfo?.lastName || ''}`.trim() || user.username,
-    dob: user.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : '',
-    fatherName: user.guardianInfo?.fatherName || '',
-    bloodGroup: user.personalInfo?.bloodGroup || '',
-    gender: user.personalInfo?.gender || '',
-    address: [
+  const idCardRegistration = user ? {
+    ...(user.registration || {}),
+    memberId: user.registration?.memberId || user.memberId || `HKN-${String(user._id || 'USER').slice(-6).toUpperCase()}`,
+    role: user.role || user.registration?.role || 'player',
+    name: user.registration?.name || `${user.personalInfo?.firstName || ''} ${user.personalInfo?.lastName || ''}`.trim() || user.username,
+    dob: user.registration?.dob || (user.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : ''),
+    age: user.registration?.age || user.personalInfo?.age || '',
+    fatherName: user.registration?.fatherName || user.guardianInfo?.fatherName || '',
+    bloodGroup: user.registration?.bloodGroup || user.personalInfo?.bloodGroup || '',
+    gender: user.registration?.gender || user.personalInfo?.gender || '',
+    phone: user.registration?.phone || user.contactInfo?.phone || user.contactInfo?.whatsapp || user.phone || '',
+    address: user.registration?.address || [
       user.contactInfo?.address?.line1,
       user.contactInfo?.address?.city,
       user.contactInfo?.address?.district,
       user.contactInfo?.address?.state,
       user.contactInfo?.address?.pinCode,
     ].filter(Boolean).join(', '),
-    eventName: 'HKN Sarsa Academy Registration',
-    photo: user.documents?.photograph || '',
-  } : null);
+    eventName: user.registration?.eventName || 'HKN Sarsa Academy Registration',
+    photo: user.registration?.photo || user.documents?.photograph || '',
+  } : null;
 
   if (!user) {
     return (
