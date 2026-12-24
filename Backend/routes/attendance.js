@@ -8,16 +8,43 @@ const router = express.Router();
 const HKN_COORDS = { lat: 29.9308435, lng: 76.6681908 };
 const RADIUS_METERS = 150;
 const MAX_ACCURACY_METERS = 300;
+const TRAINING_WINDOWS = {
+  Morning: { label: '05:30 AM – 07:30 AM', startMin: 5 * 60 + 30, endMin: 7 * 60 + 30 },
+  Evening: { label: '04:30 PM – 06:30 PM', startMin: 16 * 60 + 30, endMin: 18 * 60 + 30 },
+};
 
-const getISTDateKey = (date = new Date()) => {
+Attendance.collection?.dropIndex('memberId_1_date_1').catch(() => {});
+
+const getISTParts = (date = new Date()) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
   }).formatToParts(date);
-  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-  return `${map.year}-${map.month}-${map.day}`;
+  return Object.fromEntries(parts.map((p) => [p.type, p.value]));
+};
+
+const getISTDateKey = (date = new Date()) => {
+  const p = getISTParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
+};
+
+const getActiveISTSession = (date = new Date()) => {
+  const p = getISTParts(date);
+  const mins = Number(p.hour || 0) * 60 + Number(p.minute || 0);
+  if (mins >= TRAINING_WINDOWS.Morning.startMin && mins <= TRAINING_WINDOWS.Morning.endMin) return 'Morning';
+  if (mins >= TRAINING_WINDOWS.Evening.startMin && mins <= TRAINING_WINDOWS.Evening.endMin) return 'Evening';
+  return null;
+};
+
+const getCurrentISTSession = (date = new Date()) => {
+  const active = getActiveISTSession(date);
+  if (active) return active;
+  return Number(getISTParts(date).hour || 0) < 12 ? 'Morning' : 'Evening';
 };
 
 const getISTTimeLabel = (date = new Date()) =>
@@ -27,6 +54,17 @@ const getISTTimeLabel = (date = new Date()) =>
     minute: '2-digit',
     hour12: true,
   });
+
+const isSundayKey = (dateKey) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+};
+
+const addDaysKey = (dateKey, days) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+};
 
 const haversineMeters = (lat1, lon1, lat2, lon2) => {
   const R = 6371000;
@@ -55,43 +93,46 @@ const requireCoachOrOwner = (req, res, next) => {
   return next();
 };
 
-// POST /api/attendance/check-in (Authenticated player marks own attendance via GPS)
 router.post('/check-in', protect, async (req, res) => {
   try {
-    const role = String(req.user?.role || '').toLowerCase();
-    if (role === 'visitor') {
+    if (String(req.user?.role || '').toLowerCase() === 'visitor') {
       return res.status(403).json({ message: 'Visitors cannot mark attendance.' });
     }
-
     const { lat, lng, accuracyMeters } = req.body || {};
     if (typeof lat !== 'number' || typeof lng !== 'number' || Number.isNaN(lat) || Number.isNaN(lng)) {
       return res.status(400).json({ message: 'Valid GPS latitude and longitude are required.' });
     }
-
+    const date = getISTDateKey();
+    if (isSundayKey(date)) {
+      return res.status(400).json({ message: 'Sunday is a rest day — attendance is not taken on Sundays.' });
+    }
+    const session = getActiveISTSession();
+    if (!session) {
+      return res.status(400).json({
+        message: 'Attendance can only be marked during training hours: Morning (05:30 AM – 07:30 AM IST) or Evening (04:30 PM – 06:30 PM IST).',
+        trainingWindows: TRAINING_WINDOWS,
+      });
+    }
     const accuracy = Math.round(Number(accuracyMeters) || 0);
     const distanceMeters = haversineMeters(lat, lng, HKN_COORDS.lat, HKN_COORDS.lng);
-
     if (accuracy > MAX_ACCURACY_METERS && distanceMeters > RADIUS_METERS) {
       return res.status(400).json({
-        message: `GPS accuracy is low (±${accuracy} m). Please turn on high-accuracy location / move outdoors and try again.`,
+        message: `GPS accuracy is low (±${accuracy} m). Please move outdoors with high-accuracy location and try again.`,
         distanceMeters,
         accuracyMeters: accuracy,
       });
     }
-
     const memberId = req.user.memberId || String(req.user._id);
     const playerName = displayNameOf(req.user);
     const status = distanceMeters <= RADIUS_METERS ? 'Present' : 'Absent';
-    const date = getISTDateKey();
     const time = getISTTimeLabel();
 
-    const existing = await Attendance.findOne({ memberId, date });
+    const existing = await Attendance.findOne({ memberId, date, session });
     if (existing && existing.status === 'Present' && status === 'Absent') {
       return res.json(existing);
     }
-
     const doc = await Attendance.findOneAndUpdate(
-      { memberId, date },
+      { memberId, date, session },
       {
         $set: {
           userId: req.user._id,
@@ -108,40 +149,72 @@ router.post('/check-in', protect, async (req, res) => {
       },
       { new: true, upsert: true }
     ).select('-lat -lng');
-
     return res.json(doc);
   } catch (err) {
     return res.status(500).json({ message: 'Failed to mark attendance', error: err.message });
   }
 });
 
-// GET /api/attendance/me (Authenticated player's own attendance history + permission flag)
 router.get('/me', protect, async (req, res) => {
   try {
-    const freshUser = await User.findById(req.user._id).select('memberId allowCoachAttendance isVerified role').lean();
+    const freshUser = await User.findById(req.user._id)
+      .select('memberId allowCoachAttendance isVerified role createdAt verifiedAt')
+      .lean();
     const memberId = freshUser?.memberId || req.user.memberId || String(req.user._id);
+    const today = getISTDateKey();
+    const currentSession = getCurrentISTSession();
+    const joinRaw = freshUser?.verifiedAt || freshUser?.createdAt || new Date();
+    const joinDate = getISTDateKey(new Date(joinRaw));
 
     const records = await Attendance.find({ memberId })
       .select('-lat -lng')
-      .sort({ date: -1 })
+      .sort({ date: -1, session: 1 })
       .lean();
+
+    const byDateSession = new Map();
+    records.forEach((r) => {
+      byDateSession.set(`${r.date}__${r.session || 'Morning'}`, r);
+    });
+
+    const startDate = joinDate <= today ? joinDate : today;
+    const days = [];
+    let cursor = today;
+    let guard = 0;
+    while (cursor >= startDate && guard < 400) {
+      if (!isSundayKey(cursor)) {
+        const morning = byDateSession.get(`${cursor}__Morning`) || null;
+        const evening = byDateSession.get(`${cursor}__Evening`) || null;
+        days.push({
+          date: cursor,
+          morning: morning ? { status: morning.status, time: morning.time, distanceMeters: morning.distanceMeters, markedBy: morning.markedBy, markedByName: morning.markedByName } : null,
+          evening: evening ? { status: evening.status, time: evening.time, distanceMeters: evening.distanceMeters, markedBy: evening.markedBy, markedByName: evening.markedByName } : null,
+        });
+      }
+      cursor = addDaysKey(cursor, -1);
+      guard += 1;
+    }
 
     const present = records.filter((r) => r.status === 'Present').length;
     const absent = records.filter((r) => r.status === 'Absent').length;
-    const total = present + absent;
+    const totalMarked = present + absent;
     return res.json({
-      today: getISTDateKey(),
+      today,
+      isSunday: isSundayKey(today),
+      currentSession,
+      activeSession: getActiveISTSession(),
+      trainingWindows: TRAINING_WINDOWS,
+      joinDate: startDate,
       radiusMeters: RADIUS_METERS,
       allowCoachAttendance: Boolean(freshUser?.allowCoachAttendance),
+      days,
       records,
-      stats: { present, absent, total, pct: total ? Math.round((present / total) * 100) : 0 },
+      stats: { present, absent, totalDays: days.length, total: totalMarked, pct: totalMarked ? Math.round((present / totalMarked) * 100) : 0 },
     });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to fetch attendance', error: err.message });
   }
 });
 
-// PATCH /api/attendance/permission (Player grants or revokes coach attendance edit access)
 router.patch('/permission', protect, async (req, res) => {
   try {
     const allow = Boolean(req.body?.allowCoachAttendance);
@@ -150,39 +223,39 @@ router.patch('/permission', protect, async (req, res) => {
       { $set: { allowCoachAttendance: allow } },
       { new: true, runValidators: false }
     ).select('allowCoachAttendance');
-
     return res.json({
       allowCoachAttendance: Boolean(updated?.allowCoachAttendance),
-      message: allow
-        ? 'Coaches can now mark or update your attendance.'
-        : 'Coach attendance editing access removed.',
+      message: allow ? 'Coaches can now mark or update your attendance.' : 'Coach attendance editing access removed.',
     });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to update permission', error: err.message });
   }
 });
 
-// GET /api/attendance/roster?date=YYYY-MM-DD (Coach/Owner only — day-wise all verified players)
 router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
   try {
-    const date = String(req.query.date || getISTDateKey()).trim();
+    const today = getISTDateKey();
+    const date = String(req.query.date || today).trim();
+    const session = req.query.session === 'Evening' ? 'Evening' : req.query.session === 'Morning' ? 'Morning' : getCurrentISTSession();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD.' });
     }
-
+    if (date > today) {
+      return res.status(400).json({ message: 'Future dates cannot be viewed or marked.' });
+    }
     const players = await User.find({
       role: { $in: ['player', 'athlete'] },
       $or: [{ isVerified: true }, { verificationStatus: { $in: ['approved', 'verified'] } }],
     })
       .select('_id memberId username allowCoachAttendance personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
-
-    const records = await Attendance.find({ date })
-      .select('memberId status time distanceMeters markedBy markedByName date')
+    const records = await Attendance.find({
+      date,
+      $or: [{ session }, ...(session === 'Morning' ? [{ session: { $exists: false } }] : [])],
+    })
+      .select('memberId session status time distanceMeters markedBy markedByName date')
       .lean();
-
     const byMember = new Map(records.map((r) => [r.memberId, r]));
-
     const roster = players
       .map((p) => {
         const mId = p.memberId || String(p._id);
@@ -200,44 +273,41 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
         };
       })
       .sort((a, b) => a.playerName.localeCompare(b.playerName));
-
-    return res.json({ date, radiusMeters: RADIUS_METERS, roster });
+    return res.json({ today, date, session, isSunday: isSundayKey(date), radiusMeters: RADIUS_METERS, roster });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to fetch roster', error: err.message });
   }
 });
 
-// POST /api/attendance/coach-mark (Coach/Owner only — strictly requires player permission)
 router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
   try {
-    const { playerId, date, status } = req.body || {};
+    const { playerId, date, session, status } = req.body || {};
     if (!playerId || !['Present', 'Absent'].includes(status)) {
       return res.status(400).json({ message: 'playerId and valid status (Present/Absent) are required.' });
     }
-    const targetDate = String(date || getISTDateKey()).trim();
+    const today = getISTDateKey();
+    const targetDate = String(date || today).trim();
+    const targetSession = session === 'Evening' ? 'Evening' : 'Morning';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
       return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD.' });
     }
-
+    if (targetDate > today) {
+      return res.status(400).json({ message: 'Cannot mark attendance for future dates.' });
+    }
+    if (isSundayKey(targetDate)) {
+      return res.status(400).json({ message: 'Sunday is a rest day — attendance cannot be marked on Sundays.' });
+    }
     const player = await User.findById(playerId)
       .select('_id memberId username allowCoachAttendance personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
-
-    if (!player) {
-      return res.status(404).json({ message: 'Player not found.' });
-    }
-
+    if (!player) return res.status(404).json({ message: 'Player not found.' });
     if (!player.allowCoachAttendance) {
-      return res.status(403).json({
-        message: 'This player has not granted permission for coaches to mark or edit their attendance.',
-      });
+      return res.status(403).json({ message: 'This player has not granted permission for coaches to mark or edit their attendance.' });
     }
-
     const memberId = player.memberId || String(player._id);
     const coachLabel = displayNameOf(req.user) || 'Coach';
-
     const doc = await Attendance.findOneAndUpdate(
-      { memberId, date: targetDate },
+      { memberId, date: targetDate, session: targetSession },
       {
         $set: {
           userId: player._id,
@@ -251,9 +321,8 @@ router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
         },
       },
       { new: true, upsert: true }
-    ).select('memberId status time distanceMeters markedBy markedByName date');
-
-    return res.json({ message: `Marked ${status} for ${displayNameOf(player)}.`, record: doc });
+    ).select('memberId session status time distanceMeters markedBy markedByName date');
+    return res.json({ message: `Marked ${status} (${targetSession}) for ${displayNameOf(player)}.`, record: doc });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to update attendance', error: err.message });
   }
