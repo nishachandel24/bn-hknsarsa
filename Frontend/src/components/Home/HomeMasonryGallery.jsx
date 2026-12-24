@@ -315,6 +315,14 @@ export default function HomeMasonryGallery({ images = [] }) {
             border-radius: 12px !important;
           }
         }
+      
+        /* HKN Mobile Limit: 2 Photos Only */
+        @media (max-width: 640px) {
+          .hkn-mg-pill:nth-of-type(n+3),
+          .hkn-mg-pill:nth-child(n+3) {
+            display: none !important;
+          }
+        }
       `}</style>
 
       <div className="hkn-mg-pills">
