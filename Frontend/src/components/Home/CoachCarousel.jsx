@@ -448,6 +448,58 @@ const CoachCarousel = () => {
           }
         }
 
+      
+        /* HKN CoachCarousel Responsive Fix */
+        section, section *, [class*="hkn-cc"], [class*="hkn-cc"] * {
+          box-sizing: border-box;
+        }
+        [class*="hkn-cc"] {
+          overflow-x: hidden;
+        }
+        [class*="hkn-cc"] [class*="grid"] > *,
+        [class*="hkn-cc"] [class*="content"],
+        [class*="hkn-cc"] [class*="info"],
+        [class*="hkn-cc"] [class*="details"] {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        @media (max-width: 1180px) {
+          [class*="hkn-cc"] [class*="num"],
+          [class*="hkn-cc"] [class*="index"],
+          [class*="hkn-cc"] [class*="watermark"],
+          [class*="hkn-cc"] [class*="bg-num"] {
+            display: none !important;
+          }
+          [class*="hkn-cc"] [class*="meta"] {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 14px 26px !important;
+            grid-template-columns: unset !important;
+          }
+          [class*="hkn-cc"] [class*="grid"] {
+            gap: 32px !important;
+            grid-template-columns: minmax(250px, 340px) minmax(0, 1fr) !important;
+          }
+          [class*="hkn-cc"] [class*="inner"],
+          [class*="hkn-cc"] [class*="wrap"],
+          [class*="hkn-cc"] [class*="container"] {
+            padding-left: 24px !important;
+            padding-right: 24px !important;
+          }
+        }
+        @media (max-width: 820px) {
+          [class*="hkn-cc"] [class*="grid"] {
+            grid-template-columns: 1fr !important;
+            gap: 24px !important;
+          }
+          [class*="hkn-cc"] [class*="arch"],
+          [class*="hkn-cc"] [class*="portrait"],
+          [class*="hkn-cc"] [class*="photo"] {
+            max-width: 320px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+          }
+        }
       `}</style>
 
       <div className="hkn-coach__top">
