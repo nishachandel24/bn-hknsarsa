@@ -11,6 +11,9 @@ import {
   RiLockLine,
   RiLockUnlockLine,
   RiEdit2Line,
+  RiSearchLine,
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
 } from 'react-icons/ri';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -26,6 +29,12 @@ const rawBase = (import.meta.env.VITE_API_URL || 'https://bn-hknsarsa-backend.on
 const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
 const getToken = () => window.localStorage.getItem('token') || '';
+
+const shiftDateKey = (dateKey, delta) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+};
 
 export default function AttendancePage() {
   const { user } = useAuth();
@@ -48,6 +57,8 @@ export default function AttendancePage() {
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [savingId, setSavingId] = useState('');
   const [openEditId, setOpenEditId] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [permFilter, setPermFilter] = useState('all');
 
   // Feedback message
   const [notice, setNotice] = useState(null);
@@ -232,6 +243,18 @@ export default function AttendancePage() {
     return { total, present, absent, allowed };
   }, [roster]);
 
+  const filteredRoster = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return roster.filter((p) => {
+      if (permFilter === 'allowed' && !p.allowCoachAttendance) return false;
+      if (!q) return true;
+      return (
+        String(p.playerName || '').toLowerCase().includes(q) ||
+        String(p.memberId || '').toLowerCase().includes(q)
+      );
+    });
+  }, [roster, searchTerm, permFilter]);
+
   const cardStyle = {
     background: '#ffffff',
     borderRadius: '18px',
@@ -324,28 +347,60 @@ export default function AttendancePage() {
                   <RiTeamLine size={20} color="#0b223d" />
                   <h2 style={{ margin: 0, fontSize: '19px', color: '#0b223d' }}>Day-wise Roster</h2>
                 </div>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 700, color: '#0b223d' }}>
-                  Date:
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    type="button"
+                    aria-label="Previous day"
+                    onClick={() => setSelectedDate((cur) => shiftDateKey(cur, -1))}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      width: '36px', height: '36px', borderRadius: '10px',
+                      border: '1px solid #cbd5e1', background: '#ffffff', color: '#0b223d', cursor: 'pointer',
+                    }}
+                  >
+                    <RiArrowLeftSLine size={20} />
+                  </button>
                   <input
                     type="date"
                     value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: '10px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      color: '#0b223d',
+                    max={todayMax}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) return;
+                      if (val > todayMax) {
+                        showNotice('error', 'Future dates are not allowed.');
+                        return;
+                      }
+                      setSelectedDate(val);
                     }}
+                    style={{ padding: '7px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: 600, color: '#0b223d' }}
                   />
-                </label>
+                  <button
+                    type="button"
+                    aria-label="Next day"
+                    disabled={selectedDate >= todayMax}
+                    onClick={() => setSelectedDate((cur) => {
+                      const next = shiftDateKey(cur, 1);
+                      return next <= todayMax ? next : cur;
+                    })}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      width: '36px', height: '36px', borderRadius: '10px',
+                      border: '1px solid #cbd5e1',
+                      background: selectedDate >= todayMax ? '#f1f5f9' : '#ffffff',
+                      color: selectedDate >= todayMax ? '#94a3b8' : '#0b223d',
+                      cursor: selectedDate >= todayMax ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <RiArrowRightSLine size={20} />
+                  </button>
+                </div>
               </div>
 
               {loadingRoster ? (
                 <p style={{ color: '#64748b', margin: '12px 0' }}>Loading players...</p>
-              ) : roster.length === 0 ? (
-                <p style={{ color: '#64748b', margin: '12px 0' }}>No verified players found yet.</p>
+              ) : filteredRoster.length === 0 ? (
+                <p style={{ color: '#64748b', margin: '12px 0' }}>{searchTerm || permFilter === 'allowed' ? 'No players match the current filter.' : 'No verified players found yet.'}</p>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
@@ -360,7 +415,7 @@ export default function AttendancePage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {roster.map((p) => (
+                      {filteredRoster.map((p) => (
                         <tr key={p.playerId} style={{ borderBottom: '1px solid #f1f5f9', fontSize: '14px' }}>
                           <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0b223d' }}>{p.playerName}</td>
                           <td style={{ padding: '12px 10px', color: '#475569' }}>{p.memberId}</td>
