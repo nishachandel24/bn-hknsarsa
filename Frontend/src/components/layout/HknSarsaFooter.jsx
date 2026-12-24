@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { FaEnvelope, FaFacebookF, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaYoutube } from 'react-icons/fa'
 import { FaThreads, FaXTwitter } from 'react-icons/fa6'
@@ -20,7 +22,18 @@ const portalLinks = [
   { label: 'Players Directory', to: '/players' },
 ]
 
-const HknSarsaFooter = () => (
+const HknSarsaFooter = () => {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    if (typeof logout === 'function') {
+      await logout()
+    }
+    navigate('/')
+  }
+
+  return (
   <footer className="hkn-ft">
     <style>{`
       .hkn-ft {
@@ -241,11 +254,31 @@ const HknSarsaFooter = () => (
       <div>
         <h4 className="hkn-ft__heading">Athlete Portal</h4>
         <div className="hkn-ft__list">
-          {portalLinks.map((link) => (
-            <Link key={link.label} to={link.to} className="hkn-ft__link">
-              {link.label}
-            </Link>
-          ))}
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="hkn-ft__link"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  margin: 0,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                }}
+              >
+                Logout
+              </button>
+              <Link to="/players" className="hkn-ft__link">Players Directory</Link>
+            </>
+          ) : (
+            portalLinks.map((item) => (
+              <Link key={item.to} to={item.to} className="hkn-ft__link">{item.label}</Link>
+            ))
+          )}
         </div>
       </div>
 
@@ -276,5 +309,6 @@ const HknSarsaFooter = () => (
     </div>
   </footer>
 )
+}
 
 export default HknSarsaFooter
