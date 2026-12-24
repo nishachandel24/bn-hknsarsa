@@ -90,7 +90,7 @@ const HknSarsaIDCard = ({ registration, logo }) => {
         ? 'Owner'
         : (registration.eventName?.includes('Admission') ? 'Regular Player' : 'Event Player')
 
-  const dobRaw = registration.dob || registration.personalInfo?.dob || registration.dateOfBirth || registration.date_of_birth || ''
+  const dobRaw = registration.dob || registration.personalInfo?.dob || registration.personalInfo?.birthDate || registration.dateOfBirth || registration.date_of_birth || ''
   const dob = dobRaw ? String(dobRaw).split('T')[0].split('-').reverse().join('/') : '—'
   const photo = registration.photo || registration.photoPreview || registration.personalInfo?.photo || registration.documents?.photograph || registration.documents?.photo || ''
   const fatherName = registration.fatherName || registration.father || registration.father_name || '—'

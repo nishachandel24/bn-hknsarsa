@@ -498,7 +498,7 @@ const ProfilePage = () => {
     memberId: user.registration?.memberId || user.memberId || `HKN-${String(user._id || 'USER').slice(-6).toUpperCase()}`,
     role: user.role || user.registration?.role || 'player',
     name: user.registration?.name || `${user.personalInfo?.firstName || ''} ${user.personalInfo?.lastName || ''}`.trim() || user.username,
-    dob: user.registration?.dob || (user.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : ''),
+    dob: user.registration?.dob || (user.personalInfo?.dob ? String(user.personalInfo.dob).split('T')[0] : '') || (user.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : '') || (user.dob ? String(user.dob).split('T')[0] : ''),
     age: user.registration?.age || user.personalInfo?.age || '',
     fatherName: user.registration?.fatherName || user.guardianInfo?.fatherName || '',
     bloodGroup: user.registration?.bloodGroup || user.personalInfo?.bloodGroup || '',
