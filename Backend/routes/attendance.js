@@ -288,7 +288,7 @@ router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
     }
     const today = getISTDateKey();
     const targetDate = String(date || today).trim();
-    const targetSession = session === 'Evening' ? 'Evening' : 'Morning';
+    const targetSession = session === 'Evening' ? 'Evening' : session === 'Morning' ? 'Morning' : getCurrentISTSession();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
       return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD.' });
     }
