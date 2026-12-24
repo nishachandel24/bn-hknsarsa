@@ -37,6 +37,7 @@ const shiftDateKey = (dateKey, delta) => {
 };
 
 export default function AttendancePage() {
+  const todayMax = getTodayKey();
   const { user } = useAuth();
   const role = String(user?.role || '').toLowerCase();
   const isCoachView = ['coach', 'owner', 'admin'].includes(role);
