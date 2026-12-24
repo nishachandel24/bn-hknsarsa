@@ -232,3 +232,30 @@ html body .gallery-hero p {
   max-width: 760px !important;
   margin-bottom: 0 !important;
 }
+
+/* HKN Gallery Space + Remove Story Circle + Print Debug */
+/* 1) Fix missing space in "Moments that move us forward." */
+html body [class*="gallery"] [class*="hero"] h1 em,
+html body [class*="gallery"] [class*="hero"] h1 span,
+html body .hkn-gallery__hero h1 em,
+html body .hkn-gallery__hero h1 span,
+html body .gallery-hero h1 em,
+html body .gallery-hero h1 span {
+  margin-left: 0.28em !important;
+  display: inline-block !important;
+}
+
+/* 2) Remove round/circle animation behind "Talent grows when people care." */
+html body .hkn-home .hkn-home__story::before,
+html body .hkn-home .hkn-home__story::after,
+html body .hkn-home .hkn-home__story *::before,
+html body .hkn-home .hkn-home__story *::after,
+html body .hkn-home .hkn-home__story [class*="ring"],
+html body .hkn-home .hkn-home__story [class*="circle"],
+html body .hkn-home .hkn-home__story [class*="orbit"],
+html body .hkn-home .hkn-home__story [class*="spin"],
+html body .hkn-home .hkn-home__story [class*="blob"],
+html body .hkn-home .hkn-home__story [class*="glow"] {
+  animation: none !important;
+  display: none !important;
+}
