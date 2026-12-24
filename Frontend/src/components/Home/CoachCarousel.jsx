@@ -450,54 +450,63 @@ const CoachCarousel = () => {
 
       
         /* HKN CoachCarousel Responsive Fix */
-        section, section *, [class*="hkn-cc"], [class*="hkn-cc"] * {
+        .hkn-coach, .hkn-coach * {
           box-sizing: border-box;
         }
-        [class*="hkn-cc"] {
-          overflow-x: hidden;
+        .hkn-coach {
+          overflow-x: hidden !important;
+          width: 100% !important;
         }
-        [class*="hkn-cc"] [class*="grid"] > *,
-        [class*="hkn-cc"] [class*="content"],
-        [class*="hkn-cc"] [class*="info"],
-        [class*="hkn-cc"] [class*="details"] {
+        .hkn-coach__info,
+        .hkn-coach__bio,
+        .hkn-coach__name,
+        .hkn-coach__meta {
           min-width: 0 !important;
           max-width: 100% !important;
         }
-        @media (max-width: 1180px) {
-          [class*="hkn-cc"] [class*="num"],
-          [class*="hkn-cc"] [class*="index"],
-          [class*="hkn-cc"] [class*="watermark"],
-          [class*="hkn-cc"] [class*="bg-num"] {
+        .hkn-coach__meta {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 16px 24px !important;
+        }
+        @media (max-width: 1220px) {
+          .hkn-coach__bg-num {
             display: none !important;
           }
-          [class*="hkn-cc"] [class*="meta"] {
+          .hkn-coach__stage {
+            grid-template-columns: minmax(250px, 330px) minmax(0, 1fr) !important;
+            gap: 32px !important;
+          }
+          .hkn-coach__arch {
+            max-width: 330px !important;
+            width: 100% !important;
+          }
+          .hkn-coach__meta {
             display: flex !important;
             flex-wrap: wrap !important;
-            gap: 14px 26px !important;
-            grid-template-columns: unset !important;
+            gap: 14px 28px !important;
           }
-          [class*="hkn-cc"] [class*="grid"] {
-            gap: 32px !important;
-            grid-template-columns: minmax(250px, 340px) minmax(0, 1fr) !important;
-          }
-          [class*="hkn-cc"] [class*="inner"],
-          [class*="hkn-cc"] [class*="wrap"],
-          [class*="hkn-cc"] [class*="container"] {
+          .hkn-coach__top,
+          .hkn-coach__stage,
+          .hkn-coach__tabs {
             padding-left: 24px !important;
             padding-right: 24px !important;
           }
         }
         @media (max-width: 820px) {
-          [class*="hkn-cc"] [class*="grid"] {
+          .hkn-coach__stage {
             grid-template-columns: 1fr !important;
             gap: 24px !important;
           }
-          [class*="hkn-cc"] [class*="arch"],
-          [class*="hkn-cc"] [class*="portrait"],
-          [class*="hkn-cc"] [class*="photo"] {
-            max-width: 320px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
+          .hkn-coach__arch {
+            max-width: 310px !important;
+            margin: 0 auto !important;
+          }
+          .hkn-coach__top,
+          .hkn-coach__stage,
+          .hkn-coach__tabs {
+            padding-left: 18px !important;
+            padding-right: 18px !important;
           }
         }
       `}</style>
