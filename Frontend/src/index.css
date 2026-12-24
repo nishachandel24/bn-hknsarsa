@@ -35,22 +35,31 @@
 }
 
 /* HKN Global Bold Headings */
-h1,
-h2 {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+html body h1,
+html body h2,
+html body h2 em,
+html body .hkn-home section h2,
+html body .hkn-home section h2 em {
+  font-family: inherit !important;
   font-weight: 800 !important;
   letter-spacing: -0.025em !important;
 }
 
-h3 {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+html body .hkn-home section:not(:first-of-type) h2 {
+  font-size: clamp(2rem, 3.2vw, 2.75rem) !important;
+  line-height: 1.08 !important;
+}
+
+html body h3,
+html body .hkn-home section h3 {
+  font-family: inherit !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em !important;
 }
 
-.hkn-home__eyebrow,
-[class*="eyebrow"] {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+html body .hkn-home__eyebrow,
+html body [class*="eyebrow"] {
+  font-family: inherit !important;
   font-weight: 800 !important;
   letter-spacing: 0.14em !important;
 }
