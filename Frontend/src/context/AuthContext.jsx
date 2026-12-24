@@ -25,13 +25,9 @@ export const AuthProvider = ({ children }) => {
         const response = await api.get('/auth/me');
         setUser(response.data);
       } catch {
-        const localActive = readJson(LOCAL_ACTIVE_KEY, null);
-        if (localActive) {
-          setUser(localActive);
-        } else {
-          localStorage.removeItem('token');
-          setUser(null);
-        }
+        localStorage.removeItem('token');
+        localStorage.removeItem(LOCAL_ACTIVE_KEY);
+        setUser(null);
       } finally {
         setLoading(false);
       }
@@ -45,6 +41,7 @@ export const AuthProvider = ({ children }) => {
       const { token, ...userData } = response.data;
       if (token) localStorage.setItem('token', token);
       localStorage.removeItem(LOCAL_ACTIVE_KEY);
+      localStorage.removeItem(LATEST_REG_KEY);
       setUser(userData);
       return { success: true };
     } catch (error) {
@@ -186,6 +183,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       localStorage.removeItem('token');
       localStorage.removeItem(LOCAL_ACTIVE_KEY);
+      localStorage.removeItem(LATEST_REG_KEY);
       setUser(null);
     }
   };

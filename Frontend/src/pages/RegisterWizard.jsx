@@ -107,7 +107,7 @@ const SocialLinks = ({ footer = false }) => <div className={footer ? 'hkn-home__
 const RegisterWizard = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
-  const { user, logout, registerLocalUser } = useAuth()
+  const { user, setUser, logout, registerLocalUser } = useAuth()
   const [searchParams] = useSearchParams()
   const eventFromUrl = searchParams.get('event')
   const validEvent = eventOptions.some((event) => event.slug === eventFromUrl) ? eventFromUrl : ''
@@ -259,7 +259,11 @@ const RegisterWizard = () => {
           familyId: familyIdUrl || '',
         },
       })
+      localStorage.removeItem('hknSarsaActiveUser')
+      localStorage.removeItem('hknSarsaLatestRegistration')
       if (savedUser?.token) localStorage.setItem('token', savedUser.token)
+      const { token: _newTok, ...cleanNewUser } = savedUser || {}
+      if (cleanNewUser && cleanNewUser._id && typeof setUser === 'function') setUser(cleanNewUser)
       const registrationData = {
         memberId: savedUser?.memberId || makeMemberId(form.role),
         role: form.role,
@@ -285,7 +289,13 @@ const RegisterWizard = () => {
       const msg = (form.role === 'visitor' || form.role === 'owner') ? `Welcome ${displayName}! Your ${form.role === 'owner' ? 'Owner' : 'Coach'} account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
       setConfirmation(msg)
       window.alert(msg)
-      if (form.role !== 'coach' && form.role !== 'owner') { localStorage.removeItem('token'); navigate('/verification-pending', { state: { status: 'pending', memberId: registrationData.memberId } }) } else { navigate('/verifications') }
+      if (form.role === 'visitor') {
+        navigate('/', { replace: true })
+      } else if (form.role === 'coach' || form.role === 'owner') {
+        navigate('/verifications', { replace: true })
+      } else {
+        navigate('/profile', { replace: true })
+      }
     } catch (err) {
       console.error('Registration error:', err)
       const serverMsg = err?.response?.data?.message || err?.message || 'Could not save registration. Please try again.'
