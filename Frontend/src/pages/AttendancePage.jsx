@@ -397,6 +397,62 @@ export default function AttendancePage() {
                 </div>
               </div>
 
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '340px' }}>
+                  <RiSearchLine size={16} color="#64748b" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search player name or Member ID..."
+                    style={{
+                      width: '100%', padding: '9px 32px 9px 36px', borderRadius: '10px',
+                      border: '1px solid #cbd5e1', fontSize: '13.5px', color: '#0b223d',
+                      outline: 'none', boxSizing: 'border-box',
+                    }}
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => setSearchTerm('')}
+                      style={{
+                        position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)',
+                        border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', fontSize: '15px', fontWeight: 700,
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+                <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '4px', borderRadius: '999px', gap: '4px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setPermFilter('all')}
+                    style={{
+                      border: 'none', borderRadius: '999px', padding: '7px 14px',
+                      fontSize: '12.5px', fontWeight: 700, cursor: 'pointer',
+                      background: permFilter === 'all' ? '#0b223d' : 'transparent',
+                      color: permFilter === 'all' ? '#ffffff' : '#475569',
+                    }}
+                  >
+                    All Players ({rosterSummary.total})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPermFilter('allowed')}
+                    style={{
+                      border: 'none', borderRadius: '999px', padding: '7px 14px',
+                      fontSize: '12.5px', fontWeight: 700, cursor: 'pointer',
+                      background: permFilter === 'allowed' ? '#059669' : 'transparent',
+                      color: permFilter === 'allowed' ? '#ffffff' : '#475569',
+                    }}
+                  >
+                    Edit Allowed ({rosterSummary.allowed})
+                  </button>
+                </div>
+              </div>
+
               {loadingRoster ? (
                 <p style={{ color: '#64748b', margin: '12px 0' }}>Loading players...</p>
               ) : filteredRoster.length === 0 ? (
