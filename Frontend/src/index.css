@@ -65,13 +65,13 @@ html body [class*="eyebrow"] {
 }
 
 /* HKN Hero Button Contrast Fix */
-.hkn-home a[href="/register"],
+
 .hkn-home .hkn-home__button--gold,
 .hkn-home .hkn-home__button--primary {
   color: #0b223d !important;
   font-weight: 800 !important;
 }
-.hkn-home a[href="/register"] svg,
+
 .hkn-home .hkn-home__button--gold svg {
   color: #0b223d !important;
   stroke: #0b223d !important;
@@ -258,4 +258,16 @@ html body .hkn-home .hkn-home__story [class*="blob"],
 html body .hkn-home .hkn-home__story [class*="glow"] {
   animation: none !important;
   display: none !important;
+}
+
+/* HKN Footer Register Link Color Fix */
+html body footer.hkn-ft a,
+html body footer.hkn-ft a[href="/register"],
+html body footer.hkn-ft button {
+  color: #cbd5e1 !important;
+  font-weight: 400 !important;
+}
+html body footer.hkn-ft a:hover,
+html body footer.hkn-ft button:hover {
+  color: #f7d229 !important;
 }

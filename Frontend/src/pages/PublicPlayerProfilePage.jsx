@@ -1,3 +1,4 @@
+import { forceScrollToTop } from '../components/common/ScrollToTop'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -36,6 +37,12 @@ export default function PublicPlayerProfilePage() {
   const [followBusy, setFollowBusy] = useState(false)
   const [lightboxUrl, setLightboxUrl] = useState('')
   const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    forceScrollToTop();
+    const _t = setTimeout(forceScrollToTop, 120);
+    return () => clearTimeout(_t);
+  }, []);
 
   useEffect(() => {
     let active = true
