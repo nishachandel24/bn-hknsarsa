@@ -352,8 +352,8 @@ img {
 
   /* Home hero image: keep subjects framed on mobile */
   html body .hkn-home .hkn-home__hero-slide {
-    object-fit: cover !important;
-    object-position: center 20% !important;
+    object-fit: contain !important;
+    object-position: top center !important;
   }
 
   /* Recognition section ("Hard work gets noticed."): smooth horizontal touch-swipe */
@@ -508,7 +508,7 @@ html body footer.hkn-ft .hkn-ft__inner {
     justify-content: flex-end !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 430px !important;
+    min-height: 350px !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -562,7 +562,7 @@ html body footer.hkn-ft .hkn-ft__inner {
     max-width: 100% !important;
     min-height: 0 !important;
     height: auto !important;
-    padding: 155px 20px 18px !important;
+    padding: 128px 18px 12px !important;
     margin: 0 !important;
   }
   html body .hkn-home .hkn-home__hero .hkn-home__eyebrow {
@@ -581,14 +581,19 @@ html body footer.hkn-ft .hkn-ft__inner {
     color: rgba(255, 255, 255, 0.9) !important;
   }
   html body .hkn-home .hkn-home__hero-actions {
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+    width: 100% !important;
   }
   html body .hkn-home .hkn-home__hero-actions .hkn-home__button {
-    width: auto !important;
-    padding: 11px 16px !important;
-    font-size: 11px !important;
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 11px 8px !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
   }
   html body .hkn-home .hkn-home__hero-controls {
     position: relative !important;
@@ -630,8 +635,8 @@ html body footer.hkn-ft .hkn-ft__inner {
     max-width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
-    object-fit: cover !important;
-    object-position: center 22% !important;
+    object-fit: contain !important;
+    object-position: top center !important;
     display: block !important;
     margin: 0 !important;
     z-index: 0 !important;
