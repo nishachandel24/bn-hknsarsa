@@ -4,7 +4,7 @@ import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightUpLine, RiAwardLine } 
 import rajenderImg from '../../assets/HKNSarsa/trainer/rajender-kumar.png'
 import sanjayImg from '../../assets/HKNSarsa/trainer/sanjay-kumar.png'
 
-const AUTO_SWIPE_MS = 4500
+const AUTO_SWIPE_MS = 8500
 
 const coaches = [
   {

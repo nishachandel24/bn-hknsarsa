@@ -219,6 +219,42 @@ const HknSarsaFooter = () => {
           text-align: center;
         }
       }
+    
+      /* HKN Mobile Compact Footer */
+      @media (max-width: 720px) {
+        .hkn-ft {
+          padding: 30px 18px 56px !important;
+        }
+        .hkn-ft__inner,
+        .hkn-ft__grid {
+          gap: 20px !important;
+          padding-top: 0 !important;
+          padding-bottom: 16px !important;
+        }
+        .hkn-ft h4,
+        .hkn-ft [class*="heading"],
+        .hkn-ft [class*="title"] {
+          margin-bottom: 8px !important;
+          font-size: 11.5px !important;
+        }
+        .hkn-ft ul,
+        .hkn-ft [class*="links"],
+        .hkn-ft [class*="list"] {
+          gap: 6px !important;
+          row-gap: 6px !important;
+        }
+        .hkn-ft__logo,
+        .hkn-ft img {
+          width: 68px !important;
+          height: 68px !important;
+        }
+        .hkn-ft__bottom {
+          padding-top: 14px !important;
+          margin-top: 10px !important;
+          gap: 6px !important;
+          font-size: 12px !important;
+        }
+      }
     `}</style>
 
     <div className="hkn-ft__inner">

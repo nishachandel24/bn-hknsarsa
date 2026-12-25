@@ -1,3 +1,4 @@
+import { forceScrollToTop } from '../components/common/ScrollToTop'
 import api from '../api/apiConfig'
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
@@ -112,6 +113,11 @@ const RegisterWizard = () => {
   const eventFromUrl = searchParams.get('event')
   const validEvent = eventOptions.some((event) => event.slug === eventFromUrl) ? eventFromUrl : ''
   const [step, setStep] = useState(1)
+  useEffect(() => {
+    forceScrollToTop();
+    const _st = setTimeout(forceScrollToTop, 60);
+    return () => clearTimeout(_st);
+  }, [step]);
   const [form, setForm] = useState(() => makeInitialForm(validEvent))
   const [confirmation, setConfirmation] = useState('')
   const [formError, setFormError] = useState('')

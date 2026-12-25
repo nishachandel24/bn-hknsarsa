@@ -318,3 +318,22 @@ img {
     padding-right: max(20px, env(safe-area-inset-right));
   }
 }
+
+/* HKN Mobile Hero Framing Fix */
+@media (max-width: 768px) {
+  html body .hkn-home section:first-of-type img,
+  html body [class*="about"] [class*="hero"] img,
+  html body .hkn-about__hero img {
+    object-fit: cover !important;
+    object-position: center top !important;
+  }
+  html body .hkn-home section:first-of-type {
+    min-height: 500px !important;
+  }
+  html body [class*="about"] [class*="hero"],
+  html body .hkn-about__hero {
+    min-height: 300px !important;
+    padding-top: 44px !important;
+    padding-bottom: 36px !important;
+  }
+}
