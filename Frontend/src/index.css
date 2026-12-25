@@ -447,3 +447,26 @@ img {
     word-break: break-word !important;
   }
 }
+
+/* HKN Footer Perfect Circle Logo */
+html body footer.hkn-ft .hkn-ft__logo-wrap {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: 0 0 64px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body footer.hkn-ft .hkn-ft__logo-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
