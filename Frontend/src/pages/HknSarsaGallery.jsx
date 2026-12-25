@@ -162,7 +162,7 @@ const HknSarsaGallery = () => {
       </main>
 
       {selectedItem && (
-        <div className="hkn-gallery__lightbox" role="dialog" aria-modal="true" aria-label={`${selectedItem.title} preview`} onClick={() => setSelectedItem(null)}>
+        <div className="hkn-gallery__lightbox" role="dialog" aria-modal="true" aria-label={`${selectedItem.title} preview`} style={{ touchAction: "pan-y" }} onTouchStart={(e) => { e.currentTarget.dataset.tx = String(e.touches[0].clientX) }} onTouchEnd={(e) => { const sx = Number(e.currentTarget.dataset.tx); if (Number.isNaN(sx)) return; const dx = e.changedTouches[0].clientX - sx; delete e.currentTarget.dataset.tx; if (dx > 45) showPrevious(); else if (dx < -45) showNext(); }} onClick={() => setSelectedItem(null)}>
           <button className="hkn-gallery__lightbox-close" type="button" aria-label="Close preview" onClick={() => setSelectedItem(null)}><RiCloseLine /></button>
           <button className="hkn-gallery__lightbox-arrow hkn-gallery__lightbox-arrow--left" type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); showPrevious() }}><RiArrowLeftLine /></button>
           <figure onClick={(event) => event.stopPropagation()}>
