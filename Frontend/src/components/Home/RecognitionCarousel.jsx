@@ -326,84 +326,57 @@ export default function RecognitionCarousel({ images }) {
         .hkn-rec-lb-nav--right { right: 16px; }
 
         @media (min-width: 769px) {
-          html body .hkn-home section.hkn-home__recognition {
-            width: min(94%, 1380px) !important;
-            max-width: 1380px !important;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 32px !important;
-            align-items: stretch !important;
-          }
-          html body .hkn-home section.hkn-home__recognition .hkn-home__recognition-copy {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) !important;
-            gap: 12px 44px !important;
-            align-items: end !important;
-            max-width: 100% !important;
-          }
-          html body .hkn-home section.hkn-home__recognition .hkn-home__recognition-copy > .hkn-home__section-label {
-            grid-column: 1 / -1 !important;
-          }
-          html body .hkn-home section.hkn-home__recognition .hkn-home__recognition-copy > h2 {
-            grid-column: 1 / 2 !important;
-            margin: 0 !important;
-          }
-          html body .hkn-home section.hkn-home__recognition .hkn-home__recognition-copy > p {
-            grid-column: 2 / 3 !important;
-            margin: 0 !important;
-          }
-          html body .hkn-home section.hkn-home__recognition .hkn-home__recognition-copy > ul {
-            grid-column: 1 / -1 !important;
-            display: flex !important;
-            flex-wrap: wrap !important;
-            gap: 10px 28px !important;
-            margin: 6px 0 0 !important;
+          .hkn-home__recognition {
+            width: min(96%, 1480px) !important;
+            max-width: 1480px !important;
+            grid-template-columns: minmax(270px, 0.56fr) minmax(0, 1.84fr) !important;
+            gap: 36px !important;
+            align-items: center !important;
           }
           .hkn-rec-carousel {
-            max-width: 100% !important;
-            width: 100% !important;
+            max-width: 100%;
           }
           .hkn-rec-stage {
-            aspect-ratio: auto !important;
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            overflow: visible !important;
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 28px !important;
-            align-items: stretch !important;
-            cursor: default !important;
+            aspect-ratio: auto;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            overflow: visible;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            align-items: stretch;
+            cursor: default;
           }
           .hkn-rec-slide {
-            position: relative !important;
-            inset: auto !important;
+            position: relative;
+            inset: auto;
             opacity: 1 !important;
             transform: none !important;
             pointer-events: auto !important;
-            padding: 0 !important;
-            height: auto !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 20px !important;
-            box-shadow: 0 18px 42px rgba(11, 34, 61, 0.11) !important;
-            overflow: hidden !important;
-            cursor: zoom-in !important;
-            transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+            padding: 0;
+            height: auto;
+            min-height: 460px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 16px 36px rgba(11, 34, 61, 0.1);
+            overflow: hidden;
+            cursor: zoom-in;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
           }
           .hkn-rec-slide img {
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: contain !important;
-            display: block !important;
-            border-radius: 20px !important;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
           }
           .hkn-rec-slide:hover {
             transform: translateY(-4px) !important;
-            box-shadow: 0 24px 50px rgba(11, 34, 61, 0.16) !important;
+            box-shadow: 0 22px 44px rgba(11, 34, 61, 0.15);
           }
           .hkn-rec-controls {
-            display: none !important;
+            display: none;
           }
         }
       `}</style>
