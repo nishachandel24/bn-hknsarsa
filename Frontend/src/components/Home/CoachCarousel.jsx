@@ -187,7 +187,7 @@ const CoachCarousel = () => {
           grid-template-columns: minmax(310px, 440px) minmax(0, 1fr);
           gap: 72px;
           align-items: center;
-          animation: hknCoachSlide 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+          animation: hknCoachSlide 2.0s ease-in-out;
         }
         .hkn-coach__portrait-wrap {
           position: relative;

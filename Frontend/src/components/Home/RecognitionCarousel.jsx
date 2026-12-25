@@ -14,6 +14,7 @@ export default function RecognitionCarousel({ images }) {
   const lbStartRef = useRef(null)
   const lbDeltaRef = useRef({ x: 0, y: 0 })
   const lbAxisRef = useRef(null)
+  const didDragRef = useRef(false)
 
   const prev = () => setActive((i) => (i - 1 + images.length) % images.length)
   const next = () => setActive((i) => (i + 1) % images.length)
@@ -66,6 +67,7 @@ export default function RecognitionCarousel({ images }) {
     lbStartRef.current = { x: t.clientX, y: t.clientY }
     lbDeltaRef.current = { x: 0, y: 0 }
     lbAxisRef.current = null
+    didDragRef.current = false
     setIsDragging(true)
   }
 
@@ -76,6 +78,7 @@ export default function RecognitionCarousel({ images }) {
     const dy = t.clientY - lbStartRef.current.y
     lbDeltaRef.current = { x: dx, y: dy }
 
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) didDragRef.current = true
     if (!lbAxisRef.current && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
       lbAxisRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
     }
@@ -361,7 +364,7 @@ export default function RecognitionCarousel({ images }) {
           aria-modal="true"
           aria-label="Recognition image preview"
           style={{ background: `rgba(7, 21, 33, ${0.92 * dismissFade})` }}
-          onClick={closeLightbox}
+          onClick={() => { if (didDragRef.current) { didDragRef.current = false; return } closeLightbox() }}
           onTouchStart={handleLbTouchStart}
           onTouchMove={handleLbTouchMove}
           onTouchEnd={handleLbTouchEnd}
