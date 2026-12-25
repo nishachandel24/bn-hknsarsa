@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RiArrowLeftLine, RiArrowRightLine, RiArrowRightUpLine, RiAwardLine, RiCloseLine, RiGroupLine, RiMedalLine, RiTrophyLine } from 'react-icons/ri';
 
 const HIGHLIGHTS = [
@@ -10,6 +10,11 @@ const HIGHLIGHTS = [
 
 export default function HomeMasonryGallery({ images = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const lbStartRef = useRef(null);
+  const lbDeltaRef = useRef({ x: 0, y: 0 });
+  const lbAxisRef = useRef(null);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -18,16 +23,76 @@ export default function HomeMasonryGallery({ images = [] }) {
       if (e.key === 'ArrowRight') setLightboxIndex((i) => (i + 1) % images.length);
       if (e.key === 'ArrowLeft') setLightboxIndex((i) => (i - 1 + images.length) % images.length);
     };
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
       window.removeEventListener('keydown', onKey);
+      lbStartRef.current = null;
+      lbDeltaRef.current = { x: 0, y: 0 };
+      lbAxisRef.current = null;
+      setDragOffset({ x: 0, y: 0 });
+      setIsDragging(false);
     };
   }, [lightboxIndex, images.length]);
 
   if (!Array.isArray(images) || images.length === 0) return null;
 
+  const prevImg = () => setLightboxIndex((i) => (i - 1 + images.length) % images.length);
+  const nextImg = () => setLightboxIndex((i) => (i + 1) % images.length);
+  const closeLb = () => {
+    setDragOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    setLightboxIndex(null);
+  };
+
+  const handleLbTouchStart = (e) => {
+    if (e.target.closest('button')) return;
+    const t = e.touches[0];
+    lbStartRef.current = { x: t.clientX, y: t.clientY };
+    lbDeltaRef.current = { x: 0, y: 0 };
+    lbAxisRef.current = null;
+    setIsDragging(true);
+  };
+
+  const handleLbTouchMove = (e) => {
+    if (!lbStartRef.current) return;
+    const t = e.touches[0];
+    const dx = t.clientX - lbStartRef.current.x;
+    const dy = t.clientY - lbStartRef.current.y;
+    lbDeltaRef.current = { x: dx, y: dy };
+    if (!lbAxisRef.current && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      lbAxisRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+    if (lbAxisRef.current === 'x') setDragOffset({ x: dx, y: 0 });
+    else if (lbAxisRef.current === 'y') setDragOffset({ x: 0, y: dy });
+  };
+
+  const handleLbTouchEnd = (e) => {
+    if (!lbStartRef.current) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    const dx = t ? t.clientX - lbStartRef.current.x : lbDeltaRef.current.x;
+    const dy = t ? t.clientY - lbStartRef.current.y : lbDeltaRef.current.y;
+    const axis = lbAxisRef.current || (Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y');
+    lbStartRef.current = null;
+    lbDeltaRef.current = { x: 0, y: 0 };
+    lbAxisRef.current = null;
+    setIsDragging(false);
+    if (axis === 'x') {
+      if (dx < -35) nextImg();
+      else if (dx > 35) prevImg();
+    } else if (axis === 'y' && Math.abs(dy) > 55) {
+      closeLb();
+      return;
+    }
+    setDragOffset({ x: 0, y: 0 });
+  };
+
+  const dismissFade = Math.max(0.25, 1 - Math.abs(dragOffset.y) / 260);
   const current = lightboxIndex !== null ? images[lightboxIndex] : null;
 
   return (
@@ -224,6 +289,9 @@ export default function HomeMasonryGallery({ images = [] }) {
           align-items: center;
           justify-content: center;
           padding: 32px 72px;
+          touch-action: none;
+          overscroll-behavior: contain;
+          user-select: none;
         }
         @media (max-width: 640px) {
           .hkn-lb-overlay { padding: 24px 16px; }
@@ -365,7 +433,7 @@ export default function HomeMasonryGallery({ images = [] }) {
       </div>
 
       {current && (
-        <div className="hkn-lb-overlay" onClick={() => setLightboxIndex(null)}>
+        <div className="hkn-lb-overlay" style={{ background: `rgba(7, 17, 30, ${0.90 * dismissFade})` }} onClick={closeLb} onTouchStart={handleLbTouchStart} onTouchMove={handleLbTouchMove} onTouchEnd={handleLbTouchEnd} onTouchCancel={handleLbTouchEnd}>
           <button
             type="button"
             className="hkn-lb-btn"
@@ -390,7 +458,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           </button>
 
           <div className="hkn-lb-content" onClick={(e) => e.stopPropagation()}>
-            <img decoding="async" loading="lazy" className="hkn-lb-img" src={current.src} alt={current.alt || current.label || 'Preview'} />
+            <img decoding="async" loading="lazy" className="hkn-lb-img" src={current.src} alt={current.alt || current.label || 'Preview'} draggable={false} style={{ transform: `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0)`, opacity: dismissFade, transition: isDragging ? "none" : "transform 0.28s ease, opacity 0.28s ease", touchAction: "none" }} />
             <div className="hkn-lb-meta">
               <h3 className="hkn-lb-title">{current.label || 'HKN Sarsa Moment'}</h3>
               <p className="hkn-lb-sub">{current.alt || 'The HKN Sarsa community growing together.'}</p>

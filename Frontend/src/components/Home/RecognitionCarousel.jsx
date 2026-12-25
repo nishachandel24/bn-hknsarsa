@@ -271,7 +271,7 @@ export default function RecognitionCarousel({ images }) {
         }
         .hkn-rec-lb-hint {
           position: absolute;
-          bottom: 20px;
+          bottom: 66px;
           left: 50%;
           transform: translateX(-50%);
           color: rgba(255, 255, 255, 0.72);
@@ -381,7 +381,7 @@ export default function RecognitionCarousel({ images }) {
             }}
           />
           <button type="button" className="hkn-rec-lb-nav hkn-rec-lb-nav--right" aria-label="Next" onClick={(e) => { e.stopPropagation(); next() }}>›</button>
-          <span className="hkn-rec-lb-hint">Swipe sideways · Swipe up/down to close</span>
+          <span className="hkn-rec-lb-hint">Swipe ↔ to change · ↕ to close</span>
         </div>
       )}
     </div>
