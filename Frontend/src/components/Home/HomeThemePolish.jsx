@@ -468,43 +468,6 @@ export default function HomeThemeStyles() {
       .hkn-hp-step strong { font-size: 14px; font-weight: 700; color: #0b1f3a; }
       .hkn-hp-step span { font-size: 12px; color: #64748b; }
     
-      /* Enhanced global Footer polish */
-      footer {
-        border-top: 2px solid rgba(247, 210, 41, 0.32) !important;
-        padding-top: 52px !important;
-        padding-bottom: 28px !important;
-      }
-      footer img {
-        width: 88px !important;
-        height: 88px !important;
-        min-width: 88px !important;
-        object-fit: contain !important;
-        border-radius: 999px !important;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(247, 210, 41, 0.25) !important;
-        margin-bottom: 10px !important;
-      }
-      footer h3, footer h4 {
-        color: #f7d229 !important;
-        letter-spacing: 0.10em !important;
-        font-size: 11.5px !important;
-      }
-      footer a {
-        transition: color 0.2s ease, transform 0.2s ease !important;
-      }
-      footer a:hover {
-        color: #f7d229 !important;
-      }
-      /* Keep EXPLORE links compact in 2 balanced columns on desktop */
-      @media (min-width: 768px) {
-        footer > div:first-child > div:last-child ul,
-        footer ul:last-of-type {
-          display: grid !important;
-          grid-template-columns: repeat(2, minmax(110px, auto)) !important;
-          column-gap: 24px !important;
-          row-gap: 6px !important;
-        }
-      }
-    
 
 /* === RECOGNITION + WIDE COMPACT CTA FIX === */
 .hkn-home__recognition {
