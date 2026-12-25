@@ -327,8 +327,10 @@ export default function RecognitionCarousel({ images }) {
 
         @media (min-width: 769px) {
           .hkn-home__recognition {
-            grid-template-columns: minmax(290px, 0.72fr) minmax(0, 1.48fr) !important;
-            gap: 44px !important;
+            width: min(96%, 1480px) !important;
+            max-width: 1480px !important;
+            grid-template-columns: minmax(270px, 0.56fr) minmax(0, 1.84fr) !important;
+            gap: 36px !important;
             align-items: center !important;
           }
           .hkn-rec-carousel {
@@ -354,7 +356,7 @@ export default function RecognitionCarousel({ images }) {
             pointer-events: auto !important;
             padding: 0;
             height: auto;
-            min-height: 390px;
+            min-height: 460px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 18px;
