@@ -342,6 +342,19 @@ export default function HomeMasonryGallery({ images = [] }) {
           font-weight: 700;
           line-height: 1.3;
         }
+        .hkn-lb-hint {
+          position: fixed;
+          bottom: 66px;
+          left: 50%;
+          transform: translateX(-50%);
+          color: rgba(255, 255, 255, 0.72);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          pointer-events: none;
+          white-space: nowrap;
+        }
         .hkn-lb-sub {
           margin: 4px 0 0;
           color: #cbd5e1;
@@ -465,6 +478,7 @@ export default function HomeMasonryGallery({ images = [] }) {
             </div>
           </div>
 
+          <span className="hkn-lb-hint">Swipe ↔ to change · ↕ to close</span>
           <button
             type="button"
             className="hkn-lb-btn"
