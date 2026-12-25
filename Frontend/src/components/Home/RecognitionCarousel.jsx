@@ -12,6 +12,7 @@ export default function RecognitionCarousel({ images }) {
   const touchXRef = useRef(null)
   const lbRef = useRef(null)
   const lbStartRef = useRef(null)
+  const lbDeltaRef = useRef({ x: 0, y: 0 })
   const lbAxisRef = useRef(null)
 
   const prev = () => setActive((i) => (i - 1 + images.length) % images.length)
@@ -39,17 +40,13 @@ export default function RecognitionCarousel({ images }) {
     }
     document.addEventListener('keydown', onKey)
 
-    const lbEl = lbRef.current
-    const preventBgScroll = (e) => {
-      if (e.cancelable) e.preventDefault()
-    }
-    if (lbEl) lbEl.addEventListener('touchmove', preventBgScroll, { passive: false })
-
     return () => {
       document.removeEventListener('keydown', onKey)
-      if (lbEl) lbEl.removeEventListener('touchmove', preventBgScroll)
       document.body.style.overflow = prevBodyOverflow
       document.documentElement.style.overflow = prevHtmlOverflow
+      lbStartRef.current = null
+      lbDeltaRef.current = { x: 0, y: 0 }
+      lbAxisRef.current = null
       setDragOffset({ x: 0, y: 0 })
       setIsDragging(false)
     }
@@ -64,8 +61,10 @@ export default function RecognitionCarousel({ images }) {
   }
 
   const handleLbTouchStart = (e) => {
+    if (e.target.closest('button')) return
     const t = e.touches[0]
     lbStartRef.current = { x: t.clientX, y: t.clientY }
+    lbDeltaRef.current = { x: 0, y: 0 }
     lbAxisRef.current = null
     setIsDragging(true)
   }
@@ -75,8 +74,9 @@ export default function RecognitionCarousel({ images }) {
     const t = e.touches[0]
     const dx = t.clientX - lbStartRef.current.x
     const dy = t.clientY - lbStartRef.current.y
+    lbDeltaRef.current = { x: dx, y: dy }
 
-    if (!lbAxisRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+    if (!lbAxisRef.current && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
       lbAxisRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
     }
 
@@ -87,18 +87,23 @@ export default function RecognitionCarousel({ images }) {
     }
   }
 
-  const handleLbTouchEnd = () => {
-    const { x, y } = dragOffset
-    const axis = lbAxisRef.current
+  const handleLbTouchEnd = (e) => {
+    if (!lbStartRef.current) return
+    const t = e.changedTouches && e.changedTouches[0]
+    const dx = t ? t.clientX - lbStartRef.current.x : lbDeltaRef.current.x
+    const dy = t ? t.clientY - lbStartRef.current.y : lbDeltaRef.current.y
+    const axis = lbAxisRef.current || (Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y')
+
     lbStartRef.current = null
+    lbDeltaRef.current = { x: 0, y: 0 }
     lbAxisRef.current = null
     setIsDragging(false)
 
     if (axis === 'x') {
-      if (x < -45) next()
-      else if (x > 45) prev()
+      if (dx < -35) next()
+      else if (dx > 35) prev()
     } else if (axis === 'y') {
-      if (Math.abs(y) > 55) {
+      if (Math.abs(dy) > 55) {
         closeLightbox()
         return
       }
@@ -360,6 +365,7 @@ export default function RecognitionCarousel({ images }) {
           onTouchStart={handleLbTouchStart}
           onTouchMove={handleLbTouchMove}
           onTouchEnd={handleLbTouchEnd}
+          onTouchCancel={handleLbTouchEnd}
         >
           <button type="button" className="hkn-rec-lb-close" aria-label="Close" onClick={closeLightbox}>×</button>
           <button type="button" className="hkn-rec-lb-nav hkn-rec-lb-nav--left" aria-label="Previous" onClick={(e) => { e.stopPropagation(); prev() }}>‹</button>
