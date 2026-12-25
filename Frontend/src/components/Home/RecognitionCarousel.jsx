@@ -6,8 +6,13 @@ export default function RecognitionCarousel({ images }) {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+
   const touchXRef = useRef(null)
-  const modalTouchXRef = useRef(null)
+  const lbRef = useRef(null)
+  const lbStartRef = useRef(null)
+  const lbAxisRef = useRef(null)
 
   const prev = () => setActive((i) => (i - 1 + images.length) % images.length)
   const next = () => setActive((i) => (i + 1) % images.length)
@@ -22,20 +27,86 @@ export default function RecognitionCarousel({ images }) {
 
   useEffect(() => {
     if (!lightboxOpen) return
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
     const onKey = (e) => {
       if (e.key === 'Escape') setLightboxOpen(false)
       if (e.key === 'ArrowLeft') prev()
       if (e.key === 'ArrowRight') next()
     }
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+
+    const lbEl = lbRef.current
+    const preventBgScroll = (e) => {
+      if (e.cancelable) e.preventDefault()
+    }
+    if (lbEl) lbEl.addEventListener('touchmove', preventBgScroll, { passive: false })
+
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      if (lbEl) lbEl.removeEventListener('touchmove', preventBgScroll)
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      setDragOffset({ x: 0, y: 0 })
+      setIsDragging(false)
     }
   }, [lightboxOpen])
 
   if (!images || images.length === 0) return null
+
+  const closeLightbox = () => {
+    setDragOffset({ x: 0, y: 0 })
+    setIsDragging(false)
+    setLightboxOpen(false)
+  }
+
+  const handleLbTouchStart = (e) => {
+    const t = e.touches[0]
+    lbStartRef.current = { x: t.clientX, y: t.clientY }
+    lbAxisRef.current = null
+    setIsDragging(true)
+  }
+
+  const handleLbTouchMove = (e) => {
+    if (!lbStartRef.current) return
+    const t = e.touches[0]
+    const dx = t.clientX - lbStartRef.current.x
+    const dy = t.clientY - lbStartRef.current.y
+
+    if (!lbAxisRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      lbAxisRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
+    }
+
+    if (lbAxisRef.current === 'x') {
+      setDragOffset({ x: dx, y: 0 })
+    } else if (lbAxisRef.current === 'y') {
+      setDragOffset({ x: 0, y: dy })
+    }
+  }
+
+  const handleLbTouchEnd = () => {
+    const { x, y } = dragOffset
+    const axis = lbAxisRef.current
+    lbStartRef.current = null
+    lbAxisRef.current = null
+    setIsDragging(false)
+
+    if (axis === 'x') {
+      if (x < -45) next()
+      else if (x > 45) prev()
+    } else if (axis === 'y') {
+      if (Math.abs(y) > 55) {
+        closeLightbox()
+        return
+      }
+    }
+    setDragOffset({ x: 0, y: 0 })
+  }
+
+  const dismissFade = Math.max(0.25, 1 - Math.abs(dragOffset.y) / 260)
 
   return (
     <div
@@ -179,15 +250,32 @@ export default function RecognitionCarousel({ images }) {
           align-items: center;
           justify-content: center;
           padding: 20px;
-          touch-action: pan-y;
+          touch-action: none;
+          overscroll-behavior: contain;
+          user-select: none;
         }
         .hkn-rec-lightbox img {
           max-width: min(92vw, 900px);
-          max-height: 82vh;
+          max-height: 80vh;
           object-fit: contain;
           border-radius: 14px;
           background: #ffffff;
           padding: 6px;
+          touch-action: none;
+          will-change: transform, opacity;
+        }
+        .hkn-rec-lb-hint {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          color: rgba(255, 255, 255, 0.72);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          pointer-events: none;
+          white-space: nowrap;
         }
         .hkn-rec-lb-close {
           position: absolute;
@@ -195,12 +283,15 @@ export default function RecognitionCarousel({ images }) {
           right: 18px;
           width: 42px;
           height: 42px;
+          min-height: 0 !important;
+          padding: 0 !important;
           border-radius: 999px;
           border: 1px solid rgba(255,255,255,0.25);
           background: rgba(11, 34, 61, 0.85);
           color: #ffffff;
           font-size: 24px;
           cursor: pointer;
+          z-index: 3;
         }
         .hkn-rec-lb-nav {
           position: absolute;
@@ -208,12 +299,15 @@ export default function RecognitionCarousel({ images }) {
           transform: translateY(-50%);
           width: 44px;
           height: 44px;
+          min-height: 0 !important;
+          padding: 0 !important;
           border-radius: 999px;
           border: 1px solid rgba(255,255,255,0.25);
           background: rgba(11, 34, 61, 0.82);
           color: #ffffff;
           font-size: 26px;
           cursor: pointer;
+          z-index: 3;
         }
         .hkn-rec-lb-nav--left { left: 16px; }
         .hkn-rec-lb-nav--right { right: 16px; }
@@ -256,24 +350,32 @@ export default function RecognitionCarousel({ images }) {
 
       {lightboxOpen && (
         <div
+          ref={lbRef}
           className="hkn-rec-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label="Recognition image preview"
-          onClick={() => setLightboxOpen(false)}
-          onTouchStart={(e) => { modalTouchXRef.current = e.touches[0].clientX }}
-          onTouchEnd={(e) => {
-            if (modalTouchXRef.current === null) return
-            const dx = e.changedTouches[0].clientX - modalTouchXRef.current
-            modalTouchXRef.current = null
-            if (dx > 40) prev()
-            else if (dx < -40) next()
-          }}
+          style={{ background: `rgba(7, 21, 33, ${0.92 * dismissFade})` }}
+          onClick={closeLightbox}
+          onTouchStart={handleLbTouchStart}
+          onTouchMove={handleLbTouchMove}
+          onTouchEnd={handleLbTouchEnd}
         >
-          <button type="button" className="hkn-rec-lb-close" aria-label="Close" onClick={() => setLightboxOpen(false)}>×</button>
+          <button type="button" className="hkn-rec-lb-close" aria-label="Close" onClick={closeLightbox}>×</button>
           <button type="button" className="hkn-rec-lb-nav hkn-rec-lb-nav--left" aria-label="Previous" onClick={(e) => { e.stopPropagation(); prev() }}>‹</button>
-          <img src={images[active].src} alt={images[active].alt} onClick={(e) => e.stopPropagation()} />
+          <img
+            src={images[active].src}
+            alt={images[active].alt}
+            draggable={false}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              transform: `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0)`,
+              opacity: dismissFade,
+              transition: isDragging ? 'none' : 'transform 0.28s ease, opacity 0.28s ease',
+            }}
+          />
           <button type="button" className="hkn-rec-lb-nav hkn-rec-lb-nav--right" aria-label="Next" onClick={(e) => { e.stopPropagation(); next() }}>›</button>
+          <span className="hkn-rec-lb-hint">Swipe sideways · Swipe up/down to close</span>
         </div>
       )}
     </div>
