@@ -37,10 +37,12 @@ export default function ScrollToTop() {
     const raf = requestAnimationFrame(forceScrollToTop)
     const t1 = setTimeout(forceScrollToTop, 60)
     const t2 = setTimeout(forceScrollToTop, 180)
+    const t3 = setTimeout(forceScrollToTop, 380)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(t1)
       clearTimeout(t2)
+      clearTimeout(t3)
     }
   }, [pathname, hash, key])
 

@@ -1,6 +1,7 @@
 import SwitchRolePage from './pages/SwitchRolePage';
 import VerificationPendingPage from './pages/VerificationPendingPage'
 import VerificationRequestsPage from './pages/VerificationRequestsPage'
+import { forceScrollToTop } from './components/common/ScrollToTop'
 import { Routes, Route } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AuthProvider } from './context/AuthContext'
@@ -67,7 +68,7 @@ function App() {
 
   return (
     <AuthProvider>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={forceScrollToTop}>
         <Routes location={location} key={location.pathname}>
           {/* Dedicated Full Page Routes */}
           <Route path="/view-pdf" element={<PDFViewerPage />} />
