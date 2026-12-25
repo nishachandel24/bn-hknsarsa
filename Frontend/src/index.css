@@ -473,6 +473,9 @@ html body footer.hkn-ft .hkn-ft__logo-wrap img {
 
 /* HKN Lock Identical Footer Height */
 html body footer.hkn-ft {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
   margin-top: 0 !important;
   padding-top: 24px !important;
   padding-bottom: 20px !important;
