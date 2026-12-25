@@ -356,24 +356,23 @@ export default function RecognitionCarousel({ images }) {
             pointer-events: auto !important;
             padding: 0;
             height: auto;
-            min-height: 460px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            box-shadow: 0 16px 36px rgba(11, 34, 61, 0.1);
-            overflow: hidden;
+            min-height: 0;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            box-shadow: none;
+            overflow: visible;
             cursor: zoom-in;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.25s ease;
           }
           .hkn-rec-slide img {
             width: 100%;
-            height: 100%;
+            height: auto;
             object-fit: contain;
-            border-radius: 16px;
+            border-radius: 10px;
           }
           .hkn-rec-slide:hover {
-            transform: translateY(-4px) !important;
-            box-shadow: 0 22px 44px rgba(11, 34, 61, 0.15);
+            transform: translateY(-3px) !important;
           }
           .hkn-rec-controls {
             display: none;
