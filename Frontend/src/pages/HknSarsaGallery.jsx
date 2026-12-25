@@ -153,7 +153,7 @@ const HknSarsaGallery = () => {
           <div className="hkn-gallery__grid">
             {filteredItems.map((item) => (
               <button className="hkn-gallery__card" type="button" key={item.id} onClick={() => setSelectedItem(item)}>
-                <span className={`hkn-gallery__card-image ${item.category.endsWith('-certificates') ? 'is-certificate' : ''}`}><img src={item.src} alt={item.title} loading="lazy" /><span className="hkn-gallery__card-open"><RiImage2Line /></span></span>
+                <span className={`hkn-gallery__card-image ${item.category.endsWith('-certificates') ? 'is-certificate' : ''}`}><img decoding="async" loading="lazy" src={item.src} alt={item.title} loading="lazy" /><span className="hkn-gallery__card-open"><RiImage2Line /></span></span>
                 <span className="hkn-gallery__card-info"><small>{item.category.replaceAll('-', ' ')}</small><strong>{item.title}</strong><span>{item.description}</span></span>
               </button>
             ))}
@@ -166,7 +166,7 @@ const HknSarsaGallery = () => {
           <button className="hkn-gallery__lightbox-close" type="button" aria-label="Close preview" onClick={() => setSelectedItem(null)}><RiCloseLine /></button>
           <button className="hkn-gallery__lightbox-arrow hkn-gallery__lightbox-arrow--left" type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); showPrevious() }}><RiArrowLeftLine /></button>
           <figure onClick={(event) => event.stopPropagation()}>
-            <img src={selectedItem.src} alt={selectedItem.title} />
+            <img decoding="async" loading="lazy" src={selectedItem.src} alt={selectedItem.title} />
             <figcaption><strong>{selectedItem.title}</strong><span>{selectedItem.description}</span></figcaption>
           </figure>
           <button className="hkn-gallery__lightbox-arrow hkn-gallery__lightbox-arrow--right" type="button" aria-label="Next image" onClick={(event) => { event.stopPropagation(); showNext() }}><RiArrowRightLine /></button>

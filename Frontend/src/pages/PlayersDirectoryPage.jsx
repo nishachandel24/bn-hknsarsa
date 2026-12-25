@@ -84,7 +84,7 @@ const PlayersDirectoryPage = () => {
               <div className="hkn-player-avatar-wrap">
                 <div className="hkn-player-avatar">
                   {player.photo ? (
-                    <img src={player.photo} alt={player.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img decoding="async" loading="lazy" src={player.photo} alt={player.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     <RiUserLine size={34} />
                   )}

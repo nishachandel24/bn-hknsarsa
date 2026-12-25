@@ -352,7 +352,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           >
             <span className="hkn-mg-idx">{String(idx + 1).padStart(2, '0')}</span>
             <span className="hkn-mg-view">View ↗</span>
-            <img src={image.src} alt={image.alt || image.label || 'HKN Sarsa moment'} loading="lazy" />
+            <img decoding="async" loading="lazy" src={image.src} alt={image.alt || image.label || 'HKN Sarsa moment'} loading="lazy" />
             <figcaption className="hkn-mg-cap">
               <span className="hkn-mg-cap-left">
                 <span className="hkn-mg-dot" />
@@ -390,7 +390,7 @@ export default function HomeMasonryGallery({ images = [] }) {
           </button>
 
           <div className="hkn-lb-content" onClick={(e) => e.stopPropagation()}>
-            <img className="hkn-lb-img" src={current.src} alt={current.alt || current.label || 'Preview'} />
+            <img decoding="async" loading="lazy" className="hkn-lb-img" src={current.src} alt={current.alt || current.label || 'Preview'} />
             <div className="hkn-lb-meta">
               <h3 className="hkn-lb-title">{current.label || 'HKN Sarsa Moment'}</h3>
               <p className="hkn-lb-sub">{current.alt || 'The HKN Sarsa community growing together.'}</p>

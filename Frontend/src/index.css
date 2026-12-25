@@ -271,3 +271,50 @@ html body footer.hkn-ft a:hover,
 html body footer.hkn-ft button:hover {
   color: #f7d229 !important;
 }
+
+/* HKN Global Responsive UX & Performance Polish */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Comfortable touch targets on phones & tablets */
+@media (max-width: 768px) {
+  button,
+  a.hkn-home__button,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="month"],
+  select {
+    min-height: 42px;
+  }
+
+  /* Keep footer text clear of floating badges on small phones */
+  footer.hkn-ft {
+    padding-bottom: 64px !important;
+  }
+}
+
+/* Smooth tablet/small-laptop container breathing room */
+@media (min-width: 769px) and (max-width: 1200px) {
+  .hkn-home section > div,
+  main > div {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+}
