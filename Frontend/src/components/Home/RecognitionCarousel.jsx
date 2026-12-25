@@ -62,6 +62,7 @@ export default function RecognitionCarousel({ images }) {
   }
 
   const handleLbTouchStart = (e) => {
+    e.stopPropagation()
     if (e.target.closest('button')) return
     const t = e.touches[0]
     lbStartRef.current = { x: t.clientX, y: t.clientY }
@@ -72,6 +73,7 @@ export default function RecognitionCarousel({ images }) {
   }
 
   const handleLbTouchMove = (e) => {
+    e.stopPropagation()
     if (!lbStartRef.current) return
     const t = e.touches[0]
     const dx = t.clientX - lbStartRef.current.x
@@ -91,6 +93,7 @@ export default function RecognitionCarousel({ images }) {
   }
 
   const handleLbTouchEnd = (e) => {
+    e.stopPropagation()
     if (!lbStartRef.current) return
     const t = e.changedTouches && e.changedTouches[0]
     const dx = t ? t.clientX - lbStartRef.current.x : lbDeltaRef.current.x
@@ -122,10 +125,12 @@ export default function RecognitionCarousel({ images }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => {
+        if (lightboxOpen) return
         touchXRef.current = e.touches[0].clientX
         setPaused(true)
       }}
       onTouchEnd={(e) => {
+        if (lightboxOpen) return
         if (touchXRef.current !== null) {
           const dx = e.changedTouches[0].clientX - touchXRef.current
           touchXRef.current = null
