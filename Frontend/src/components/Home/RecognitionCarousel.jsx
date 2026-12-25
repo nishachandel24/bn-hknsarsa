@@ -326,6 +326,11 @@ export default function RecognitionCarousel({ images }) {
         .hkn-rec-lb-nav--right { right: 16px; }
 
         @media (min-width: 769px) {
+          .hkn-home__recognition {
+            grid-template-columns: minmax(290px, 0.72fr) minmax(0, 1.48fr) !important;
+            gap: 44px !important;
+            align-items: center !important;
+          }
           .hkn-rec-carousel {
             max-width: 100%;
           }
@@ -337,7 +342,8 @@ export default function RecognitionCarousel({ images }) {
             overflow: visible;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
+            gap: 20px;
+            align-items: stretch;
             cursor: default;
           }
           .hkn-rec-slide {
@@ -346,18 +352,26 @@ export default function RecognitionCarousel({ images }) {
             opacity: 1 !important;
             transform: none !important;
             pointer-events: auto !important;
-            padding: 10px;
+            padding: 0;
+            height: auto;
+            min-height: 390px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 18px;
-            box-shadow: 0 14px 32px rgba(11, 34, 61, 0.09);
-            aspect-ratio: 4 / 4.4;
+            box-shadow: 0 16px 36px rgba(11, 34, 61, 0.1);
+            overflow: hidden;
             cursor: zoom-in;
             transition: transform 0.25s ease, box-shadow 0.25s ease;
           }
+          .hkn-rec-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
+          }
           .hkn-rec-slide:hover {
             transform: translateY(-4px) !important;
-            box-shadow: 0 20px 40px rgba(11, 34, 61, 0.14);
+            box-shadow: 0 22px 44px rgba(11, 34, 61, 0.15);
           }
           .hkn-rec-controls {
             display: none;
