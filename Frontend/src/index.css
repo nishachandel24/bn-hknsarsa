@@ -470,3 +470,20 @@ html body footer.hkn-ft .hkn-ft__logo-wrap img {
   border-radius: 50% !important;
   display: block !important;
 }
+
+/* HKN Lock Identical Footer Height */
+html body footer.hkn-ft {
+  margin-top: 0 !important;
+  padding-top: 24px !important;
+  padding-bottom: 20px !important;
+}
+html body footer.hkn-ft .hkn-ft__inner {
+  padding-top: 16px !important;
+  padding-bottom: 14px !important;
+}
+@media (max-width: 768px) {
+  html body footer.hkn-ft {
+    padding-top: 18px !important;
+    padding-bottom: 56px !important;
+  }
+}
