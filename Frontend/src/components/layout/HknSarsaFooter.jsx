@@ -255,6 +255,29 @@ const HknSarsaFooter = () => {
           font-size: 12px !important;
         }
       }
+    
+      /* HKN Mobile Side-by-Side Footer */
+      @media (max-width: 720px) {
+        .hkn-ft__grid {
+          display: grid !important;
+          grid-template-columns: 1fr 1fr !important;
+          gap: 18px 14px !important;
+        }
+        .hkn-ft__grid > :first-child {
+          grid-column: 1 / -1 !important;
+        }
+        .hkn-ft__grid > :last-child {
+          grid-column: 1 / -1 !important;
+        }
+        .hkn-ft ul,
+        .hkn-ft__links {
+          grid-template-columns: 1fr !important;
+          gap: 6px !important;
+        }
+        .hkn-ft {
+          padding: 26px 18px 62px !important;
+        }
+      }
     `}</style>
 
     <div className="hkn-ft__inner">

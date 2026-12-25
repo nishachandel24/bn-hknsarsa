@@ -509,6 +509,22 @@ const CoachCarousel = () => {
             padding-right: 18px !important;
           }
         }
+      
+        /* HKN Ultra Smooth Coach Transition */
+        .hkn-coach__stage {
+          animation: hkn-coach-silk 1.15s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+          will-change: opacity, transform;
+        }
+        @keyframes hkn-coach-silk {
+          0% {
+            opacity: 0;
+            transform: translateX(26px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
       `}</style>
 
       <div className="hkn-coach__top">
