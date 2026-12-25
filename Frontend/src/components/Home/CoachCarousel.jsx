@@ -525,6 +525,35 @@ const CoachCarousel = () => {
             transform: translateX(0);
           }
         }
+
+        .hkn-coach__deck {
+          display: grid;
+          position: relative;
+        }
+        .hkn-coach__deck > .hkn-coach__stage {
+          grid-area: 1 / 1;
+          animation: none !important;
+          opacity: 0;
+          transform: translateX(-18px) scale(0.985);
+          pointer-events: none;
+          z-index: 0;
+          transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                      transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity, transform;
+        }
+        .hkn-coach__deck > .hkn-coach__stage.is-active {
+          opacity: 1;
+          transform: translateX(0) scale(1);
+          pointer-events: auto;
+          z-index: 2;
+        }
+        .hkn-coach__deck > .hkn-coach__stage .hkn-coach__arch img {
+          transform: scale(1.04);
+          transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hkn-coach__deck > .hkn-coach__stage.is-active .hkn-coach__arch img {
+          transform: scale(1);
+        }
       `}</style>
 
       <div className="hkn-coach__top">
@@ -543,46 +572,58 @@ const CoachCarousel = () => {
         </div>
       </div>
 
-      <div className="hkn-coach__stage" key={coach.id}>
-        <div className="hkn-coach__portrait-wrap">
-          <div className="hkn-coach__arch">
-            <img src={coach.image} alt={coach.name} />
-          </div>
-          <div className="hkn-coach__seal" aria-hidden="true">
-            <svg className="hkn-coach__seal-ring" viewBox="0 0 120 120">
-              <defs>
-                <path id="hknCoachCircle" d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
-              </defs>
-              <text fill="#0b223d" fontSize="10.2" fontWeight="800" letterSpacing="2.4">
-                <textPath href="#hknCoachCircle">
-                  • HKN SARSA • HANDBALL COACH •
-                </textPath>
-              </text>
-            </svg>
-            <RiAwardLine className="hkn-coach__seal-icon" />
-          </div>
-        </div>
-
-        <div className="hkn-coach__info">
-          <span className="hkn-coach__bg-num" aria-hidden="true">0{active + 1}</span>
-          <div className="hkn-coach__badge"><RiAwardLine /> {coach.badge}</div>
-          <h3 className="hkn-coach__name">{coach.name}</h3>
-          <p className="hkn-coach__role">{coach.role}</p>
-          <div className="hkn-coach__bio">
-            {coach.bio.map((line) => <p key={line}>{line}</p>)}
-          </div>
-          <div className="hkn-coach__meta">
-            {coach.meta.map((item) => (
-              <div key={item.label}>
-                <small>{item.label}</small>
-                <strong>{item.value}</strong>
+      <div className="hkn-coach__deck">
+        {coaches.map((c, idx) => {
+          const isActive = idx === active
+          const pathId = `hknCoachCircle-${c.id}`
+          return (
+            <div
+              className={`hkn-coach__stage ${isActive ? 'is-active' : ''}`}
+              key={c.id}
+              aria-hidden={!isActive}
+            >
+              <div className="hkn-coach__portrait-wrap">
+                <div className="hkn-coach__arch">
+                  <img src={c.image} alt={c.name} />
+                </div>
+                <div className="hkn-coach__seal" aria-hidden="true">
+                  <svg className="hkn-coach__seal-ring" viewBox="0 0 120 120">
+                    <defs>
+                      <path id={pathId} d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
+                    </defs>
+                    <text fill="#0b223d" fontSize="10.2" fontWeight="800" letterSpacing="2.4">
+                      <textPath href={`#${pathId}`}>
+                        • HKN SARSA • HANDBALL COACH •
+                      </textPath>
+                    </text>
+                  </svg>
+                  <RiAwardLine className="hkn-coach__seal-icon" />
+                </div>
               </div>
-            ))}
-          </div>
-          <Link to={coach.ctaTo} className="hkn-coach__cta">
-            {coach.ctaLabel} <RiArrowRightUpLine />
-          </Link>
-        </div>
+
+              <div className="hkn-coach__info">
+                <span className="hkn-coach__bg-num" aria-hidden="true">0{idx + 1}</span>
+                <div className="hkn-coach__badge"><RiAwardLine /> {c.badge}</div>
+                <h3 className="hkn-coach__name">{c.name}</h3>
+                <p className="hkn-coach__role">{c.role}</p>
+                <div className="hkn-coach__bio">
+                  {c.bio.map((line) => <p key={line}>{line}</p>)}
+                </div>
+                <div className="hkn-coach__meta">
+                  {c.meta.map((item) => (
+                    <div key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.value}</strong>
+                    </div>
+                  ))}
+                </div>
+                <Link to={c.ctaTo} className="hkn-coach__cta" tabIndex={isActive ? 0 : -1}>
+                  {c.ctaLabel} <RiArrowRightUpLine />
+                </Link>
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       <div className="hkn-coach__tabs" role="tablist" aria-label="Select coach">
