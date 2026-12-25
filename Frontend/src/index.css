@@ -388,22 +388,41 @@ img {
 }
 
 @media (max-width: 640px) {
-  /* Compact mobile footer: Quick Links & Athlete Portal side-by-side */
+  /* Compact mobile footer: Quick Links row, Athlete Portal, then Contact directly below */
   html body footer.hkn-ft .hkn-ft__inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 18px 16px !important;
-    padding: 20px 0 14px !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    padding: 18px 0 12px !important;
   }
   html body footer.hkn-ft .hkn-ft__inner > div:nth-child(1),
+  html body footer.hkn-ft .hkn-ft__inner > div:nth-child(2),
+  html body footer.hkn-ft .hkn-ft__inner > div:nth-child(3),
   html body footer.hkn-ft .hkn-ft__inner > div:nth-child(4) {
     grid-column: 1 / -1 !important;
   }
   html body footer.hkn-ft .hkn-ft__quick-grid {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px 12px !important;
+  }
+  html body footer.hkn-ft .hkn-ft__quick-grid .hkn-ft__link {
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+  }
+  html body footer.hkn-ft .hkn-ft__list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px 14px !important;
+  }
+  html body footer.hkn-ft .hkn-ft__contact-list {
+    display: flex !important;
+    flex-direction: column !important;
     gap: 6px !important;
   }
-  html body footer.hkn-ft .hkn-ft__list,
-  html body footer.hkn-ft .hkn-ft__contact-list {
-    gap: 6px !important;
+  html body footer.hkn-ft .hkn-ft__list .hkn-ft__link,
+  html body footer.hkn-ft .hkn-ft__contact-item {
+    font-size: 0.82rem !important;
+    line-height: 1.35 !important;
   }
 }
