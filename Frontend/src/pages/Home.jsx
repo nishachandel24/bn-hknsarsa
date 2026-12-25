@@ -38,6 +38,7 @@ import trainingTwo from '../assets/HKNSarsa/training/training-02.jpeg'
 import trainingThree from '../assets/HKNSarsa/training/training-03.jpeg'
 import './hknSarsaHome.css'
 import TestimonialsMarquee from '../components/Home/TestimonialsMarquee'
+import RecognitionCarousel from '../components/Home/RecognitionCarousel'
 
 const trainerAssets = import.meta.glob('../assets/HKNSarsa/trainer/rajender-kumar.png', { eager: true, query: '?url', import: 'default' })
 const trainerImage = Object.entries(trainerAssets).find(([path]) => /hknsarsa-trainer\.(png|jpe?g|webp)$/i.test(path))?.[1] || handballPlaying
@@ -246,7 +247,7 @@ const HknSarsaHome = () => {
             <p>Our athletes and coaches carry the HKN Sarsa spirit into every room they enter. From local tournaments to moments of national recognition, their journey keeps opening doors for the next player.</p>
             <ul><li><RiCheckLine /> Competitive opportunities at district and state level</li><li><RiCheckLine /> A supportive space for girls to lead and excel</li><li><RiCheckLine /> A culture that celebrates effort before results</li></ul>
           </div>
-          <div className="hkn-home__recognition-images"><img className="hkn-home__recognition-main" src={awardFeature} alt="Rajender Kumar receiving recognition" loading="lazy" /><img className="hkn-home__recognition-float" src={pressFeature} alt="HKN Sarsa in the news" loading="lazy" /></div>
+          <RecognitionCarousel images={[{ src: awardFeature, alt: "Rajender Kumar receiving recognition" }, { src: pressFeature, alt: "HKN Sarsa in the news" }]} />
         </section>
 
         <section className="hkn-home__cta" id="contact">
