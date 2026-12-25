@@ -1,3 +1,4 @@
+import { forceScrollToTop } from '../common/ScrollToTop'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { Link } from 'react-router-dom'
@@ -34,7 +35,7 @@ const HknSarsaFooter = () => {
   }
 
   return (
-  <footer className="hkn-ft">
+  <footer className="hkn-ft" onClickCapture={(e) => { if (e.target.closest("a")) setTimeout(forceScrollToTop, 0); }}>
     <style>{`
       .hkn-ft {
         background: linear-gradient(180deg, #0b223d 0%, #071628 100%);

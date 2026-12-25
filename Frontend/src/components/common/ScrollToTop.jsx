@@ -1,19 +1,34 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
+export function forceScrollToTop() {
+  window.scrollTo(0, 0)
+  document.documentElement.scrollTop = 0
+  document.body.scrollTop = 0
+  const root = document.getElementById('root')
+  if (root) root.scrollTop = 0
+}
+
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
 
   useEffect(() => {
     if (hash) {
-      const el = document.querySelector(hash)
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-        return
-      }
+      const timer = setTimeout(() => {
+        const el = document.querySelector(hash)
+        if (el) el.scrollIntoView({ behavior: 'smooth' })
+      }, 60)
+      return () => clearTimeout(timer)
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [pathname, hash])
+
+    forceScrollToTop()
+    const raf = requestAnimationFrame(forceScrollToTop)
+    const t = setTimeout(forceScrollToTop, 80)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(t)
+    }
+  }, [pathname, hash, key])
 
   return null
 }
