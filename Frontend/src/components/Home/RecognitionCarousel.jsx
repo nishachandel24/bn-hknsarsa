@@ -324,14 +324,54 @@ export default function RecognitionCarousel({ images }) {
         }
         .hkn-rec-lb-nav--left { left: 16px; }
         .hkn-rec-lb-nav--right { right: 16px; }
+
+        @media (min-width: 769px) {
+          .hkn-rec-carousel {
+            max-width: 100%;
+          }
+          .hkn-rec-stage {
+            aspect-ratio: auto;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            overflow: visible;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            cursor: default;
+          }
+          .hkn-rec-slide {
+            position: relative;
+            inset: auto;
+            opacity: 1 !important;
+            transform: none !important;
+            pointer-events: auto !important;
+            padding: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(11, 34, 61, 0.09);
+            aspect-ratio: 4 / 4.4;
+            cursor: zoom-in;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+          }
+          .hkn-rec-slide:hover {
+            transform: translateY(-4px) !important;
+            box-shadow: 0 20px 40px rgba(11, 34, 61, 0.14);
+          }
+          .hkn-rec-controls {
+            display: none;
+          }
+        }
       `}</style>
 
-      <div className="hkn-rec-stage" onClick={() => setLightboxOpen(true)}>
+      <div className="hkn-rec-stage">
         {images.map((img, idx) => (
           <div
             key={img.alt}
             className={`hkn-rec-slide ${idx === active ? 'is-active' : ''}`}
             aria-hidden={idx !== active}
+            onClick={() => { setActive(idx); setLightboxOpen(true) }}
           >
             <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
           </div>
