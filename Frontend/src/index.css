@@ -622,31 +622,30 @@ html body footer.hkn-ft .hkn-ft__inner {
   }
 }
 
-/* HKN About Mobile Hero (Single Clean Rule: 100% uncropped photo, ALL text & CTA inside photo) */
+/* HKN About Mobile Hero (Locked exact 4:3 = 75vw matching 1280x960 training-01.jpeg) */
 @media (max-width: 768px) {
   html body .hkn-about__hero {
     position: relative !important;
     display: block !important;
     width: 100% !important;
+    height: 75vw !important;
     min-height: 0 !important;
-    max-height: none !important;
-    height: auto !important;
-    aspect-ratio: auto !important;
+    max-height: 75vw !important;
+    aspect-ratio: 4 / 3 !important;
     overflow: hidden !important;
     padding: 0 !important;
     margin: 0 !important;
-    line-height: 0 !important;
     background: #0b223d !important;
   }
   html body .hkn-about__hero > img {
-    position: relative !important;
-    inset: auto !important;
+    position: absolute !important;
+    inset: 0 !important;
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
     min-height: 0 !important;
-    max-height: none !important;
+    max-height: 100% !important;
     object-fit: cover !important;
     object-position: center center !important;
     margin: 0 !important;
@@ -664,10 +663,10 @@ html body footer.hkn-ft .hkn-ft__inner {
     pointer-events: none !important;
     background: linear-gradient(
       180deg,
-      rgba(11, 34, 61, 0.12) 0%,
-      rgba(11, 34, 61, 0.44) 38%,
-      rgba(11, 34, 61, 0.78) 76%,
-      rgba(11, 34, 61, 0.90) 100%
+      rgba(11, 34, 61, 0.10) 0%,
+      rgba(11, 34, 61, 0.28) 38%,
+      rgba(11, 34, 61, 0.72) 68%,
+      rgba(11, 34, 61, 0.88) 100%
     ) !important;
   }
   html body .hkn-about__hero-mark {
@@ -676,10 +675,6 @@ html body footer.hkn-ft .hkn-ft__inner {
   html body .hkn-about__hero-copy {
     position: absolute !important;
     inset: 0 !important;
-    top: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
     z-index: 2 !important;
     display: flex !important;
     flex-direction: column !important;
@@ -688,34 +683,34 @@ html body footer.hkn-ft .hkn-ft__inner {
     width: 100% !important;
     max-width: 100% !important;
     height: 100% !important;
-    padding: 10px 14px 12px !important;
+    padding: 12px 16px 16px !important;
     margin: 0 !important;
     transform: none !important;
     line-height: 1.25 !important;
     box-sizing: border-box !important;
   }
   html body .hkn-about__hero-copy .hkn-home__eyebrow {
-    margin: 0 0 3px !important;
-    font-size: 9px !important;
+    margin: 0 0 4px !important;
+    font-size: 9.5px !important;
     line-height: 1.2 !important;
   }
   html body .hkn-about__hero-copy h1 {
-    font-size: clamp(1.22rem, 5.4vw, 1.6rem) !important;
+    font-size: clamp(1.25rem, 5.6vw, 1.65rem) !important;
     line-height: 1.05 !important;
     margin: 0 !important;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65) !important;
   }
   html body .hkn-about__hero-copy > p:not(.hkn-home__eyebrow) {
     font-size: 10.5px !important;
-    line-height: 1.32 !important;
-    margin: 5px 0 8px !important;
+    line-height: 1.35 !important;
+    margin: 6px 0 10px !important;
     color: rgba(255, 255, 255, 0.94) !important;
     max-width: 96% !important;
   }
   html body .hkn-about__hero-copy .hkn-home__button {
-    padding: 7px 12px !important;
+    padding: 8px 14px !important;
     font-size: 9.5px !important;
-    min-height: 30px !important;
+    min-height: 32px !important;
     line-height: 1 !important;
   }
 }
