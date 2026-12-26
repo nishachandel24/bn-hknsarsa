@@ -86,7 +86,7 @@ export default function RecognitionCarousel({ images }) {
     }
 
     if (lbAxisRef.current === 'x') {
-      setDragOffset({ x: dx, y: 0 })
+      return
     } else if (lbAxisRef.current === 'y') {
       setDragOffset({ x: 0, y: dy })
     }
@@ -106,8 +106,8 @@ export default function RecognitionCarousel({ images }) {
     setIsDragging(false)
 
     if (axis === 'x') {
-      if (dx < -35) next()
-      else if (dx > 35) prev()
+      if (dx > 45) prev()
+      else if (dx < -45) next()
     } else if (axis === 'y') {
       if (Math.abs(dy) > 55) {
         closeLightbox()
