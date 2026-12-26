@@ -121,10 +121,16 @@ const HknSarsaGallery = () => {
     }
 
     document.addEventListener('keydown', handleKeyDown)
-    document.body.style.overflow = selectedItem ? 'hidden' : ''
+    const prevBody = document.body.style.overflow
+    const prevHtml = document.documentElement.style.overflow
+    if (selectedItem) {
+      document.body.style.overflow = 'hidden'
+      document.documentElement.style.overflow = 'hidden'
+    }
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
+      document.body.style.overflow = prevBody
+      document.documentElement.style.overflow = prevHtml
     }
   }, [selectedItem, showNext, showPrevious])
 
@@ -162,7 +168,52 @@ const HknSarsaGallery = () => {
       </main>
 
       {selectedItem && (
-        <div className="hkn-gallery__lightbox" role="dialog" aria-modal="true" aria-label={`${selectedItem.title} preview`} style={{ touchAction: "pan-y" }} onTouchStart={(e) => { e.currentTarget.dataset.tx = String(e.touches[0].clientX) }} onTouchEnd={(e) => { const sx = Number(e.currentTarget.dataset.tx); if (Number.isNaN(sx)) return; const dx = e.changedTouches[0].clientX - sx; delete e.currentTarget.dataset.tx; if (dx > 45) showPrevious(); else if (dx < -45) showNext(); }} onClick={() => setSelectedItem(null)}>
+        <div className="hkn-gallery__lightbox" role="dialog" aria-modal="true" aria-label={`${selectedItem.title} preview`} style={{ touchAction: 'none', overscrollBehavior: 'contain' }}
+          onTouchStart={(e) => {
+            if (e.touches.length !== 1) return
+            e.currentTarget.dataset.tx = String(e.touches[0].clientX)
+            e.currentTarget.dataset.ty = String(e.touches[0].clientY)
+            e.currentTarget.dataset.sw = ''
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length !== 1) return
+            const sx = Number(e.currentTarget.dataset.tx)
+            const sy = Number(e.currentTarget.dataset.ty)
+            if (Number.isNaN(sx) || Number.isNaN(sy)) return
+            const dx = e.touches[0].clientX - sx
+            const dy = e.touches[0].clientY - sy
+            if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+              e.currentTarget.dataset.sw = '1'
+            }
+          }}
+          onTouchEnd={(e) => {
+            const el = e.currentTarget
+            const sx = Number(el.dataset.tx)
+            const sy = Number(el.dataset.ty)
+            const sw = el.dataset.sw
+            delete el.dataset.tx
+            delete el.dataset.ty
+            delete el.dataset.sw
+            if (Number.isNaN(sx) || Number.isNaN(sy)) return
+            if (!e.changedTouches.length) return
+            const dx = e.changedTouches[0].clientX - sx
+            const dy = e.changedTouches[0].clientY - sy
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 55) {
+              e.stopPropagation()
+              setSelectedItem(null)
+            } else if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) > 45) {
+              e.stopPropagation()
+              if (dx > 0) showPrevious()
+              else showNext()
+            } else if (sw) {
+              e.stopPropagation()
+            }
+          }}
+          onTouchCancel={(e) => {
+            delete e.currentTarget.dataset.tx
+            delete e.currentTarget.dataset.ty
+            delete e.currentTarget.dataset.sw
+          }} onClick={() => setSelectedItem(null)}>
           <button className="hkn-gallery__lightbox-close" type="button" aria-label="Close preview" onClick={() => setSelectedItem(null)}><RiCloseLine /></button>
           <button className="hkn-gallery__lightbox-arrow hkn-gallery__lightbox-arrow--left" type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); showPrevious() }}><RiArrowLeftLine /></button>
           <figure onClick={(event) => event.stopPropagation()}>

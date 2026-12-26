@@ -68,7 +68,7 @@ export default function HomeMasonryGallery({ images = [] }) {
     if (!lbAxisRef.current && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
       lbAxisRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
     }
-    if (lbAxisRef.current === 'x') setDragOffset({ x: dx, y: 0 });
+    if (lbAxisRef.current === 'x') return;
     else if (lbAxisRef.current === 'y') setDragOffset({ x: 0, y: dy });
   };
 
@@ -83,8 +83,8 @@ export default function HomeMasonryGallery({ images = [] }) {
     lbAxisRef.current = null;
     setIsDragging(false);
     if (axis === 'x') {
-      if (dx < -35) nextImg();
-      else if (dx > 35) prevImg();
+      if (dx > 45) prevImg();
+      else if (dx < -45) nextImg();
     } else if (axis === 'y' && Math.abs(dy) > 55) {
       closeLb();
       return;
