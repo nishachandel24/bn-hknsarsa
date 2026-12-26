@@ -94,6 +94,8 @@ function App() {
                 <HknSarsaContact />
               ) : location.pathname === '/achievements' ? (
                 <HknSarsaGallery />
+              ) : location.pathname === '/coach-dashboard' ? (
+                <CoachDashboard />
               ) : (
                 <div className="hkn-home min-h-screen bg-white font-sans text-[#1a2128]">
                   <HknSarsaHeader />

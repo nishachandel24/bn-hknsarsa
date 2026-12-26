@@ -38,7 +38,8 @@ const LoginPage = () => {
 
     const result = await login(username, password);
     if (result.success) {
-      navigate('/');
+      const r = String(result.user?.role || result.role || '').toLowerCase();
+      navigate(r === 'coach' ? '/coach-dashboard' : '/');
     } else {
       setError(result.message);
       setLoading(false);

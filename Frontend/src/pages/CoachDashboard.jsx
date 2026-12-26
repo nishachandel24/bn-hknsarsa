@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   RiCalendarEventLine,
   RiCheckLine,
@@ -8,12 +8,19 @@ import {
   RiDeleteBinLine,
   RiExternalLinkLine,
   RiGroupLine,
+  RiLogoutBoxRLine,
+  RiMailLine,
+  RiMapPinLine,
+  RiPhoneLine,
   RiShieldCheckLine,
   RiTimeLine,
   RiToggleFill,
   RiToggleLine,
+  RiUserLine,
 } from 'react-icons/ri'
 import api from '../api/apiConfig'
+import { useAuth } from '../context/AuthContext'
+import logo from '../assets/HKNSarsa/brand/logo.png'
 import VerificationRequestsPage from './VerificationRequestsPage'
 import AttendancePage from './AttendancePage'
 
@@ -22,6 +29,7 @@ const TABS = [
   { id: 'attendance', label: 'Attendance', icon: RiCheckboxCircleLine },
   { id: 'events', label: 'Create Event', icon: RiCalendarEventLine },
   { id: 'event-requests', label: 'Event Requests', icon: RiGroupLine },
+  { id: 'profile', label: 'My Profile', icon: RiUserLine },
 ]
 
 const EMPTY_FORM = {
@@ -50,17 +58,12 @@ function formatDate(d) {
   })
 }
 
-function getStoredUser() {
-  try {
-    return JSON.parse(localStorage.getItem('user') || 'null')
-  } catch {
-    return null
-  }
-}
-
 export default function CoachDashboard() {
-  const user = getStoredUser()
+  const { user, logout, loading: authLoading } = useAuth()
+  const navigate = useNavigate()
   const role = String(user?.role || '').toLowerCase()
+  const isAllowed = ['coach', 'owner', 'admin'].includes(role)
+
   const [searchParams, setSearchParams] = useSearchParams()
   const initialTab = TABS.some((t) => t.id === searchParams.get('tab'))
     ? searchParams.get('tab')
@@ -113,14 +116,25 @@ export default function CoachDashboard() {
   }, [statusFilter, eventFilter])
 
   useEffect(() => {
-    if (!user || !['coach', 'owner', 'admin'].includes(role)) return
+    if (!user || !isAllowed) return
     loadEvents()
     loadRegs()
-  }, [loadEvents, loadRegs, role, user])
+  }, [loadEvents, loadRegs, isAllowed, user])
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <p className="text-sm font-bold text-slate-500">Loading dashboard...</p>
+      </div>
+    )
+  }
 
   if (!user) return <Navigate to="/login" replace />
-  if (!['coach', 'owner', 'admin'].includes(role)) {
-    return <Navigate to="/" replace />
+  if (!isAllowed) return <Navigate to="/" replace />
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
   }
 
   const handleCreateEvent = async (e) => {
@@ -204,30 +218,54 @@ export default function CoachDashboard() {
     0
   )
 
+  const coachName =
+    [user?.personalInfo?.firstName, user?.personalInfo?.lastName]
+      .filter(Boolean)
+      .join(' ') ||
+    user?.name ||
+    'Coach'
+  const addr = user?.contactInfo?.address || {}
+  const fullAddr = [addr.city, addr.postOffice, addr.tehsil, addr.district, addr.state]
+    .filter(Boolean)
+    .join(', ')
+
   return (
-    <div className="min-h-screen bg-slate-50 pb-14">
-      <div className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#f7d229]">
-                HKN Sarsa • {role === 'owner' ? 'Owner' : 'Coach'} Panel
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight mt-1">
-                Coach Dashboard
-              </h1>
+    <div className="min-h-screen bg-slate-50 pb-14 font-sans">
+      <header className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white sticky top-0 z-40 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={logo}
+                alt="HKN Sarsa"
+                className="w-10 h-10 rounded-full object-cover border border-[#f7d229]/60 bg-white shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f7d229] truncate">
+                  HKN Sarsa • {role === 'owner' ? 'Owner' : 'Coach'} Panel
+                </p>
+                <h1 className="text-lg sm:text-xl font-black tracking-tight truncate">
+                  {coachName}
+                </h1>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2 text-xs font-bold">
-              <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/10 text-xs font-bold border border-white/15">
                 Events: {events.length}
               </span>
-              <span className="px-3 py-1.5 rounded-full bg-[#f7d229] text-[#0b223d]">
-                Pending Event Requests: {pendingEventReqs}
-              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/90 text-white text-xs font-black transition border border-white/15"
+              >
+                <RiLogoutBoxRLine className="text-sm" />
+                <span>Logout</span>
+              </button>
             </div>
           </div>
 
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+          <nav className="mt-4 flex gap-2 overflow-x-auto pb-1">
             {TABS.map((t) => {
               const Icon = t.icon
               const active = activeTab === t.id
@@ -236,7 +274,7 @@ export default function CoachDashboard() {
                   key={t.id}
                   type="button"
                   onClick={() => switchTab(t.id)}
-                  className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+                  className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
                     active
                       ? 'bg-[#f7d229] text-[#0b223d] shadow-md'
                       : 'bg-white/10 text-white hover:bg-white/20'
@@ -252,11 +290,11 @@ export default function CoachDashboard() {
                 </button>
               )
             })}
-          </div>
+          </nav>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-5">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-5">
         {activeTab === 'verifications' && (
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
             <VerificationRequestsPage />
@@ -654,7 +692,88 @@ export default function CoachDashboard() {
             )}
           </div>
         )}
-      </div>
+
+        {activeTab === 'profile' && (
+          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-gradient-to-r from-[#0b223d] to-[#10375c] p-5 sm:p-6 text-white flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-[#f7d229] text-[#0b223d] flex items-center justify-center text-2xl font-black shrink-0 overflow-hidden">
+                {user?.photoUrl || user?.personalInfo?.photo ? (
+                  <img
+                    src={user.photoUrl || user.personalInfo.photo}
+                    alt={coachName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  coachName.charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xl font-black truncate">{coachName}</h2>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#f7d229] text-[#0b223d]">
+                    {role}
+                  </span>
+                  {user?.memberId && (
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15">
+                      ID: {user.memberId}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-3 text-sm">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <RiMailLine className="text-lg text-[#10375c] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    Email
+                  </p>
+                  <p className="font-bold text-slate-800 truncate">
+                    {user?.email || user?.contactInfo?.email || '—'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <RiPhoneLine className="text-lg text-[#10375c] shrink-0" />
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    Phone
+                  </p>
+                  <p className="font-bold text-slate-800">
+                    {user?.contactInfo?.phone || user?.phone || '—'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <RiMapPinLine className="text-lg text-[#10375c] shrink-0" />
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    Address
+                  </p>
+                  <p className="font-bold text-slate-800">
+                    {fullAddr || 'HKN Sarsa, Kurukshetra, Haryana'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <RiShieldCheckLine className="text-lg text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    Verification Status
+                  </p>
+                  <p className="font-bold text-emerald-700 capitalize">
+                    {user?.verificationStatus || 'verified'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
     </div>
   )
 }
