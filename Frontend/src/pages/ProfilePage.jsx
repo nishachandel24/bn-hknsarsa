@@ -381,6 +381,13 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, setUser, logout } = useAuth();
+  const _hknRole = String(user?.role || '').toLowerCase();
+  const _isBlockedProfileRole = ['visitor', 'coach', 'owner'].includes(_hknRole);
+  useEffect(() => {
+    if (_isBlockedProfileRole) {
+      navigate(_hknRole === 'visitor' ? '/' : '/verifications', { replace: true });
+    }
+  }, [_isBlockedProfileRole, _hknRole, navigate]);
   const isUnverifiedPlayer = Boolean(
     user &&
     !['coach', 'owner', 'admin', 'visitor'].includes(user.role) &&
@@ -516,6 +523,7 @@ const ProfilePage = () => {
   } : null;
 
   if (!user) {
+  if (_isBlockedProfileRole) return null;
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-6">
         <div className="text-center p-10 bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100 max-w-md w-full">
