@@ -1129,53 +1129,48 @@ return (
                   </div>
                   <div className="space-y-8">
                     <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">{String(user?.role || "").toLowerCase() === "club" ? "Club Address" : "Residential Address"}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="md:col-span-2">
-                        <InputField 
-                          label="Address Line 1" 
-                          value={formData.contactInfo?.address?.line1} 
-                          onChange={(val) => handleAddressChange('line1', val)}
-                          readOnly={!isEditing}
-                        />
-                      </div>
-                      <InputField 
-                        label="City" 
-                        value={formData.contactInfo?.address?.city} 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <InputField
+                        label={String(user?.role || '').toLowerCase() === 'club' ? 'Club Village / City' : 'Village / City'}
+                        value={formData.contactInfo?.address?.city || formData.contactInfo?.address?.village || formData.contactInfo?.city || ''}
                         onChange={(val) => handleAddressChange('city', val)}
                         readOnly={!isEditing}
+                        placeholder="Village or city name"
                       />
-                      <InputField 
-                        label="Pin Code" 
-                        value={formData.contactInfo?.address?.pinCode} 
-                        onChange={(val) => handleAddressChange('pinCode', val)}
+                      <InputField
+                        label="P.O. (Post Office)"
+                        value={formData.contactInfo?.address?.postOffice || ''}
+                        onChange={(val) => handleAddressChange('postOffice', val)}
                         readOnly={!isEditing}
+                        placeholder="Post office name"
                       />
-                      <InputField 
-                        label="District" 
-                        value={formData.contactInfo?.address?.district} 
+                      <InputField
+                        label="Teh. (Tehsil)"
+                        value={formData.contactInfo?.address?.tehsil || ''}
+                        onChange={(val) => handleAddressChange('tehsil', val)}
+                        readOnly={!isEditing}
+                        placeholder="Tehsil name"
+                      />
+                      <InputField
+                        label="District"
+                        value={formData.contactInfo?.address?.district || formData.contactInfo?.district || ''}
                         onChange={(val) => handleAddressChange('district', val)}
                         readOnly={!isEditing}
+                        placeholder="District name"
                       />
-                      <InputField 
-                        label="State" 
-                        value={formData.contactInfo?.address?.state} 
-                        onChange={(val) => handleAddressChange('state', val)} 
-                        readOnly={!isEditing} 
+                      <InputField
+                        label="State"
+                        value={formData.contactInfo?.address?.state || formData.contactInfo?.state || ''}
+                        onChange={(val) => handleAddressChange('state', val)}
+                        readOnly={!isEditing}
+                        placeholder="State name"
                       />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-                      <InputField 
-                        label="Village" 
-                        value={formData.contactInfo?.address?.village} 
-                        onChange={(val) => handleAddressChange('village', val)} 
-                        readOnly={!isEditing} 
-                      />
-                      <InputField 
-                        label="Post Office" 
-                        value={formData.contactInfo?.address?.postOffice} 
-                        onChange={(val) => handleAddressChange('postOffice', val)} 
-                        readOnly={!isEditing} 
+                      <InputField
+                        label="PIN Code"
+                        value={formData.contactInfo?.address?.pincode || formData.contactInfo?.address?.pinCode || formData.contactInfo?.pincode || ''}
+                        onChange={(val) => handleAddressChange('pincode', val)}
+                        readOnly={!isEditing}
+                        placeholder="6-digit PIN code"
                       />
                     </div>
                   </div>

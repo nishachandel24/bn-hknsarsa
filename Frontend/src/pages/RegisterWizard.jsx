@@ -267,6 +267,8 @@ const RegisterWizard = () => {
             street: fullAddress,
             city: form.villageCity || '',
             district: form.district || '',
+            postOffice: form.postOffice || '',
+            tehsil: form.tehsil || '',
             state: form.state || '',
             pincode: form.pincode || '',
           },
