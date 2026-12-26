@@ -292,7 +292,7 @@ const RegisterWizard = () => {
       if (form.role === 'visitor' || form.role === 'owner') { registerLocalUser({ email: form.email, password: form.password, registrationData }) }
       setRegistration(registrationData)
       setFormError('')
-      const msg = (form.role === 'visitor' || form.role === 'owner') ? `Welcome ${displayName}! Your ${form.role === 'owner' ? 'Owner' : 'Coach'} account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
+      const msg = form.role === 'visitor' ? `Registration successful! Welcome ${displayName}.` : form.role === 'owner' ? `Welcome ${displayName}! Your Owner account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
       setConfirmation(msg)
       window.alert(msg)
       if (form.role === 'visitor') {
