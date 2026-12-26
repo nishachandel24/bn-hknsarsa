@@ -1021,21 +1021,89 @@ return (
               )}
 
               {activeTab === 'club' && (
-                <div className="space-y-10 animate-in fade-in duration-500">
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <InputField 
-                      label="Club Name" 
-                      value={formData.clubInfo?.clubName} 
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <div className="rounded-3xl bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white p-6 md:p-8 shadow-lg">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f7d229]">Registered Club / Team</p>
+                        <h4 className="text-2xl md:text-3xl font-black tracking-tight mt-1">{formData.clubInfo?.clubName || 'Club / Team'}</h4>
+                        <p className="text-xs font-medium text-slate-200 mt-1">
+                          Representative: <span className="font-bold text-white">{formData.clubInfo?.contactPerson || 'Not provided'}</span>
+                        </p>
+                      </div>
+                      <span className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider ${user?.isVerified || user?.verificationStatus === 'approved' ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-300/30' : 'bg-[#f7d229]/20 text-[#f7d229] border border-[#f7d229]/40'}`}>
+                        {user?.isVerified || user?.verificationStatus === 'approved' ? 'Verified' : 'Pending Verification'}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-5">
+                      {formData.clubInfo?.category && (
+                        <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold">{formData.clubInfo.category}</span>
+                      )}
+                      {formData.clubInfo?.genderCategory && (
+                        <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold">{formData.clubInfo.genderCategory === 'Male' ? 'Boys / Men' : formData.clubInfo.genderCategory === 'Female' ? 'Girls / Women' : formData.clubInfo.genderCategory}</span>
+                      )}
+                      {formData.clubInfo?.teamSize && (
+                        <span className="px-3 py-1 rounded-full bg-[#f7d229]/20 text-[#f7d229] text-xs font-bold">{formData.clubInfo.teamSize} Players</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <InputField
+                      label="Club / Team Name"
+                      value={formData.clubInfo?.clubName}
                       onChange={(val) => handleNestedChange('clubInfo', 'clubName', val)}
                       readOnly={!isEditing}
                       placeholder="Enter Club Name"
                     />
-                    <InputField 
-                      label="Contact Person" 
-                      value={formData.clubInfo?.contactPerson} 
+                    <InputField
+                      label="Contact Person"
+                      value={formData.clubInfo?.contactPerson}
                       onChange={(val) => handleNestedChange('clubInfo', 'contactPerson', val)}
                       readOnly={!isEditing}
                       placeholder="Full Name of Representative"
+                    />
+                    <InputField
+                      label="Age Category"
+                      value={formData.clubInfo?.category || ''}
+                      onChange={(val) => handleNestedChange('clubInfo', 'category', val)}
+                      readOnly={!isEditing}
+                      placeholder="e.g. Under-19"
+                    />
+                    <InputField
+                      label="Gender Category"
+                      value={formData.clubInfo?.genderCategory || formData.personalInfo?.gender || ''}
+                      onChange={(val) => handleNestedChange('clubInfo', 'genderCategory', val)}
+                      readOnly={!isEditing}
+                      placeholder="Boys / Girls / Mixed"
+                    />
+                    <InputField
+                      label="Approx. Team Size"
+                      value={formData.clubInfo?.teamSize || ''}
+                      onChange={(val) => handleNestedChange('clubInfo', 'teamSize', val)}
+                      readOnly={!isEditing}
+                      placeholder="Number of players"
+                    />
+                    <InputField
+                      label="Club Phone / WhatsApp"
+                      value={formData.clubInfo?.phone || formData.contactInfo?.phone || ''}
+                      onChange={(val) => handleNestedChange('clubInfo', 'phone', val)}
+                      readOnly={!isEditing}
+                      placeholder="10-digit mobile number"
+                    />
+                    <InputField
+                      label="Official Email"
+                      value={formData.contactInfo?.email || user?.email || ''}
+                      onChange={() => {}}
+                      readOnly
+                      placeholder="club@example.com"
+                    />
+                    <InputField
+                      label="Club Address / Location"
+                      value={[formData.contactInfo?.city || formData.contactInfo?.address?.city, formData.contactInfo?.district || formData.contactInfo?.address?.district, formData.contactInfo?.state || formData.contactInfo?.address?.state, formData.contactInfo?.pincode || formData.contactInfo?.address?.pincode].filter(Boolean).join(', ') || formData.contactInfo?.address?.street || ''}
+                      onChange={() => {}}
+                      readOnly
+                      placeholder="Village/City, District, State"
                     />
                   </div>
                 </div>

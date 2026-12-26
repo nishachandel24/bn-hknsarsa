@@ -283,6 +283,9 @@ const RegisterWizard = () => {
           clubName: form.clubName,
           contactPerson: form.clubContact,
           phone: form.clubPhone,
+          category: form.clubCategory,
+          genderCategory: form.gender,
+          teamSize: form.teamSize,
         } : undefined,
         documents: {
           photo: photoUrl || '',
