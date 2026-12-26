@@ -38,8 +38,8 @@ import api from '../api/apiConfig';
 import { uploadToCloudinary } from '../utils/cloudinaryHelper';
 
 const SelectField = ({ label, value, onChange, options, readOnly, info }) => (
-  <div className="space-y-2">
-    <div className="flex items-center justify-between ml-1">
+  <div className="space-y-1">
+    <div className="flex items-center justify-between ml-0.5">
       <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
         {label}
       </label>
@@ -340,7 +340,7 @@ const AchievementAddForm = ({ setFormData }) => {
             type="file"
             accept="image/*,.pdf"
             onChange={handleProofChange}
-            className="w-full px-5 py-3.5 rounded-2xl border border-dashed border-blue-200 bg-white text-slate-600 text-xs font-bold outline-none file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:tracking-wider file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer"
+            className="w-full px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-dashed border-blue-200 bg-white text-slate-600 text-xs font-bold outline-none file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:tracking-wider file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer"
           />
           {proofUrl && (
             <div className="flex items-center justify-between gap-3 mt-2 p-3 bg-white rounded-2xl border border-blue-100">
@@ -869,7 +869,7 @@ return (
               </div>
             )}
 
-            <div className="bg-white rounded-[2.5rem] p-8 lg:p-12 shadow-2xl shadow-slate-200/40 border border-slate-100 min-h-[600px]">
+            <div className="bg-white rounded-3xl lg:rounded-[2.5rem] p-4 sm:p-6 lg:p-10 shadow-2xl shadow-slate-200/40 border border-slate-100 lg:min-h-[600px]">
               {activeTab === 'id-card' && idCardRegistration && (
                 <div className="hkn-profile-id-embed animate-in fade-in duration-500">
                   <HknSarsaIDCard canDownload={!isUnverifiedPlayer} registration={idCardRegistration} logo={logo} />
@@ -877,7 +877,7 @@ return (
               )}
               
               {['personal', 'contact', 'club'].includes(activeTab) && (
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-100">
+                <div className="sticky top-[64px] z-20 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0 py-3 mb-5 bg-white/95 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 rounded-t-3xl">
                   <div>
                     <h3 className="text-lg font-black text-slate-900 tracking-tight">
                       {activeTab === 'personal' ? 'Personal Details' : activeTab === 'contact' ? 'Contact & Address' : 'Club Information'}
@@ -925,8 +925,8 @@ return (
               )}
 
               {activeTab === 'personal' && (
-                <div className="space-y-10 animate-in fade-in duration-500">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-5 animate-in fade-in duration-500">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
                     <InputField 
                       label="First Name" 
                       value={formData.personalInfo?.firstName} 
@@ -1110,8 +1110,8 @@ return (
 
 
               {activeTab === 'contact' && (
-                <div className="space-y-10 animate-in fade-in duration-500">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-b border-slate-50 pb-10">
+                <div className="space-y-5 animate-in fade-in duration-500">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 border-b border-slate-50 pb-5">
                     <InputField 
                       label="Primary Email" 
                       value={formData.contactInfo?.email} 
@@ -1127,7 +1127,7 @@ return (
                       info="Editable anytime"
                     />
                   </div>
-                  <div className="space-y-8">
+                  <div className="space-y-4">
                     <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">{String(user?.role || "").toLowerCase() === "club" ? "Club Address" : "Residential Address"}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <InputField
@@ -1177,7 +1177,7 @@ return (
                 </div>
               )}
                {activeTab === 'documents' && (
-                <div className="space-y-10 animate-in fade-in duration-500">
+                <div className="space-y-5 animate-in fade-in duration-500">
                   {!(['photograph', 'aadhaarFront', 'aadhaarBack', 'dobProof'].every(k => formData.documents?.[k])) && (
                   <div className="bg-amber-50 border border-amber-100 p-6 rounded-3xl mb-8 flex items-start gap-4">
                     <RiInformationLine size={24} className="text-amber-600 shrink-0 mt-1" />
@@ -1479,7 +1479,7 @@ return (
                     </div>
                   </div>
 
-                  <div className="space-y-8">
+                  <div className="space-y-4">
                     <div className="relative">
                       <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 ml-1">Current Password</label>
                       <div className="relative">
@@ -1495,7 +1495,7 @@ return (
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
                       <div className="relative">
                         <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 ml-1">New Password</label>
                         <div className="relative">
@@ -1577,7 +1577,7 @@ return (
               )}
 
               {activeTab === 'events' && (
-                <div className="space-y-10 animate-in fade-in duration-500">
+                <div className="space-y-5 animate-in fade-in duration-500">
                   <div className="flex justify-between items-center mb-8">
                     <div>
                       <h3 className="text-2xl font-black text-slate-900 mb-1">Your Events History.</h3>

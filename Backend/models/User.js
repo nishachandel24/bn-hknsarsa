@@ -78,6 +78,7 @@ const userSchema = new mongoose.Schema({
       district: String,
       street: { type: String, default: '' },
       pincode: { type: String, default: '' },
+      tehsil: { type: String, default: '' },
       state: String,
       village: String,
       postOffice: String,
