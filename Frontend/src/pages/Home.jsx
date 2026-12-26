@@ -124,7 +124,7 @@ const HknSarsaHome = () => {
         {successMessage && (
           <div style={{ background: '#0f5132', color: '#ffffff', padding: '14px 20px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '14px', fontSize: '14px', fontWeight: 600 }} role="status">
             <span>{successMessage}</span>
-            <Link to="/profile?tab=id-card" style={{ background: '#f7d229', color: '#071521', padding: '6px 14px', borderRadius: '999px', fontWeight: 700, textDecoration: 'none' }}>View Profile &amp; ID Card</Link>
+            {!["visitor", "coach", "owner"].includes(String(user?.role || "").toLowerCase()) && (<Link to="/profile?tab=id-card" style={{ background: '#f7d229', color: '#071521', padding: '6px 14px', borderRadius: '999px', fontWeight: 700, textDecoration: 'none' }}>View Profile &amp; ID Card</Link>)}
             <button type="button" onClick={() => setSuccessMessage('')} aria-label="Dismiss message" style={{ background: 'transparent', border: 'none', color: '#ffffff', cursor: 'pointer', fontSize: '18px', lineHeight: 1 }}>×</button>
           </div>
         )}
@@ -137,6 +137,10 @@ const HknSarsaHome = () => {
               <div className="hkn-home__hero-actions">
                 {!user ? (
                   <Link className="hkn-home__button hkn-home__button--bright" to="/register">Join the academy <RiArrowRightUpLine /></Link>
+                ) : ['coach', 'owner'].includes(String(user?.role || '').toLowerCase()) ? (
+                  <Link className="hkn-home__button hkn-home__button--bright" to="/verifications">Verifications <RiArrowRightUpLine /></Link>
+                ) : String(user?.role || '').toLowerCase() === 'visitor' ? (
+                  <Link className="hkn-home__button hkn-home__button--bright" to="/gallery">Explore gallery <RiArrowRightUpLine /></Link>
                 ) : (
                   <Link className="hkn-home__button hkn-home__button--bright" to="/profile?tab=id-card">View Profile &amp; ID <RiArrowRightUpLine /></Link>
                 )}
