@@ -190,4 +190,151 @@ router.post('/cancel/:id', protect, async (req, res) => {
   }
 });
 
+
+// --- Coach / Owner Event Management ---
+const EventModel = require('../models/Event');
+const EventRegModel = require('../models/EventRegistration');
+
+const staffGuard = (req, res, next) => {
+  const r = String(req.user?.role || '').toLowerCase();
+  if (['coach', 'owner', 'admin'].includes(r)) return next();
+  return res.status(403).json({ message: 'Coach or Owner access required' });
+};
+
+router.get('/manage', protect, staffGuard, async (req, res) => {
+  try {
+    const events = await EventModel.find().sort({ date: -1 }).lean();
+    const counts = await EventRegModel.aggregate([
+      {
+        $group: {
+          _id: { event: '$event', status: '$status' },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    const map = {};
+    for (const c of counts) {
+      const id = String(c._id.event);
+      if (!map[id]) map[id] = { pending: 0, confirmed: 0, cancelled: 0 };
+      if (map[id][c._id.status] !== undefined) {
+        map[id][c._id.status] = c.count;
+      }
+    }
+    const data = events.map((e) => ({
+      ...e,
+      regCounts: map[String(e._id)] || { pending: 0, confirmed: 0, cancelled: 0 },
+    }));
+    res.json({ success: true, events: data });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.post('/manage', protect, staffGuard, async (req, res) => {
+  try {
+    const {
+      title, description, date, registrationDeadline,
+      location, imageUrl, status, registrationOpen, pricing, duration,
+    } = req.body;
+    if (!title || !description || !date || !registrationDeadline || !location) {
+      return res.status(400).json({ message: 'Please fill all required event fields' });
+    }
+    const fallbackImg = 'https://res.cloudinary.com/demo/image/upload/sample.jpg';
+    const created = await EventModel.create({
+      title: String(title).trim(),
+      description: String(description).trim(),
+      date,
+      registrationDeadline,
+      location: String(location).trim(),
+      imageUrl: String(imageUrl || '').trim() || fallbackImg,
+      status: status === 'draft' ? 'draft' : 'published',
+      registrationOpen: registrationOpen !== false,
+      duration: String(duration || '').trim(),
+      pricing: {
+        athlete: Number(pricing?.athlete ?? 0),
+        coach: Number(pricing?.coach ?? 0),
+        club: Number(pricing?.club ?? 0),
+      },
+    });
+    res.status(201).json({ success: true, event: created });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.patch('/manage/:id/toggle', protect, staffGuard, async (req, res) => {
+  try {
+    const event = await EventModel.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    if (typeof req.body.registrationOpen === 'boolean') {
+      event.registrationOpen = req.body.registrationOpen;
+    } else if (req.body.status) {
+      event.status = req.body.status === 'draft' ? 'draft' : 'published';
+    } else {
+      event.registrationOpen = !event.registrationOpen;
+    }
+    await event.save();
+    res.json({ success: true, event });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.delete('/manage/:id', protect, staffGuard, async (req, res) => {
+  try {
+    const event = await EventModel.findByIdAndDelete(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    await EventRegModel.deleteMany({ event: req.params.id });
+    res.json({ success: true, deletedId: req.params.id });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.get('/manage/registrations', protect, staffGuard, async (req, res) => {
+  try {
+    const filter = {};
+    if (req.query.status && req.query.status !== 'all') {
+      filter.status = req.query.status;
+    }
+    if (req.query.eventId && req.query.eventId !== 'all') {
+      filter.event = req.query.eventId;
+    }
+    const regs = await EventRegModel.find(filter)
+      .populate('event', 'title date location')
+      .populate(
+        'user',
+        'name email memberId role clubInfo personalInfo contactInfo verificationStatus'
+      )
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ success: true, registrations: regs });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.patch('/manage/registrations/:regId/status', protect, staffGuard, async (req, res) => {
+  try {
+    const { status, cancellationReason } = req.body;
+    if (!['confirmed', 'cancelled', 'pending'].includes(status)) {
+      return res.status(400).json({ message: 'Invalid status' });
+    }
+    const reg = await EventRegModel.findById(req.params.regId)
+      .populate('event', 'title');
+    if (!reg) return res.status(404).json({ message: 'Registration not found' });
+    reg.status = status;
+    if (status === 'cancelled') {
+      reg.cancellationReason = String(cancellationReason || '').trim();
+      reg.allowReapply = true;
+    } else if (status === 'confirmed') {
+      reg.cancellationReason = '';
+    }
+    await reg.save();
+    res.json({ success: true, registration: reg });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

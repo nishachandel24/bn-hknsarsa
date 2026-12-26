@@ -1,0 +1,660 @@
+import { useEffect, useState, useCallback } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import {
+  RiCalendarEventLine,
+  RiCheckLine,
+  RiCheckboxCircleLine,
+  RiCloseCircleLine,
+  RiDeleteBinLine,
+  RiExternalLinkLine,
+  RiGroupLine,
+  RiShieldCheckLine,
+  RiTimeLine,
+  RiToggleFill,
+  RiToggleLine,
+} from 'react-icons/ri'
+import api from '../api/apiConfig'
+import VerificationRequestsPage from './VerificationRequestsPage'
+import AttendancePage from './AttendancePage'
+
+const TABS = [
+  { id: 'verifications', label: 'Player Requests', icon: RiShieldCheckLine },
+  { id: 'attendance', label: 'Attendance', icon: RiCheckboxCircleLine },
+  { id: 'events', label: 'Create Event', icon: RiCalendarEventLine },
+  { id: 'event-requests', label: 'Event Requests', icon: RiGroupLine },
+]
+
+const EMPTY_FORM = {
+  title: '',
+  description: '',
+  date: '',
+  registrationDeadline: '',
+  location: 'HKN Sarsa, Kurukshetra',
+  duration: '',
+  imageUrl: '',
+  status: 'published',
+  registrationOpen: true,
+  athleteFee: '0',
+  coachFee: '0',
+  clubFee: '0',
+}
+
+function formatDate(d) {
+  if (!d) return '—'
+  const dt = new Date(d)
+  if (Number.isNaN(dt.getTime())) return '—'
+  return dt.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function getStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null')
+  } catch {
+    return null
+  }
+}
+
+export default function CoachDashboard() {
+  const user = getStoredUser()
+  const role = String(user?.role || '').toLowerCase()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = TABS.some((t) => t.id === searchParams.get('tab'))
+    ? searchParams.get('tab')
+    : 'verifications'
+  const [activeTab, setActiveTab] = useState(initialTab)
+
+  const [events, setEvents] = useState([])
+  const [eventsLoading, setEventsLoading] = useState(false)
+  const [eventForm, setEventForm] = useState(EMPTY_FORM)
+  const [creating, setCreating] = useState(false)
+  const [eventMsg, setEventMsg] = useState('')
+  const [eventErr, setEventErr] = useState('')
+
+  const [regs, setRegs] = useState([])
+  const [regsLoading, setRegsLoading] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [eventFilter, setEventFilter] = useState('all')
+  const [busyId, setBusyId] = useState('')
+
+  const switchTab = (tabId) => {
+    setActiveTab(tabId)
+    setSearchParams({ tab: tabId }, { replace: true })
+  }
+
+  const loadEvents = useCallback(async () => {
+    setEventsLoading(true)
+    try {
+      const { data } = await api.get('/events/manage')
+      setEvents(data?.events || [])
+    } catch (err) {
+      setEventErr(err?.response?.data?.message || 'Failed to load events')
+    } finally {
+      setEventsLoading(false)
+    }
+  }, [])
+
+  const loadRegs = useCallback(async () => {
+    setRegsLoading(true)
+    try {
+      const params = {}
+      if (statusFilter !== 'all') params.status = statusFilter
+      if (eventFilter !== 'all') params.eventId = eventFilter
+      const { data } = await api.get('/events/manage/registrations', { params })
+      setRegs(data?.registrations || [])
+    } catch (err) {
+      console.error('loadRegs error:', err)
+    } finally {
+      setRegsLoading(false)
+    }
+  }, [statusFilter, eventFilter])
+
+  useEffect(() => {
+    if (!user || !['coach', 'owner', 'admin'].includes(role)) return
+    loadEvents()
+    loadRegs()
+  }, [loadEvents, loadRegs, role, user])
+
+  if (!user) return <Navigate to="/login" replace />
+  if (!['coach', 'owner', 'admin'].includes(role)) {
+    return <Navigate to="/" replace />
+  }
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault()
+    setEventErr('')
+    setEventMsg('')
+    setCreating(true)
+    try {
+      await api.post('/events/manage', {
+        title: eventForm.title,
+        description: eventForm.description,
+        date: eventForm.date,
+        registrationDeadline: eventForm.registrationDeadline,
+        location: eventForm.location,
+        duration: eventForm.duration,
+        imageUrl: eventForm.imageUrl,
+        status: eventForm.status,
+        registrationOpen: eventForm.registrationOpen,
+        pricing: {
+          athlete: Number(eventForm.athleteFee || 0),
+          coach: Number(eventForm.coachFee || 0),
+          club: Number(eventForm.clubFee || 0),
+        },
+      })
+      setEventMsg('Event created successfully!')
+      setEventForm(EMPTY_FORM)
+      loadEvents()
+    } catch (err) {
+      setEventErr(err?.response?.data?.message || 'Could not create event')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const handleToggleOpen = async (ev) => {
+    setBusyId(ev._id)
+    try {
+      await api.patch(`/events/manage/${ev._id}/toggle`, {
+        registrationOpen: !ev.registrationOpen,
+      })
+      loadEvents()
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  const handleDeleteEvent = async (ev) => {
+    if (!window.confirm(`Delete "${ev.title}" and its registrations?`)) return
+    setBusyId(ev._id)
+    try {
+      await api.delete(`/events/manage/${ev._id}`)
+      loadEvents()
+      loadRegs()
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  const handleRegStatus = async (reg, nextStatus) => {
+    let cancellationReason = ''
+    if (nextStatus === 'cancelled') {
+      const input = window.prompt('Optional reason for rejecting:', '')
+      if (input === null) return
+      cancellationReason = input
+    }
+    setBusyId(reg._id)
+    try {
+      await api.patch(`/events/manage/registrations/${reg._id}/status`, {
+        status: nextStatus,
+        cancellationReason,
+      })
+      loadRegs()
+      loadEvents()
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  const pendingEventReqs = events.reduce(
+    (sum, ev) => sum + Number(ev.regCounts?.pending || 0),
+    0
+  )
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-14">
+      <div className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#f7d229]">
+                HKN Sarsa • {role === 'owner' ? 'Owner' : 'Coach'} Panel
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight mt-1">
+                Coach Dashboard
+              </h1>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+                Events: {events.length}
+              </span>
+              <span className="px-3 py-1.5 rounded-full bg-[#f7d229] text-[#0b223d]">
+                Pending Event Requests: {pendingEventReqs}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+            {TABS.map((t) => {
+              const Icon = t.icon
+              const active = activeTab === t.id
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => switchTab(t.id)}
+                  className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+                    active
+                      ? 'bg-[#f7d229] text-[#0b223d] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Icon className="text-base" />
+                  <span>{t.label}</span>
+                  {t.id === 'event-requests' && pendingEventReqs > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#0b223d] text-[#f7d229]">
+                      {pendingEventReqs}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-5">
+        {activeTab === 'verifications' && (
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <VerificationRequestsPage />
+          </div>
+        )}
+
+        {activeTab === 'attendance' && (
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <AttendancePage />
+          </div>
+        )}
+
+        {activeTab === 'events' && (
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+            <form
+              onSubmit={handleCreateEvent}
+              className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5"
+            >
+              <h2 className="text-lg font-black text-[#0b223d]">
+                Create New Event
+              </h2>
+              {eventErr && (
+                <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                  {eventErr}
+                </div>
+              )}
+              {eventMsg && (
+                <div className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                  {eventMsg}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  Event Title *
+                </label>
+                <input
+                  required
+                  value={eventForm.title}
+                  onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
+                  placeholder="e.g. District Handball Championship"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#10375c]/25"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  Description *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={eventForm.description}
+                  onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
+                  placeholder="Details, age category, reporting time..."
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#10375c]/25"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Event Date *
+                  </label>
+                  <input
+                    required
+                    type="date"
+                    value={eventForm.date}
+                    onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Reg. Deadline *
+                  </label>
+                  <input
+                    required
+                    type="date"
+                    value={eventForm.registrationDeadline}
+                    onChange={(e) =>
+                      setEventForm({ ...eventForm, registrationDeadline: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Location *
+                  </label>
+                  <input
+                    required
+                    value={eventForm.location}
+                    onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Duration
+                  </label>
+                  <input
+                    value={eventForm.duration}
+                    onChange={(e) => setEventForm({ ...eventForm, duration: e.target.value })}
+                    placeholder="e.g. 2 Days"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  Poster / Image URL (optional)
+                </label>
+                <input
+                  value={eventForm.imageUrl}
+                  onChange={(e) => setEventForm({ ...eventForm, imageUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
+                    Player ₹
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={eventForm.athleteFee}
+                    onChange={(e) => setEventForm({ ...eventForm, athleteFee: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
+                    Coach ₹
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={eventForm.coachFee}
+                    onChange={(e) => setEventForm({ ...eventForm, coachFee: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
+                    Club ₹
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={eventForm.clubFee}
+                    onChange={(e) => setEventForm({ ...eventForm, clubFee: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <select
+                  value={eventForm.status}
+                  onChange={(e) => setEventForm({ ...eventForm, status: e.target.value })}
+                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold"
+                >
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={eventForm.registrationOpen}
+                    onChange={(e) =>
+                      setEventForm({ ...eventForm, registrationOpen: e.target.checked })
+                    }
+                  />
+                  Registration Open
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={creating}
+                className="w-full rounded-xl bg-[#0b223d] hover:bg-[#10375c] text-[#f7d229] font-black text-sm py-2.5 transition disabled:opacity-60"
+              >
+                {creating ? 'Creating...' : 'Create Event'}
+              </button>
+            </form>
+
+            <div className="lg:col-span-3 space-y-3">
+              <h2 className="text-lg font-black text-[#0b223d] px-1">
+                Existing Events ({events.length})
+              </h2>
+              {eventsLoading ? (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
+                  Loading events...
+                </div>
+              ) : events.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
+                  No events created yet. Use the form to add your first event.
+                </div>
+              ) : (
+                events.map((ev) => (
+                  <div
+                    key={ev._id}
+                    className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-black text-[#0b223d] truncate">
+                          {ev.title}
+                        </h3>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            ev.registrationOpen
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {ev.registrationOpen ? 'Open' : 'Closed'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {formatDate(ev.date)} • {ev.location}
+                      </p>
+                      <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                          Pending: {ev.regCounts?.pending || 0}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                          Confirmed: {ev.regCounts?.confirmed || 0}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={busyId === ev._id}
+                        onClick={() => handleToggleOpen(ev)}
+                        title="Toggle Registration Open/Closed"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        {ev.registrationOpen ? (
+                          <RiToggleFill className="text-lg text-emerald-600" />
+                        ) : (
+                          <RiToggleLine className="text-lg text-slate-400" />
+                        )}
+                        {ev.registrationOpen ? 'Close' : 'Open'}
+                      </button>
+                      <Link
+                        to={`/events/${ev._id}`}
+                        className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        title="View Event"
+                      >
+                        <RiExternalLinkLine />
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={busyId === ev._id}
+                        onClick={() => handleDeleteEvent(ev)}
+                        className="p-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50"
+                        title="Delete Event"
+                      >
+                        <RiDeleteBinLine />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'event-requests' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {['all', 'pending', 'confirmed', 'cancelled'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setStatusFilter(s)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-black capitalize transition ${
+                      statusFilter === s
+                        ? 'bg-[#0b223d] text-[#f7d229]'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={eventFilter}
+                onChange={(e) => setEventFilter(e.target.value)}
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold"
+              >
+                <option value="all">All Events</option>
+                {events.map((ev) => (
+                  <option key={ev._id} value={ev._id}>
+                    {ev.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {regsLoading ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
+                Loading event registration requests...
+              </div>
+            ) : regs.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
+                No event registration requests found for this filter.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {regs.map((r) => {
+                  const u = r.user || {}
+                  const displayName =
+                    u.clubInfo?.clubName ||
+                    [u.personalInfo?.firstName, u.personalInfo?.lastName]
+                      .filter(Boolean)
+                      .join(' ') ||
+                    u.name ||
+                    'Participant'
+                  return (
+                    <div
+                      key={r._id}
+                      className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="font-black text-[#0b223d]">
+                              {displayName}
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              {r.role} • {u.memberId || 'No ID'}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                              r.status === 'confirmed'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : r.status === 'cancelled'
+                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}
+                          >
+                            {r.status}
+                          </span>
+                        </div>
+                        <div className="mt-2.5 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100 space-y-0.5">
+                          <p className="font-bold text-slate-800">
+                            {r.event?.title || 'Deleted Event'}
+                          </p>
+                          <p className="text-slate-500 flex items-center gap-1">
+                            <RiTimeLine />
+                            Requested: {formatDate(r.registrationDate || r.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {r.status !== 'confirmed' && (
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={busyId === r._id}
+                            onClick={() => handleRegStatus(r, 'confirmed')}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 disabled:opacity-60"
+                          >
+                            <RiCheckLine /> Approve
+                          </button>
+                          {r.status !== 'cancelled' && (
+                            <button
+                              type="button"
+                              disabled={busyId === r._id}
+                              onClick={() => handleRegStatus(r, 'cancelled')}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black py-2 disabled:opacity-60"
+                            >
+                              <RiCloseCircleLine /> Reject
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
