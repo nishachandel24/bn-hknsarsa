@@ -34,6 +34,10 @@ const userSchema = new mongoose.Schema({
   clubInfo: {
     clubName: String,
     contactPerson: String,
+    phone: String,
+    category: String,
+    genderCategory: String,
+    teamSize: String,
   },
   personalInfo: {
     firstName: String,

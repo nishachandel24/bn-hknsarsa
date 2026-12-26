@@ -430,10 +430,10 @@ const ProfilePage = () => {
     { id: 'personal', label: 'Personal', icon: <RiUserLine />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
     { id: 'club', label: 'Club Info', icon: <RiShieldUserLine />, roles: ['club', 'admin'] },
     { id: 'contact', label: 'Contact', icon: <RiMapPinLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
-    { id: 'documents', label: 'Documents', icon: <RiFileTextLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'documents', label: 'Documents', icon: <RiFileTextLine />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
     { id: 'events', label: 'Events Hub', icon: <RiCalendarCheckLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
     { id: 'achievements', label: 'Achievements', icon: <RiTrophyLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
-    { id: 'id-card', label: 'ID Card', icon: <RiDownload2Line />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
+    { id: 'id-card', label: 'ID Card', icon: <RiDownload2Line />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
     { id: 'security', label: 'Security', icon: <RiLockPasswordLine />, roles: ['admin', 'athlete', 'player', 'coach', 'club', 'owner', 'viewer', 'user'] },
   ];
 
@@ -1098,13 +1098,12 @@ return (
                       readOnly
                       placeholder="club@example.com"
                     />
-                    <InputField
-                      label="Club Address / Location"
-                      value={[formData.contactInfo?.city || formData.contactInfo?.address?.city, formData.contactInfo?.district || formData.contactInfo?.address?.district, formData.contactInfo?.state || formData.contactInfo?.address?.state, formData.contactInfo?.pincode || formData.contactInfo?.address?.pincode].filter(Boolean).join(', ') || formData.contactInfo?.address?.street || ''}
-                      onChange={() => {}}
-                      readOnly
-                      placeholder="Village/City, District, State"
-                    />
+                    <div className="md:col-span-2 rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Club Address / Location</p>
+                      <p className="text-sm font-bold text-slate-800 break-words leading-relaxed">
+                        {formData.contactInfo?.address?.street || [formData.contactInfo?.city || formData.contactInfo?.address?.city, formData.contactInfo?.district || formData.contactInfo?.address?.district, formData.contactInfo?.state || formData.contactInfo?.address?.state, formData.contactInfo?.pincode || formData.contactInfo?.address?.pincode].filter(Boolean).join(', ') || 'Not provided'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1129,7 +1128,7 @@ return (
                     />
                   </div>
                   <div className="space-y-8">
-                    <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">Residential Address</h3>
+                    <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">{String(user?.role || "").toLowerCase() === "club" ? "Club Address" : "Residential Address"}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="md:col-span-2">
                         <InputField 
@@ -1595,7 +1594,7 @@ return (
                     <div className="p-16 bg-slate-50 rounded-4xl border border-dashed border-slate-200 text-center">
                       <RiCalendarCheckLine className="mx-auto text-slate-200 mb-6" size={60} />
                       <h4 className="text-xl font-bold text-slate-400 mb-2">No Active Registrations</h4>
-                      <p className="text-slate-400 text-sm font-medium mb-8">Explore upcoming tournaments and events to join the HKCA journey.</p>
+                      <p className="text-slate-400 text-sm font-medium mb-8">Explore upcoming tournaments and events to join the HKN Sarsa journey.</p>
                       <a href="/events" className="inline-block px-10 py-4 bg-white border border-slate-200 rounded-2xl font-black uppercase text-[10px] tracking-widest text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                         Browse Events
                       </a>
@@ -1833,7 +1832,7 @@ return (
 
                 <div className="mt-6 p-4 bg-white/60 rounded-2xl border border-blue-50 shadow-sm">
                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400 text-center leading-loose">
-                    HKCA Admin will verify your identity and update your password shortly.
+                    HKN Sarsa Admin will verify your identity and update your password shortly.
                   </p>
                 </div>
               </div>
