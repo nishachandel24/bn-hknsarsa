@@ -289,6 +289,7 @@ export default function EventDetailsPage() {
             <span className="inline-flex items-center gap-1.5"><FiCalendar className="text-[#f7d229]" /> {fmt(eventDate)}</span>
             <span className="inline-flex items-center gap-1.5"><FiMapPin className="text-[#f7d229]" /> {event.venue || 'HKN Sarsa, Kurukshetra'}</span>
             {event.ageCategory && <span className="inline-flex items-center gap-1.5"><FiUsers className="text-[#f7d229]" /> {event.ageCategory}</span>}
+            <span className="inline-flex items-center gap-1.5"><FiUsers className="text-[#f7d229]" /> {event.requestCount || 0} Applied</span>
           </div>
         </div>
       </section>

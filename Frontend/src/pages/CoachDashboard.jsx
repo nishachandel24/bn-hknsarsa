@@ -773,7 +773,7 @@ export default function CoachDashboard() {
                           Pending Requests: {ev.regCounts?.pending || 0}
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                          Approved: {ev.regCounts?.confirmed || 0}
+                          Total: {(ev.regCounts?.pending || 0) + (ev.regCounts?.confirmed || 0)} • Pending: {ev.regCounts?.pending || 0} • Approved: {ev.regCounts?.confirmed || 0}
                         </span>
                       </div>
                     </div>
@@ -916,11 +916,37 @@ export default function CoachDashboard() {
                             {r.status}
                           </span>
                         </div>
-                        <div className="mt-2.5 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100 space-y-0.5">
-                          <p className="font-bold text-slate-800">
-                            {r.event?.title || 'Deleted Event'}
-                          </p>
-                          <p className="text-slate-500 flex items-center gap-1">
+                        <div className="mt-2.5 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1.5">
+                          <div className="border-b border-slate-200/70 pb-1.5">
+                            <p className="font-black text-[#0b223d] text-sm">
+                              {r.event?.title || 'Deleted Event'}
+                            </p>
+                            <p className="text-[11px] text-slate-600">
+                              {r.event?.date ? formatDate(r.event.date) : 'Date TBA'}
+                              {r.event?.ageCategory ? ` • ${r.event.ageCategory}` : ''}
+                              {r.event?.genderCategory ? ` • ${r.event.genderCategory}` : ''}
+                              {r.event?.venue || r.event?.location ? ` • ${r.event.venue || r.event.location}` : ''}
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-700">
+                            {u.email && <p className="truncate"><strong>Email:</strong> {u.email}</p>}
+                            {(u.contactInfo?.phone || u.personalInfo?.phone) && <p><strong>Phone:</strong> {u.contactInfo?.phone || u.personalInfo?.phone}</p>}
+                            {u.personalInfo?.dob && <p><strong>DOB:</strong> {u.personalInfo.dob}</p>}
+                            {u.personalInfo?.gender && <p><strong>Gender:</strong> {u.personalInfo.gender}</p>}
+                          </div>
+                          {r.idProofUrl && (
+                            <p className="pt-1">
+                              <a
+                                href={r.idProofUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-bold text-[#0b223d] underline"
+                              >
+                                View {r.idProofType || 'ID Proof'} ↗
+                              </a>
+                            </p>
+                          )}
+                          <p className="text-[11px] text-slate-500 flex items-center gap-1 pt-0.5">
                             <RiTimeLine />
                             Requested: {formatDate(r.registrationDate || r.createdAt)}
                           </p>

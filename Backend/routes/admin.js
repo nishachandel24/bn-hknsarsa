@@ -345,7 +345,12 @@ router.get('/events/:id', async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
     if (!event) return res.status(404).json({ message: 'Event not found' });
-    res.json(event);
+    let requestCount = 0;
+    try {
+      const EventReg = require('../models/EventRegistration');
+      requestCount = await EventReg.countDocuments({ event: event._id, status: { $in: ['pending', 'confirmed'] } });
+    } catch (_) {}
+    res.json({ ...event.toObject(), requestCount });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

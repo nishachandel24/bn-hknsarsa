@@ -394,7 +394,7 @@ router.get('/manage/registrations', protect, staffGuard, async (req, res) => {
       filter.event = req.query.eventId;
     }
     const regs = await EventRegModel.find(filter)
-      .populate('event', 'title date location')
+      .populate('event', 'title date location venue ageCategory genderCategory startTime reportingTime duration')
       .populate(
         'user',
         'name email memberId role clubInfo personalInfo contactInfo verificationStatus'
