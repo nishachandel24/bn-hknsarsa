@@ -184,7 +184,7 @@ router.post('/register', async (req, res, next) => {
 
     const isAutoApprovedCoach = ['coach', 'owner'].includes(String(role || '').toLowerCase()) && ['nisha070706@gmail.com', 'hknsarsa@gmail.com'].includes(String(email || '').trim().toLowerCase());
     const user = await User.create({
-      ...(isAutoApprovedCoach ? { verificationStatus: 'approved', isVerified: true } : {}),
+      ...(isAutoApprovedCoach ? { verificationStatus: 'verified', isVerified: true } : {}),
       username,
       email,
       password,
