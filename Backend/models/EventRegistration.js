@@ -50,6 +50,14 @@ const eventRegistrationSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  idProofType: {
+    type: String,
+    default: '',
+  },
+  idProofUrl: {
+    type: String,
+    default: '',
+  },
   allowReapply: {
     type: Boolean,
     default: false,

@@ -55,6 +55,11 @@ const eventSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  audience: {
+    type: String,
+    enum: ['hkn_only', 'anyone'],
+    default: 'anyone',
+  },
   ageCategory: {
     type: String,
     default: 'All Ages',

@@ -6,6 +6,7 @@ import {
   RiCheckboxCircleLine,
   RiCloseCircleLine,
   RiDeleteBinLine,
+  RiEditLine,
   RiExternalLinkLine,
   RiGroupLine,
   RiLogoutBoxRLine,
@@ -43,6 +44,7 @@ const EMPTY_FORM = {
   ageCategory: 'Under-19',
   startTime: '09:00',
   reportingTime: '08:00',
+  audience: 'anyone',
   imageUrl: '',
   status: 'published',
   registrationOpen: true,
@@ -79,6 +81,7 @@ export default function CoachDashboard() {
   const [eventForm, setEventForm] = useState(EMPTY_FORM)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [eventListFilter, setEventListFilter] = useState('all')
+  const [editingEventId, setEditingEventId] = useState('')
   const [creating, setCreating] = useState(false)
   const [eventMsg, setEventMsg] = useState('')
   const [eventErr, setEventErr] = useState('')
@@ -149,7 +152,7 @@ export default function CoachDashboard() {
     setEventMsg('')
     setCreating(true)
     try {
-      await api.post('/user-events/manage', {
+      const payload = {
         title: eventForm.title,
         description: eventForm.description,
         date: eventForm.date,
@@ -160,6 +163,7 @@ export default function CoachDashboard() {
         ageCategory: eventForm.ageCategory,
         startTime: eventForm.startTime,
         reportingTime: eventForm.reportingTime,
+        audience: eventForm.audience,
         imageUrl: eventForm.imageUrl,
         status: eventForm.status,
         registrationOpen: eventForm.registrationOpen,
@@ -168,9 +172,16 @@ export default function CoachDashboard() {
           coach: Number(eventForm.coachFee || 0),
           club: Number(eventForm.clubFee || 0),
         },
-      })
-      setEventMsg('Event created successfully!')
+      }
+      if (editingEventId) {
+        await api.put(`/user-events/manage/${editingEventId}`, payload)
+        setEventMsg('Draft event updated!')
+      } else {
+        await api.post('/user-events/manage', payload)
+        setEventMsg('Event created successfully!')
+      }
       setEventForm(EMPTY_FORM)
+      setEditingEventId('')
       setShowCreateForm(false)
       loadEvents()
     } catch (err) {
@@ -190,6 +201,41 @@ export default function CoachDashboard() {
     } finally {
       setBusyId('')
     }
+  }
+
+  const toDateInput = (d) => {
+    if (!d) return ''
+    const dt = new Date(d)
+    if (Number.isNaN(dt.getTime())) return ''
+    return dt.toISOString().slice(0, 10)
+  }
+
+  const handleEditDraft = (ev) => {
+    if (ev.status !== 'draft') return
+    setEventErr('')
+    setEventMsg('')
+    setEditingEventId(ev._id)
+    setEventForm({
+      title: ev.title || '',
+      description: ev.description || '',
+      date: toDateInput(ev.date),
+      registrationDeadline: toDateInput(ev.registrationDeadline),
+      location: ev.location || 'HKN Sarsa, Kurukshetra',
+      duration: ev.duration || '',
+      imageUrl: ev.imageUrl || '',
+      status: 'draft',
+      registrationOpen: ev.registrationOpen !== false,
+      genderCategory: ev.genderCategory || 'Mixed / Open',
+      ageCategory: ev.ageCategory || 'Under-19',
+      startTime: ev.startTime || '09:00',
+      reportingTime: ev.reportingTime || '08:00',
+      audience: ev.audience || 'anyone',
+      athleteFee: String(ev.pricing?.athlete ?? 0),
+      coachFee: String(ev.pricing?.coach ?? 0),
+      clubFee: String(ev.pricing?.club ?? 0),
+    })
+    setShowCreateForm(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handlePublish = async (ev) => {
@@ -361,7 +407,7 @@ export default function CoachDashboard() {
                 onClick={() => {
                   setEventErr('')
                   setEventMsg('')
-                  setShowCreateForm((v) => !v)
+                  setEditingEventId(''); setEventForm(EMPTY_FORM); setShowCreateForm((v) => !v)
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b223d] hover:bg-[#10375c] text-[#f7d229] px-4 py-2 text-xs sm:text-sm font-black transition"
               >
@@ -406,7 +452,7 @@ export default function CoachDashboard() {
               className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5"
             >
               <h2 className="text-lg font-black text-[#0b223d]">
-                Create New Event
+                {editingEventId ? 'Edit Draft Event' : 'Create New Event'}
               </h2>
               {eventErr && (
                 <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
@@ -565,6 +611,20 @@ export default function CoachDashboard() {
 
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  Who Can Participate? *
+                </label>
+                <select
+                  value={eventForm.audience}
+                  onChange={(e) => setEventForm({ ...eventForm, audience: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+                >
+                  <option value="hkn_only">HKN Sarsa Players Only</option>
+                  <option value="anyone">Open for Anyone (ID / Aadhaar Required)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
                   Poster / Image URL (optional)
                 </label>
                 <input
@@ -640,7 +700,7 @@ export default function CoachDashboard() {
                 disabled={creating}
                 className="w-full rounded-xl bg-[#0b223d] hover:bg-[#10375c] text-[#f7d229] font-black text-sm py-2.5 transition disabled:opacity-60"
               >
-                {creating ? 'Creating...' : 'Create Event'}
+                {creating ? 'Saving...' : editingEventId ? 'Save Changes' : 'Create Event'}
               </button>
             </form>}
 
@@ -687,6 +747,17 @@ export default function CoachDashboard() {
                         {formatDate(ev.date)} • {ev.location}{ev.reportingTime ? ` • Report: ${ev.reportingTime}` : ''}{ev.startTime ? ` • Start: ${ev.startTime}` : ''}
                       </p>
                       <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-bold">
+                        <span
+                          className={`px-2 py-0.5 rounded-full ${
+                            ev.audience === 'hkn_only'
+                              ? 'bg-purple-50 text-purple-700'
+                              : 'bg-teal-50 text-teal-700'
+                          }`}
+                        >
+                          {ev.audience === 'hkn_only'
+                            ? 'HKN Players Only'
+                            : 'Open for Anyone • ID Req.'}
+                        </span>
                         {ev.genderCategory && (
                           <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
                             {ev.genderCategory}
@@ -706,6 +777,16 @@ export default function CoachDashboard() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      {ev.status === 'draft' && (
+                        <button
+                          type="button"
+                          onClick={() => handleEditDraft(ev)}
+                          title="Edit Draft"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                        >
+                          <RiEditLine /> Edit
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={busyId === ev._id}

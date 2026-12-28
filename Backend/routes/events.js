@@ -235,7 +235,7 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
     const {
       title, description, date, registrationDeadline,
       location, imageUrl, status, registrationOpen, pricing, duration,
-      genderCategory, ageCategory, startTime, reportingTime,
+      genderCategory, ageCategory, startTime, reportingTime, audience,
     } = req.body;
     if (!title || !description || !date || !registrationDeadline || !location) {
       return res.status(400).json({ message: 'Please fill all required event fields' });
@@ -270,6 +270,7 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
       ageCategory: String(ageCategory || 'All Ages').trim() || 'All Ages',
       startTime: String(startTime || '').trim(),
       reportingTime: String(reportingTime || '').trim(),
+      audience: audience === 'hkn_only' ? 'hkn_only' : 'anyone',
       pricing: {
         athlete: Number(pricing?.athlete ?? 0),
         coach: Number(pricing?.coach ?? 0),
@@ -277,6 +278,64 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
       },
     });
     res.status(201).json({ success: true, event: created });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+
+router.put('/manage/:id', protect, staffGuard, async (req, res) => {
+  try {
+    const event = await EventModel.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    if (event.status !== 'draft') {
+      return res.status(403).json({ message: 'Published events cannot be edited' });
+    }
+    const {
+      title, description, date, registrationDeadline, location,
+      imageUrl, status, registrationOpen, pricing, duration,
+      genderCategory, ageCategory, startTime, reportingTime, audience,
+    } = req.body;
+    if (!title || !description || !date || !registrationDeadline || !location) {
+      return res.status(400).json({ message: 'Please fill all required event fields' });
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const evDate = new Date(date);
+    const dlDate = new Date(registrationDeadline);
+    evDate.setHours(0, 0, 0, 0);
+    dlDate.setHours(0, 0, 0, 0);
+    if (Number.isNaN(evDate.getTime()) || evDate < today) {
+      return res.status(400).json({ message: 'Cannot set an event date in the past' });
+    }
+    if (Number.isNaN(dlDate.getTime()) || dlDate < today) {
+      return res.status(400).json({ message: 'Registration deadline cannot be in the past' });
+    }
+    if (dlDate > evDate) {
+      return res.status(400).json({ message: 'Registration deadline must be on or before event date' });
+    }
+    event.title = String(title).trim();
+    event.description = String(description).trim();
+    event.date = date;
+    event.registrationDeadline = registrationDeadline;
+    event.location = String(location).trim();
+    event.duration = String(duration || '').trim();
+    event.startTime = String(startTime || '').trim();
+    event.reportingTime = String(reportingTime || '').trim();
+    event.genderCategory = ['Boys / Men', 'Girls / Women', 'Mixed / Open'].includes(genderCategory)
+      ? genderCategory : 'Mixed / Open';
+    event.ageCategory = String(ageCategory || 'All Ages').trim() || 'All Ages';
+    event.audience = audience === 'hkn_only' ? 'hkn_only' : 'anyone';
+    if (String(imageUrl || '').trim()) event.imageUrl = String(imageUrl).trim();
+    event.status = status === 'draft' ? 'draft' : 'published';
+    event.registrationOpen = registrationOpen !== false;
+    event.pricing = {
+      athlete: Number(pricing?.athlete ?? 0),
+      coach: Number(pricing?.coach ?? 0),
+      club: Number(pricing?.club ?? 0),
+    };
+    await event.save();
+    res.json({ success: true, event });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
