@@ -166,7 +166,7 @@ export default function LiveUpcomingEvents() {
 
               <Link
                 to={`/events/${ev._id}`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0b223d] hover:bg-[#10375c] text-[#f7d229] text-xs font-black py-2.5 transition"
+                style={{ color: "#f7d229", backgroundColor: "#0b223d" }} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0b223d] hover:bg-[#10375c] !text-[#f7d229] text-xs font-black py-2.5 transition"
               >
                 View &amp; Register <RiArrowRightUpLine />
               </Link>

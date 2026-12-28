@@ -122,7 +122,6 @@ const HknSarsaEvents = () => {
               <p className="hkn-home__eyebrow"><span /> Events &amp; trials</p>
               <h1>Where training<br /><em>meets the arena.</em></h1>
               <p>Open selection trials, community tournaments, and milestones earned by HKN Sarsa athletes.</p>
-              <Link className="hkn-home__button hkn-home__button--bright" to="/register" reloadDocument>Enroll for trials <RiArrowRightUpLine /></Link>
             </div>
             <aside className="hkn-events__admission">
               <span>Admissions open</span>

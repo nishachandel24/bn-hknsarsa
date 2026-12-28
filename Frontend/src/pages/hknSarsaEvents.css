@@ -61,3 +61,50 @@
 
 @media (max-width: 900px) { .hkn-events__hero-inner { align-items: flex-start; flex-direction: column; }.hkn-events__admission { width: min(650px, 100%); }.hkn-events__hero-card { width: 210px; }.hkn-events__section-heading { align-items: flex-start; flex-direction: column; }.hkn-events__enrollment-inner { grid-template-columns: 1fr; gap: 45px; max-width: 760px; }.hkn-events__enrollment-copy > p:not(.hkn-home__eyebrow) { max-width: 650px; } }
 @media (max-width: 700px) { .hkn-events__hero { min-height: 660px; }.hkn-events__hero-inner, .hkn-events__listing, .hkn-events__enrollment-inner, .hkn-events__contact-strip { width: min(100% - 40px, 680px); }.hkn-events__hero-inner { padding: 70px 0; }.hkn-events__hero h1 { font-size: clamp(50px, 14vw, 75px); }.hkn-events__hero-copy > p:not(.hkn-home__eyebrow) { font-size: 13px; }.hkn-events__hero-card { display: none; }.hkn-events__listing { padding: 72px 0 85px; }.hkn-events__filters { margin-top: 35px; }.hkn-events__filters button { flex: 1 0 calc(50% - 8px); }.hkn-events__grid { grid-template-columns: 1fr; }.hkn-events__card-image { height: 220px; }.hkn-events__card-body h3 { min-height: 0; }.hkn-events__card-body > p { min-height: 0; }.hkn-events__enrollment-inner { padding: 75px 0; }.hkn-events__form { padding: 21px 18px; }.hkn-events__form-heading { align-items: flex-start; flex-direction: column; gap: 6px; }.hkn-events__form-actions { align-items: stretch; flex-direction: column; }.hkn-events__form-actions .hkn-home__button, .hkn-events__whatsapp { width: 100%; }.hkn-events__contact-strip { align-items: flex-start; flex-direction: column; padding: 27px 0; } }
+
+/* Mobile Events hero cleanup */
+@media (max-width: 768px) {
+  .hkn-events__admission {
+    display: none !important;
+  }
+  .hkn-events__hero {
+    min-height: 0 !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10;
+    padding: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background: #0b223d !important;
+  }
+  .hkn-events__hero > img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  .hkn-events__hero-inner {
+    position: relative !important;
+    z-index: 2 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 18px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  .hkn-events__hero-copy {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .hkn-events__hero-copy h1 {
+    font-size: 1.85rem !important;
+    line-height: 1.08 !important;
+    margin: 6px 0 8px !important;
+  }
+  .hkn-events__hero-copy > p:not(.hkn-home__eyebrow) {
+    font-size: 0.8rem !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+  }
+}
