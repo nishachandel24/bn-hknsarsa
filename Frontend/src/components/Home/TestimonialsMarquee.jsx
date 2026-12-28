@@ -161,7 +161,7 @@ export default function TestimonialsMarquee() {
           scrollbar-width: none;
           -webkit-overflow-scrolling: touch;
           cursor: grab;
-          touch-action: pan-x;
+          touch-action: pan-x pan-y;
         }
         .hkn-tm-viewport::-webkit-scrollbar {
           display: none;
