@@ -49,4 +49,72 @@ const sendResolutionEmail = async (to, userName) => {
     }
 };
 
-module.exports = { sendResolutionEmail };
+
+const sendEventStatusEmail = async (to, info = {}) => {
+    const {
+        name = 'Athlete',
+        eventTitle = 'HKN Sarsa Event',
+        date = '',
+        reportingTime = '',
+        startTime = '',
+        venue = 'HKN Sarsa',
+        status = 'confirmed',
+        reason = '',
+        playerId = ''
+    } = info;
+    if (!to) return false;
+
+    const isApproved = status === 'confirmed';
+    const subject = isApproved
+        ? `Invitation: ${eventTitle} — HKN Sarsa`
+        : `Update on Your Registration: ${eventTitle} — HKN Sarsa`;
+
+    const dateStr = date ? new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA';
+    const htmlContent = isApproved
+        ? `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+            <div style="background: #0b223d; padding: 20px 24px; color: #ffffff;">
+                <h2 style="margin: 0; color: #f7d229;">HKN Sarsa</h2>
+                <p style="margin: 4px 0 0; font-size: 13px; color: #cbd5e1;">Event Registration Confirmed</p>
+            </div>
+            <div style="padding: 24px; color: #1e293b; line-height: 1.6;">
+                <p>Dear <strong>${name}</strong>,</p>
+                <p>Congratulations! Your registration for <strong>${eventTitle}</strong> has been verified and confirmed by the coach. You are warmly invited to participate.</p>
+                <div style="background: #f8fafc; border-left: 4px solid #f7d229; padding: 14px 16px; border-radius: 6px; margin: 16px 0;">
+                    <p style="margin: 4px 0;"><strong>Event:</strong> ${eventTitle}</p>
+                    <p style="margin: 4px 0;"><strong>Date:</strong> ${dateStr}</p>
+                    ${reportingTime ? `<p style="margin: 4px 0;"><strong>Reporting Time:</strong> ${reportingTime}</p>` : ''}
+                    ${startTime ? `<p style="margin: 4px 0;"><strong>Start Time:</strong> ${startTime}</p>` : ''}
+                    <p style="margin: 4px 0;"><strong>Venue:</strong> ${venue}</p>
+                    ${playerId ? `<p style="margin: 4px 0;"><strong>Player ID:</strong> ${playerId}</p>` : ''}
+                </div>
+                <p>Please arrive on time with your valid identity proof.</p>
+                <p style="margin-top: 20px;">Best wishes,<br/><strong>HKN Sarsa (Handball Khel Nursery)</strong></p>
+            </div>
+        </div>`
+        : `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+            <div style="background: #0b223d; padding: 20px 24px; color: #ffffff;">
+                <h2 style="margin: 0; color: #f7d229;">HKN Sarsa</h2>
+                <p style="margin: 4px 0 0; font-size: 13px; color: #cbd5e1;">Event Registration Update</p>
+            </div>
+            <div style="padding: 24px; color: #1e293b; line-height: 1.6;">
+                <p>Dear <strong>${name}</strong>,</p>
+                <p>Thank you for applying for <strong>${eventTitle}</strong>. Unfortunately, your registration request could not be approved at this time.</p>
+                ${reason ? `<div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 12px 16px; border-radius: 6px; margin: 16px 0;"><strong>Reason:</strong> ${reason}</div>` : ''}
+                <p>If you believe this is a mistake or need help, please contact the HKN Sarsa coach team.</p>
+                <p style="margin-top: 20px;">Regards,<br/><strong>HKN Sarsa (Handball Khel Nursery)</strong></p>
+            </div>
+        </div>`;
+
+    const result = await sendViaProxy(to, subject, htmlContent);
+    if (result.success) {
+        console.log(`[Email Service] Event ${status} email sent to ${to}`);
+        return true;
+    }
+    console.error(`[Email Service] Event ${status} email failed for ${to}:`, result.error);
+    return false;
+};
+
+module.exports = { sendResolutionEmail, sendEventStatusEmail };
+

@@ -1,3 +1,5 @@
+const { checkEligibility } = require('../utils/eventEligibility');
+const { sendEventStatusEmail } = require('../utils/emailService');
 const express = require('express');
 const router = express.Router();
 const EventRegistration = require('../models/EventRegistration');
@@ -412,7 +414,8 @@ router.patch('/manage/registrations/:regId/status', protect, staffGuard, async (
       return res.status(400).json({ message: 'Invalid status' });
     }
     const reg = await EventRegModel.findById(req.params.regId)
-      .populate('event', 'title');
+      .populate('event', 'title date venue startTime reportingTime genderCategory ageCategory')
+      .populate('user', 'name email memberId personalInfo contactInfo');
     if (!reg) return res.status(404).json({ message: 'Registration not found' });
     reg.status = status;
     if (status === 'cancelled') {
@@ -422,10 +425,204 @@ router.patch('/manage/registrations/:regId/status', protect, staffGuard, async (
       reg.cancellationReason = '';
     }
     await reg.save();
+    if ((status === 'confirmed' || status === 'cancelled') && reg.user?.email) {
+      sendEventStatusEmail(reg.user.email, {
+        name: reg.user.name || 'Athlete',
+        eventTitle: reg.event?.title || 'HKN Sarsa Event',
+        date: reg.event?.date,
+        reportingTime: reg.event?.reportingTime || '',
+        startTime: reg.event?.startTime || '',
+        venue: reg.event?.venue || 'HKN Sarsa',
+        status,
+        reason: reg.cancellationReason || '',
+        playerId: reg.user.memberId || ''
+      }).catch((e) => console.error('Event email error:', e.message));
+    }
     res.json({ success: true, registration: reg });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
+
+// Check if User model is already required inside events.js
+const UserForEvents = require('../models/User');
+
+// Case B: Registered HKN Player (Player ID only + eligibility check)
+router.post('/register-player/:id', async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+
+    const playerId = String(req.body.playerId || '').trim().toUpperCase();
+    if (!playerId) return res.status(400).json({ message: 'Please enter your Player ID.' });
+
+    const user = await UserForEvents.findOne({ memberId: playerId, role: 'player' });
+    if (!user) {
+      return res.status(404).json({ message: 'Player ID not found. Please check your registered HKN Sarsa Player ID.' });
+    }
+
+    const check = checkEligibility(event, {
+      dob: user.personalInfo?.dob || '',
+      gender: user.personalInfo?.gender || ''
+    });
+    if (!check.eligible) {
+      return res.status(400).json({ message: check.issues[0], issues: check.issues });
+    }
+
+    const existing = await EventRegModel.findOne({
+      event: event._id,
+      user: user._id,
+      status: { $in: ['pending', 'confirmed'] }
+    });
+    if (existing) {
+      return res.status(409).json({
+        message: existing.status === 'confirmed'
+          ? 'You are already confirmed for this event.'
+          : 'Your registration request is already pending coach verification.'
+      });
+    }
+
+    const reg = await EventRegModel.create({
+      event: event._id,
+      user: user._id,
+      role: 'athlete',
+      status: 'pending',
+      paymentStatus: 'paid',
+      amountPaid: 0
+    });
+    res.status(201).json({
+      success: true,
+      message: 'Registration request submitted! It has been sent to the coach for verification.',
+      registration: reg
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Case C: Registered Viewer / Visitor (Age, DOB, Gender, Identity Proof + eligibility check)
+router.post('/register-viewer/:id', protect, async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+
+    const { age, dob, gender, idProofType, idProofUrl } = req.body;
+    if (!dob || !gender || !idProofUrl) {
+      return res.status(400).json({ message: 'DOB, gender, and identity proof are required.' });
+    }
+
+    const check = checkEligibility(event, { dob, age, gender });
+    if (!check.eligible) {
+      return res.status(400).json({ message: check.issues[0], issues: check.issues });
+    }
+
+    const existing = await EventRegModel.findOne({
+      event: event._id,
+      user: req.user._id,
+      status: { $in: ['pending', 'confirmed'] }
+    });
+    if (existing) {
+      return res.status(409).json({
+        message: existing.status === 'confirmed'
+          ? 'You are already confirmed for this event.'
+          : 'Your registration request is already pending coach verification.'
+      });
+    }
+
+    const reg = await EventRegModel.create({
+      event: event._id,
+      user: req.user._id,
+      role: 'spectator',
+      status: 'pending',
+      paymentStatus: 'paid',
+      amountPaid: 0,
+      idProofType: String(idProofType || 'Identity Proof').trim(),
+      idProofUrl: String(idProofUrl).trim()
+    });
+    res.status(201).json({
+      success: true,
+      message: 'Registration request submitted! It has been sent to the coach for verification.',
+      registration: reg
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Case A: New User (Name, Last Name, Email, DOB, Gender, Phone, Password, Identity Proof)
+router.post('/register-new/:id', async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+
+    const {
+      firstName, lastName, email, dob, gender,
+      contactNumber, password, confirmPassword, idProofType, idProofUrl
+    } = req.body;
+
+    if (!firstName || !lastName || !email || !dob || !gender || !contactNumber || !password || !confirmPassword || !idProofUrl) {
+      return res.status(400).json({ message: 'Please fill all required fields and upload identity proof.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    }
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: 'Password and Confirm Password do not match.' });
+    }
+
+    const check = checkEligibility(event, { dob, gender });
+    if (!check.eligible) {
+      return res.status(400).json({ message: check.issues[0], issues: check.issues });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanPhone = String(contactNumber).trim();
+    const existingEmail = await UserForEvents.findOne({ email: cleanEmail });
+    if (existingEmail) {
+      return res.status(409).json({ message: 'This email is already registered. Please log in to apply.' });
+    }
+    const existingPhone = await UserForEvents.findOne({ 'contactInfo.phone': cleanPhone });
+    if (existingPhone) {
+      return res.status(409).json({ message: 'This contact number is already registered. Please log in to apply.' });
+    }
+
+    const newUser = await UserForEvents.create({
+      name: `${String(firstName).trim()} ${String(lastName).trim()}`.trim(),
+      email: cleanEmail,
+      password,
+      role: 'visitor',
+      verificationStatus: 'verified',
+      isVerified: true,
+      personalInfo: {
+        gender: String(gender).trim(),
+        dob: String(dob).trim()
+      },
+      contactInfo: {
+        phone: cleanPhone
+      }
+    });
+
+    const reg = await EventRegModel.create({
+      event: event._id,
+      user: newUser._id,
+      role: 'spectator',
+      status: 'pending',
+      paymentStatus: 'paid',
+      amountPaid: 0,
+      idProofType: String(idProofType || 'Identity Proof').trim(),
+      idProofUrl: String(idProofUrl).trim()
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Account created & registration request submitted! It has been sent to the coach for verification.',
+      registration: reg
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
+
