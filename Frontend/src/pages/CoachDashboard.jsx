@@ -24,6 +24,7 @@ import { useAuth } from '../context/AuthContext'
 import logo from '../assets/HKNSarsa/brand/logo.png'
 import VerificationRequestsPage from './VerificationRequestsPage'
 import AttendancePage from './AttendancePage'
+import CoachProfileSection from '../components/coach/CoachProfileSection'
 
 const TABS = [
   { id: 'verifications', label: 'Player Requests', icon: RiShieldCheckLine },
@@ -957,84 +958,7 @@ export default function CoachDashboard() {
         )}
 
         {activeTab === 'profile' && (
-          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-[#0b223d] to-[#10375c] p-5 sm:p-6 text-white flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[#f7d229] text-[#0b223d] flex items-center justify-center text-2xl font-black shrink-0 overflow-hidden">
-                {user?.photoUrl || user?.personalInfo?.photo ? (
-                  <img
-                    src={user.photoUrl || user.personalInfo.photo}
-                    alt={coachName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  coachName.charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xl font-black truncate">{coachName}</h2>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#f7d229] text-[#0b223d]">
-                    {role}
-                  </span>
-                  {user?.memberId && (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15">
-                      ID: {user.memberId}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-6 space-y-3 text-sm">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <RiMailLine className="text-lg text-[#10375c] shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Email
-                  </p>
-                  <p className="font-bold text-slate-800 truncate">
-                    {user?.email || user?.contactInfo?.email || '—'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <RiPhoneLine className="text-lg text-[#10375c] shrink-0" />
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Phone
-                  </p>
-                  <p className="font-bold text-slate-800">
-                    {user?.contactInfo?.phone || user?.phone || '—'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <RiMapPinLine className="text-lg text-[#10375c] shrink-0" />
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Address
-                  </p>
-                  <p className="font-bold text-slate-800">
-                    {fullAddr || 'HKN Sarsa, Kurukshetra, Haryana'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <RiShieldCheckLine className="text-lg text-emerald-600 shrink-0" />
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Verification Status
-                  </p>
-                  <p className="font-bold text-emerald-700 capitalize">
-                    {user?.verificationStatus || 'verified'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <CoachProfileSection user={user} />
         )}
       </main>
     </div>
