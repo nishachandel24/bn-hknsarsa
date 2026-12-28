@@ -109,13 +109,15 @@ const HknSarsaEvents = () => {
     ? eventCatalogue
     : eventCatalogue.filter((event) => event.status === activeFilter)
 
+  const isMobileHero = typeof window !== 'undefined' && window.innerWidth <= 768
+
   return (
     <div className="hkn-home hkn-events-page">
       <HknSarsaHeader />
 
       <main>
-        <section className="hkn-events__hero">
-          <img src={heroImage} alt="HKN Sarsa athletes and coaches together" />
+        <section className="hkn-events__hero" style={isMobileHero ? { position: "relative", width: "100%", height: "220px", minHeight: "220px", maxHeight: "220px", padding: 0, overflow: "hidden", display: "block", background: "#0b223d" } : undefined}>
+          <img src={heroImage} alt="HKN Sarsa athletes and coaches together" style={isMobileHero ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", objectPosition: "center" } : undefined} />
           <div className="hkn-events__hero-shade" />
           <div className="hkn-events__hero-inner">
             <div className="hkn-events__hero-copy">
