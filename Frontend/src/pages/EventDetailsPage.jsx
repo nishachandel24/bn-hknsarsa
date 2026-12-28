@@ -30,7 +30,7 @@ function normalizeGender(g) {
   if (!s) return ''
   if (['male', 'boy', 'boys', 'man', 'men', 'm'].includes(s)) return 'male'
   if (['female', 'girl', 'girls', 'woman', 'women', 'f'].includes(s)) return 'female'
-  if (['mixed', 'all', 'open', 'any', 'other', 'both'].includes(s)) return 'mixed'
+  if (['mixed', 'all', 'open', 'any', 'other', 'both', 'co-ed', 'coed'].some((k) => s.includes(k))) return 'mixed'
   return s
 }
 
@@ -334,7 +334,7 @@ export default function EventDetailsPage() {
               </div>
               <div className="rounded-lg bg-[#f8fafc] p-2.5 border border-slate-100">
                 <dt className="text-[10px] font-bold uppercase text-slate-500">Gender</dt>
-                <dd className="font-semibold text-[#0b223d] mt-0.5">{event.genderCategory || 'Mixed / Open'}</dd>
+                <dd className="font-semibold text-[#0b223d] mt-0.5">{normalizeGender(event.genderCategory) === 'mixed' || !event.genderCategory ? 'All Genders' : event.genderCategory}</dd>
               </div>
               {event.duration && (
                 <div className="rounded-lg bg-[#f8fafc] p-2.5 border border-slate-100">

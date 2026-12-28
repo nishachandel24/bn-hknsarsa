@@ -16,7 +16,7 @@ function normalizeGender(g) {
   if (!s) return '';
   if (['male', 'boy', 'boys', 'man', 'men', 'm'].includes(s)) return 'male';
   if (['female', 'girl', 'girls', 'woman', 'women', 'f'].includes(s)) return 'female';
-  if (['mixed', 'all', 'open', 'any', 'other', 'both'].includes(s)) return 'mixed';
+  if (['mixed', 'all', 'open', 'any', 'other', 'both', 'co-ed', 'coed'].some((k) => s.includes(k))) return 'mixed';
   return s;
 }
 
