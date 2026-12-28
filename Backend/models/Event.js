@@ -42,6 +42,15 @@ const eventSchema = new mongoose.Schema({
     coach: { type: Number, default: 500 },
     club: { type: Number, default: 5000 },
   },
+  genderCategory: {
+    type: String,
+    enum: ['Boys / Men', 'Girls / Women', 'Mixed / Open'],
+    default: 'Mixed / Open',
+  },
+  ageCategory: {
+    type: String,
+    default: 'All Ages',
+  },
   duration: {
     type: String,
   },

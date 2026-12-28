@@ -39,6 +39,8 @@ const EMPTY_FORM = {
   registrationDeadline: '',
   location: 'HKN Sarsa, Kurukshetra',
   duration: '',
+  genderCategory: 'Mixed / Open',
+  ageCategory: 'Under-19',
   imageUrl: '',
   status: 'published',
   registrationOpen: true,
@@ -150,6 +152,8 @@ export default function CoachDashboard() {
         registrationDeadline: eventForm.registrationDeadline,
         location: eventForm.location,
         duration: eventForm.duration,
+        genderCategory: eventForm.genderCategory,
+        ageCategory: eventForm.ageCategory,
         imageUrl: eventForm.imageUrl,
         status: eventForm.status,
         registrationOpen: eventForm.registrationOpen,
@@ -408,6 +412,39 @@ export default function CoachDashboard() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Gender *
+                  </label>
+                  <select
+                    value={eventForm.genderCategory}
+                    onChange={(e) => setEventForm({ ...eventForm, genderCategory: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+                  >
+                    <option value="Boys / Men">Boys / Men</option>
+                    <option value="Girls / Women">Girls / Women</option>
+                    <option value="Mixed / Open">Mixed / Open</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Age Criteria *
+                  </label>
+                  <select
+                    value={eventForm.ageCategory}
+                    onChange={(e) => setEventForm({ ...eventForm, ageCategory: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+                  >
+                    <option value="Under-14">Under-14</option>
+                    <option value="Under-17">Under-17</option>
+                    <option value="Under-19">Under-19</option>
+                    <option value="Senior / Open">Senior / Open</option>
+                    <option value="All Ages">All Ages</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
                   Poster / Image URL (optional)
@@ -526,6 +563,16 @@ export default function CoachDashboard() {
                         {formatDate(ev.date)} • {ev.location}
                       </p>
                       <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-bold">
+                        {ev.genderCategory && (
+                          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                            {ev.genderCategory}
+                          </span>
+                        )}
+                        {ev.ageCategory && (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                            {ev.ageCategory}
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
                           Pending: {ev.regCounts?.pending || 0}
                         </span>
