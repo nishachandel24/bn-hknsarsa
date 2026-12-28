@@ -1,3 +1,4 @@
+import LiveUpcomingEvents from '../components/events/LiveUpcomingEvents'
 import KhelMahakumbhSection from '../components/Events/KhelMahakumbhSection';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
@@ -133,6 +134,7 @@ const HknSarsaEvents = () => {
         </section>
 
         <section className="hkn-events__listing" id="events">
+          <LiveUpcomingEvents />
           <div className="hkn-events__section-heading">
             <div><p className="hkn-home__eyebrow hkn-home__eyebrow--dark"><span /> Explore the calendar</p><h2>Find your<br /><em>next opportunity.</em></h2></div>
             <p>Discover open sessions, selection opportunities, tournaments, and moments where HKN Sarsa athletes made their mark.</p>
