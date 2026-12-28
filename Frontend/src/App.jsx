@@ -3,9 +3,9 @@ import VerificationPendingPage from './pages/VerificationPendingPage'
 import VerificationRequestsPage from './pages/VerificationRequestsPage'
 import CoachDashboard from './pages/CoachDashboard'
 import { forceScrollToTop } from './components/common/ScrollToTop'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
-import { AuthProvider } from './context/AuthContext'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import HknSarsaHeader from './components/layout/HknSarsaHeader'
 import HknSarsaFooter from './components/layout/HknSarsaFooter'
 import Home from './pages/Home'
@@ -53,6 +53,24 @@ import RegistrationManager from './pages/admin/RegistrationManager'
 import ManageVerifications from './pages/admin/ManageVerifications'
 import AttendancePage from './pages/AttendancePage';
 
+function CoachRedirectGuard() {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (loading || !user) return
+    const role = String(user.role || '').toLowerCase()
+    if (role !== 'coach') return
+    if (location.pathname === '/coach-dashboard') return
+    if (location.pathname.startsWith('/admin')) return
+    if (location.pathname === '/view-pdf') return
+    navigate('/coach-dashboard', { replace: true })
+  }, [user, loading, location.pathname, navigate])
+
+  return null
+}
+
 function App() {
   const location = useLocation()
 
@@ -69,6 +87,7 @@ function App() {
 
   return (
     <AuthProvider>
+      <CoachRedirectGuard />
       <AnimatePresence mode="wait" onExitComplete={forceScrollToTop}>
         <Routes location={location} key={location.pathname}>
           {/* Dedicated Full Page Routes */}
