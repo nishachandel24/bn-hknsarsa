@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -290,12 +291,35 @@ router.delete('/assets/:id', protect, adminGuard, async (req, res) => {
 // @desc    Get all published events
 // @route   GET /api/admin/events
 // @access  Public
+
+async function isVerifiedHknUser(req) {
+  try {
+    const auth = req.headers.authorization || '';
+    if (!auth.startsWith('Bearer ')) return false;
+    const token = auth.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecretkey');
+    const u = await User.findById(decoded.id)
+      .select('role verificationStatus isVerified')
+      .lean();
+    if (!u) return false;
+    const r = String(u.role || '').toLowerCase();
+    if (['coach', 'owner', 'admin'].includes(r)) return true;
+    return u.verificationStatus === 'verified' || u.isVerified === true;
+  } catch {
+    return false;
+  }
+}
+
 router.get('/events', async (req, res) => {
   if (isLocalDemo) {
     return res.json(localStore.events);
   }
   try {
-    const events = await Event.find({ status: 'published' }).sort({ date: 1 });
+    const allowedAll = await isVerifiedHknUser(req);
+    const query = allowedAll
+      ? { status: 'published' }
+      : { status: 'published', audience: { $ne: 'hkn_only' } };
+    const events = await Event.find(query).sort({ date: 1 });
     res.json(events);
   } catch (error) {
     res.status(500).json({ message: error.message });
