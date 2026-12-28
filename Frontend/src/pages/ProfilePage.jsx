@@ -1172,7 +1172,7 @@ return (
                     <div>
                       <h4 className="text-amber-900 font-black text-sm uppercase tracking-wider mb-1">Compulsory Documents</h4>
                       <p className="text-[11px] text-amber-700 font-bold leading-relaxed">
-                        To join tournaments and be verified, you MUST upload all 4 documents below. 
+                        To join tournaments and be verified, you MUST upload all 5 documents below. 
                         Files must be in <span className="underline font-black text-amber-900">JPG or PNG only</span> — PDFs are not accepted. Maximum size: <span className="underline">2MB</span>.
                       </p>
                     </div>
@@ -1189,7 +1189,7 @@ return (
                     ] : []).map((doc) => {
                       const url = formData.documents?.[doc.key] || (doc.altKey ? formData.documents?.[doc.altKey] : '');
                       const uploadStatus = uploadingStates[doc.key];
-                      const canEditDoc = isEditing && (doc.isPhoto || (!url && !user.isVerified));
+                      const canEditDoc = doc.isPhoto || !url;
                       
                       return (
                         <div key={doc.key} className={`p-6 rounded-3xl border flex flex-col gap-6 group hover:shadow-xl transition-all duration-500 ${
