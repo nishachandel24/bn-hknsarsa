@@ -240,6 +240,21 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
     if (!title || !description || !date || !registrationDeadline || !location) {
       return res.status(400).json({ message: 'Please fill all required event fields' });
     }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const evDate = new Date(date);
+    const dlDate = new Date(registrationDeadline);
+    evDate.setHours(0, 0, 0, 0);
+    dlDate.setHours(0, 0, 0, 0);
+    if (Number.isNaN(evDate.getTime()) || evDate < today) {
+      return res.status(400).json({ message: 'Cannot create an event in the past' });
+    }
+    if (Number.isNaN(dlDate.getTime()) || dlDate < today) {
+      return res.status(400).json({ message: 'Registration deadline cannot be in the past' });
+    }
+    if (dlDate > evDate) {
+      return res.status(400).json({ message: 'Registration deadline must be on or before event date' });
+    }
     const fallbackImg = 'https://res.cloudinary.com/demo/image/upload/sample.jpg';
     const created = await EventModel.create({
       title: String(title).trim(),
@@ -274,6 +289,15 @@ router.patch('/manage/:id/toggle', protect, staffGuard, async (req, res) => {
     if (typeof req.body.registrationOpen === 'boolean') {
       event.registrationOpen = req.body.registrationOpen;
     } else if (req.body.status) {
+      if (req.body.status === 'published') {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const evDate = new Date(event.date);
+        evDate.setHours(0, 0, 0, 0);
+        if (evDate < today) {
+          return res.status(400).json({ message: 'Cannot publish an event with a past date' });
+        }
+      }
       event.status = req.body.status === 'draft' ? 'draft' : 'published';
     } else {
       event.registrationOpen = !event.registrationOpen;

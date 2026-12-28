@@ -193,12 +193,15 @@ export default function CoachDashboard() {
   }
 
   const handlePublish = async (ev) => {
+    setEventErr('')
     setBusyId(ev._id)
     try {
       await api.patch(`/user-events/manage/${ev._id}/toggle`, {
         status: ev.status === 'draft' ? 'published' : 'draft',
       })
       loadEvents()
+    } catch (err) {
+      setEventErr(err?.response?.data?.message || 'Could not update event status')
     } finally {
       setBusyId('')
     }
@@ -238,6 +241,7 @@ export default function CoachDashboard() {
 
   const todayStart = new Date()
   todayStart.setHours(0, 0, 0, 0)
+  const todayStr = `${todayStart.getFullYear()}-${String(todayStart.getMonth() + 1).padStart(2, '0')}-${String(todayStart.getDate()).padStart(2, '0')}`
   const filteredEvents = events.filter((ev) => {
     const evDate = ev.date ? new Date(ev.date) : null
     if (eventListFilter === 'published') return ev.status !== 'draft'
@@ -450,6 +454,7 @@ export default function CoachDashboard() {
                   <input
                     required
                     type="date"
+                    min={todayStr}
                     value={eventForm.date}
                     onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
@@ -462,6 +467,8 @@ export default function CoachDashboard() {
                   <input
                     required
                     type="date"
+                    min={todayStr}
+                    max={eventForm.date || undefined}
                     value={eventForm.registrationDeadline}
                     onChange={(e) =>
                       setEventForm({ ...eventForm, registrationDeadline: e.target.value })
@@ -691,10 +698,10 @@ export default function CoachDashboard() {
                           </span>
                         )}
                         <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
-                          Pending: {ev.regCounts?.pending || 0}
+                          Pending Requests: {ev.regCounts?.pending || 0}
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                          Confirmed: {ev.regCounts?.confirmed || 0}
+                          Approved: {ev.regCounts?.confirmed || 0}
                         </span>
                       </div>
                     </div>
