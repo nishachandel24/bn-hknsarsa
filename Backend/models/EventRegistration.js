@@ -58,6 +58,14 @@ const eventRegistrationSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  aadhaarFrontUrl: {
+    type: String,
+    default: '',
+  },
+  aadhaarBackUrl: {
+    type: String,
+    default: '',
+  },
   allowReapply: {
     type: Boolean,
     default: false,

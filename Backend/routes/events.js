@@ -1,5 +1,7 @@
 const { checkEligibility } = require('../utils/eventEligibility');
-const { sendEventStatusEmail } = require('../utils/emailService');
+const crypto = require('crypto');
+const EventOtp = require('../models/EventOtp');
+const { sendEventStatusEmail, sendEventOtpEmail } = require('../utils/emailService');
 const express = require('express');
 const router = express.Router();
 const EventRegistration = require('../models/EventRegistration');
@@ -448,7 +450,66 @@ router.patch('/manage/registrations/:regId/status', protect, staffGuard, async (
 // Check if User model is already required inside events.js
 const UserForEvents = require('../models/User');
 
-// Case B: Registered HKN Player (Player ID only + eligibility check)
+function hashOtp(otp) {
+  return crypto.createHash('sha256').update(String(otp)).digest('hex');
+}
+
+// Send Email OTP for Event Registration
+router.post('/send-otp', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const eventId = req.body.eventId;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+    if (!eventId) return res.status(400).json({ message: 'Event ID is required.' });
+    const event = await Event.findById(eventId).select('title');
+    if (!event) return res.status(404).json({ message: 'Event not found.' });
+
+    const recent = await EventOtp.findOne({ email, eventId }).sort({ createdAt: -1 });
+    if (recent && Date.now() - new Date(recent.createdAt).getTime() < 30 * 1000) {
+      return res.status(429).json({ message: 'Please wait 30 seconds before requesting another OTP.' });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await EventOtp.deleteMany({ email, eventId });
+    await EventOtp.create({ email, eventId, otpHash: hashOtp(otp), verified: false });
+
+    const sent = await sendEventOtpEmail(email, otp, event.title);
+    if (!sent) {
+      return res.status(502).json({ message: 'Failed to send OTP email. Check GOOGLE_SCRIPT_URL email config.' });
+    }
+    res.json({ success: true, message: `OTP sent to ${email}. Valid for 10 minutes.` });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Verify Email OTP for Event Registration
+router.post('/verify-otp', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    const eventId = req.body.eventId;
+    if (!email || !otp || !eventId) {
+      return res.status(400).json({ message: 'Email, OTP, and event ID are required.' });
+    }
+    const record = await EventOtp.findOne({ email, eventId }).sort({ createdAt: -1 });
+    if (!record) {
+      return res.status(400).json({ message: 'OTP expired or not found. Please request a new OTP.' });
+    }
+    if (record.otpHash !== hashOtp(otp)) {
+      return res.status(400).json({ message: 'Invalid OTP. Please try again.' });
+    }
+    record.verified = true;
+    await record.save();
+    res.json({ success: true, verified: true, message: 'Email verified successfully!' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Case B: Registered HKN Player (Player ID + OTP + missing Aadhaar check)
 router.post('/register-player/:id', async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
@@ -462,10 +523,21 @@ router.post('/register-player/:id', async (req, res) => {
       return res.status(404).json({ message: 'Player ID not found. Please check your registered HKN Sarsa Player ID.' });
     }
 
-    const check = checkEligibility(event, {
-      dob: user.personalInfo?.dob || '',
-      gender: user.personalInfo?.gender || ''
-    });
+    const email = String(user.email || '').trim().toLowerCase();
+    const verifiedOtp = await EventOtp.findOne({ email, eventId: event._id, verified: true });
+    if (!verifiedOtp) {
+      return res.status(400).json({ message: 'Please verify your email with OTP before submitting.' });
+    }
+
+    const aadhaarFrontUrl = String(req.body.aadhaarFrontUrl || user.documents?.aadhaarFront || '').trim();
+    const aadhaarBackUrl = String(req.body.aadhaarBackUrl || user.documents?.aadhaarBack || '').trim();
+    if (!aadhaarFrontUrl || !aadhaarBackUrl) {
+      return res.status(400).json({ message: 'Please upload both Aadhaar Card (Front & Back).' });
+    }
+
+    const dob = req.body.dob || user.personalInfo?.dob || '';
+    const gender = req.body.gender || user.personalInfo?.gender || '';
+    const check = checkEligibility(event, { dob, gender });
     if (!check.eligible) {
       return res.status(400).json({ message: check.issues[0], issues: check.issues });
     }
@@ -489,11 +561,16 @@ router.post('/register-player/:id', async (req, res) => {
       role: 'athlete',
       status: 'pending',
       paymentStatus: 'paid',
-      amountPaid: 0
+      amountPaid: 0,
+      idProofType: 'Aadhaar Card',
+      idProofUrl: aadhaarFrontUrl,
+      aadhaarFrontUrl,
+      aadhaarBackUrl
     });
+    await EventOtp.deleteMany({ email, eventId: event._id });
     res.status(201).json({
       success: true,
-      message: 'Registration request submitted! It has been sent to the coach for verification.',
+      message: 'Registration request sent to the coach! You will receive an email update once confirmed or rejected.',
       registration: reg
     });
   } catch (err) {
@@ -501,15 +578,27 @@ router.post('/register-player/:id', async (req, res) => {
   }
 });
 
-// Case C: Registered Viewer / Visitor (Age, DOB, Gender, Identity Proof + eligibility check)
+// Case C: Registered Viewer / Visitor (missing fields + Aadhaar Front/Back + OTP)
 router.post('/register-viewer/:id', protect, async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
     if (!event) return res.status(404).json({ message: 'Event not found' });
 
-    const { age, dob, gender, idProofType, idProofUrl } = req.body;
-    if (!dob || !gender || !idProofUrl) {
-      return res.status(400).json({ message: 'DOB, gender, and identity proof are required.' });
+    const user = await UserForEvents.findById(req.user._id);
+    const email = String(user?.email || '').trim().toLowerCase();
+    const verifiedOtp = await EventOtp.findOne({ email, eventId: event._id, verified: true });
+    if (!verifiedOtp) {
+      return res.status(400).json({ message: 'Please verify your email with OTP before submitting.' });
+    }
+
+    const dob = String(req.body.dob || user?.personalInfo?.dob || '').trim();
+    const gender = String(req.body.gender || user?.personalInfo?.gender || '').trim();
+    const age = req.body.age;
+    const aadhaarFrontUrl = String(req.body.aadhaarFrontUrl || user?.documents?.aadhaarFront || '').trim();
+    const aadhaarBackUrl = String(req.body.aadhaarBackUrl || user?.documents?.aadhaarBack || '').trim();
+
+    if (!dob || !gender || !aadhaarFrontUrl || !aadhaarBackUrl) {
+      return res.status(400).json({ message: 'DOB, gender, and Aadhaar Card (Front & Back) are required.' });
     }
 
     const check = checkEligibility(event, { dob, age, gender });
@@ -537,12 +626,15 @@ router.post('/register-viewer/:id', protect, async (req, res) => {
       status: 'pending',
       paymentStatus: 'paid',
       amountPaid: 0,
-      idProofType: String(idProofType || 'Identity Proof').trim(),
-      idProofUrl: String(idProofUrl).trim()
+      idProofType: 'Aadhaar Card',
+      idProofUrl: aadhaarFrontUrl,
+      aadhaarFrontUrl,
+      aadhaarBackUrl
     });
+    await EventOtp.deleteMany({ email, eventId: event._id });
     res.status(201).json({
       success: true,
-      message: 'Registration request submitted! It has been sent to the coach for verification.',
+      message: 'Registration request sent to the coach! You will receive an email update once confirmed or rejected.',
       registration: reg
     });
   } catch (err) {
@@ -550,7 +642,7 @@ router.post('/register-viewer/:id', protect, async (req, res) => {
   }
 });
 
-// Case A: New User (Name, Last Name, Email, DOB, Gender, Phone, Password, Identity Proof)
+// Case A: New User (Name, Email, 10-digit Phone, DOB, Gender, Password, Aadhaar Front+Back, OTP)
 router.post('/register-new/:id', async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
@@ -558,11 +650,18 @@ router.post('/register-new/:id', async (req, res) => {
 
     const {
       firstName, lastName, email, dob, gender,
-      contactNumber, password, confirmPassword, idProofType, idProofUrl
+      contactNumber, password, confirmPassword,
+      aadhaarFrontUrl, aadhaarBackUrl
     } = req.body;
 
-    if (!firstName || !lastName || !email || !dob || !gender || !contactNumber || !password || !confirmPassword || !idProofUrl) {
-      return res.status(400).json({ message: 'Please fill all required fields and upload identity proof.' });
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPhone = String(contactNumber || '').replace(/\D/g, '');
+
+    if (!firstName || !lastName || !cleanEmail || !dob || !gender || !cleanPhone || !password || !confirmPassword || !aadhaarFrontUrl || !aadhaarBackUrl) {
+      return res.status(400).json({ message: 'Please fill all required fields and upload both sides of Aadhaar Card.' });
+    }
+    if (cleanPhone.length !== 10) {
+      return res.status(400).json({ message: 'Contact number must be exactly 10 digits.' });
     }
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
@@ -571,13 +670,16 @@ router.post('/register-new/:id', async (req, res) => {
       return res.status(400).json({ message: 'Password and Confirm Password do not match.' });
     }
 
+    const verifiedOtp = await EventOtp.findOne({ email: cleanEmail, eventId: event._id, verified: true });
+    if (!verifiedOtp) {
+      return res.status(400).json({ message: 'Please verify your email with OTP before submitting.' });
+    }
+
     const check = checkEligibility(event, { dob, gender });
     if (!check.eligible) {
       return res.status(400).json({ message: check.issues[0], issues: check.issues });
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
-    const cleanPhone = String(contactNumber).trim();
     const existingEmail = await UserForEvents.findOne({ email: cleanEmail });
     if (existingEmail) {
       return res.status(409).json({ message: 'This email is already registered. Please log in to apply.' });
@@ -587,7 +689,11 @@ router.post('/register-new/:id', async (req, res) => {
       return res.status(409).json({ message: 'This contact number is already registered. Please log in to apply.' });
     }
 
+    const baseUser = cleanEmail.split('@')[0].replace(/[^a-z0-9_]/gi, '').toLowerCase() || 'user';
+    const username = `${baseUser}_${Math.floor(1000 + Math.random() * 9000)}`;
+
     const newUser = await UserForEvents.create({
+      username,
       name: `${String(firstName).trim()} ${String(lastName).trim()}`.trim(),
       email: cleanEmail,
       password,
@@ -600,6 +706,10 @@ router.post('/register-new/:id', async (req, res) => {
       },
       contactInfo: {
         phone: cleanPhone
+      },
+      documents: {
+        aadhaarFront: String(aadhaarFrontUrl).trim(),
+        aadhaarBack: String(aadhaarBackUrl).trim()
       }
     });
 
@@ -610,13 +720,16 @@ router.post('/register-new/:id', async (req, res) => {
       status: 'pending',
       paymentStatus: 'paid',
       amountPaid: 0,
-      idProofType: String(idProofType || 'Identity Proof').trim(),
-      idProofUrl: String(idProofUrl).trim()
+      idProofType: 'Aadhaar Card',
+      idProofUrl: String(aadhaarFrontUrl).trim(),
+      aadhaarFrontUrl: String(aadhaarFrontUrl).trim(),
+      aadhaarBackUrl: String(aadhaarBackUrl).trim()
     });
+    await EventOtp.deleteMany({ email: cleanEmail, eventId: event._id });
 
     res.status(201).json({
       success: true,
-      message: 'Account created & registration request submitted! It has been sent to the coach for verification.',
+      message: 'Registration request sent to the coach! You will receive an email update once confirmed or rejected.',
       registration: reg
     });
   } catch (err) {
@@ -625,4 +738,3 @@ router.post('/register-new/:id', async (req, res) => {
 });
 
 module.exports = router;
-

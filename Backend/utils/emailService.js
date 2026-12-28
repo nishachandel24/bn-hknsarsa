@@ -116,5 +116,33 @@ const sendEventStatusEmail = async (to, info = {}) => {
     return false;
 };
 
-module.exports = { sendResolutionEmail, sendEventStatusEmail };
+
+const sendEventOtpEmail = async (to, otp, eventTitle = 'HKN Sarsa Event') => {
+    if (!to || !otp) return false;
+    const subject = `Your OTP for ${eventTitle} — HKN Sarsa`;
+    const htmlContent = `
+        <div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+            <div style="background: #0b223d; padding: 18px 22px; color: #ffffff;">
+                <h2 style="margin: 0; color: #f7d229;">HKN Sarsa</h2>
+                <p style="margin: 4px 0 0; font-size: 12px; color: #cbd5e1;">Email Verification OTP</p>
+            </div>
+            <div style="padding: 24px; color: #1e293b; line-height: 1.6;">
+                <p>Use this One-Time Password (OTP) to verify your email for <strong>${eventTitle}</strong>:</p>
+                <div style="background: #f8fafc; border: 2px dashed #0b223d; border-radius: 8px; text-align: center; padding: 14px; margin: 18px 0;">
+                    <span style="font-size: 28px; font-weight: 800; letter-spacing: 8px; color: #0b223d;">${otp}</span>
+                </div>
+                <p style="font-size: 12px; color: #64748b;">This OTP is valid for 10 minutes. Do not share it with anyone.</p>
+            </div>
+        </div>`;
+    const result = await sendViaProxy(to, subject, htmlContent);
+    if (result.success) {
+        console.log(`[Email Service] OTP email sent to ${to}`);
+        return true;
+    }
+    console.error(`[Email Service] OTP email failed for ${to}:`, result.error);
+    return false;
+};
+
+module.exports = { sendResolutionEmail, sendEventStatusEmail, sendEventOtpEmail };
+
 
