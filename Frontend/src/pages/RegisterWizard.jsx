@@ -238,7 +238,7 @@ const RegisterWizard = () => {
     setFormError('')
     const instantRoleLabel = form.role === 'coach' ? 'Coach' : form.role === 'club' ? 'Club / Team' : 'Player'
     if (form.role !== 'visitor' && form.role !== 'owner') {
-      const instantMsg = `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} submitted for ${displayName || 'you'}! Once the Coach or Owner confirms verification, you can log in and maintain your ${instantRoleLabel} profile.`
+      const instantMsg = form.role === 'coach' ? `Creating Coach account for ${displayName || 'you'}! No verification wait needed.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} submitted for ${displayName || 'you'}! Once the Coach or Owner confirms verification, you can log in and maintain your ${instantRoleLabel} profile.`
       setConfirmation(instantMsg)
       window.alert(instantMsg)
     }
@@ -339,7 +339,7 @@ const RegisterWizard = () => {
       if (form.role === 'visitor' || form.role === 'owner') { registerLocalUser({ email: form.email, password: form.password, registrationData }) }
       setRegistration(registrationData)
       setFormError('')
-      const msg = form.role === 'visitor' ? `Registration successful! Welcome ${displayName}.` : form.role === 'owner' ? `Welcome ${displayName}! Your Owner account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
+      const msg = form.role === 'visitor' ? `Registration successful! Welcome ${displayName}.` : form.role === 'coach' ? `Welcome ${displayName}! Your Coach account is ready. Opening Coach Dashboard.` : form.role === 'owner' ? `Welcome ${displayName}! Your Owner account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
       setConfirmation(msg)
       if (form.role === 'visitor' || form.role === 'owner') {
         window.alert(msg)
