@@ -116,10 +116,10 @@ const HknSarsaEvents = () => {
       <HknSarsaHeader />
 
       <main>
-        <section className="hkn-events__hero" style={isMobileHero ? { position: "relative", width: "100%", height: "220px", minHeight: "220px", maxHeight: "220px", padding: 0, overflow: "hidden", display: "block", background: "#0b223d" } : undefined}>
-          <img src={heroImage} alt="HKN Sarsa athletes and coaches together" style={isMobileHero ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", objectPosition: "center" } : undefined} />
-          <div className="hkn-events__hero-shade" />
-          <div className="hkn-events__hero-inner">
+        <section className="hkn-events__hero" style={isMobileHero ? { position: "relative", width: "100%", height: "auto", minHeight: 0, maxHeight: "none", padding: 0, overflow: "hidden", display: "block", background: "#0b223d" } : undefined}>
+          <img src={heroImage} alt="HKN Sarsa athletes and coaches together" style={isMobileHero ? { position: "relative", width: "100%", height: "auto", display: "block", objectFit: "cover" } : undefined} />
+          <div className="hkn-events__hero-shade" style={isMobileHero ? { position: "absolute", inset: 0, zIndex: 1 } : undefined} />
+          <div className="hkn-events__hero-inner" style={isMobileHero ? { position: "absolute", inset: 0, zIndex: 2, width: "100%", height: "100%", padding: "14px 18px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", boxSizing: "border-box" } : undefined}>
             <div className="hkn-events__hero-copy">
               <p className="hkn-home__eyebrow"><span /> Events &amp; trials</p>
               <h1>Where training<br /><em>meets the arena.</em></h1>
