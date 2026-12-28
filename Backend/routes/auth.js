@@ -285,19 +285,74 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    const getLockMinutes = (level) => {
+      if (level <= 1) return 5;
+      if (level === 2) return 15;
+      if (level === 3) return 30;
+      if (level === 4) return 60;
+      return Math.min(1440, 60 * Math.pow(2, level - 4));
+    };
+    const formatLockTime = (ms) => {
+      const totalSec = Math.max(1, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return m > 0 ? `${h} hr ${m} min` : `${h} hr`;
+      if (m > 0) return s > 0 ? `${m} min ${s} sec` : `${m} min`;
+      return `${s} sec`;
+    };
+
     const user = await User.findOne({
       $or: [{ username }, { email: username }]
     }).select('+password');
 
-    if (user && (await user.matchPassword(password))) {
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    const now = Date.now();
+    if (user.lockUntil && user.lockUntil.getTime() > now) {
+      const remainingMs = user.lockUntil.getTime() - now;
+      return res.status(429).json({
+        message: `Too many failed attempts. Sign in is locked for ${formatLockTime(remainingMs)}.`,
+        retryAfterSeconds: Math.ceil(remainingMs / 1000),
+        lockUntil: user.lockUntil,
+      });
+    }
+
+    const isMatch = await user.matchPassword(password);
+    if (isMatch) {
+      if (user.failedLoginAttempts > 0 || user.lockoutLevel > 0 || user.lockUntil) {
+        user.failedLoginAttempts = 0;
+        user.lockoutLevel = 0;
+        user.lockUntil = null;
+        await user.save({ validateBeforeSave: false });
+      }
       const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'supersecretkey', { expiresIn: '30d' });
-      // Return full user object for immediate profile access
       const userObj = user.toObject();
       delete userObj.password;
-      res.json({ ...userObj, token });
-    } else {
-      res.status(401).json({ message: 'Invalid credentials' });
+      return res.json({ ...userObj, token });
     }
+
+    // Wrong password: track attempts and escalate lock duration
+    user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
+    if (user.lockoutLevel > 0 || user.failedLoginAttempts > 3) {
+      user.lockoutLevel = (user.lockoutLevel || 0) + 1;
+      const lockMs = getLockMinutes(user.lockoutLevel) * 60 * 1000;
+      user.lockUntil = new Date(now + lockMs);
+      await user.save({ validateBeforeSave: false });
+      return res.status(429).json({
+        message: `Too many failed attempts. Sign in is locked for ${formatLockTime(lockMs)}.`,
+        retryAfterSeconds: Math.ceil(lockMs / 1000),
+        lockUntil: user.lockUntil,
+      });
+    }
+
+    await user.save({ validateBeforeSave: false });
+    const left = Math.max(0, 4 - user.failedLoginAttempts);
+    return res.status(401).json({
+      message: `Invalid password. ${left} attempt(s) left before a 5-minute lock.`,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

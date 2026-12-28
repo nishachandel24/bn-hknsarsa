@@ -31,6 +31,9 @@ const userSchema = new mongoose.Schema({
     default: 'user',
   },
   // Profile Data (filled during registration)
+  failedLoginAttempts: { type: Number, default: 0 },
+  lockoutLevel: { type: Number, default: 0 },
+  lockUntil: { type: Date, default: null },
   clubInfo: {
     clubName: String,
     contactPerson: String,
