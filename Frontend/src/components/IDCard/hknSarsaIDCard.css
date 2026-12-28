@@ -407,3 +407,15 @@
 .hkn-id-coach .hkn-id-brand-sub {
   color: #102a43 !important;
 }
+
+/* Back card bottom band for Coach ID Card */
+.hkn-id-coach .hkn-id-back-wave {
+  background: linear-gradient(135deg, #f7d229 0%, #eab308 100%) !important;
+  color: #0b223d !important;
+}
+.hkn-id-coach .hkn-id-back-wave .hkn-id-brand-title,
+.hkn-id-coach .hkn-id-back-wave p,
+.hkn-id-coach .hkn-id-back-wave span,
+.hkn-id-coach .hkn-id-back-wave div {
+  color: #0b223d !important;
+}
