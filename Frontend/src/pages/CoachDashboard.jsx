@@ -787,14 +787,16 @@ export default function CoachDashboard() {
                           <RiEditLine /> Edit
                         </button>
                       )}
-                      <button
-                        type="button"
-                        disabled={busyId === ev._id}
-                        onClick={() => handlePublish(ev)}
-                        className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                      >
-                        {ev.status === 'draft' ? 'Publish' : 'Move to Draft'}
-                      </button>
+                      {ev.status === 'draft' && (
+                        <button
+                          type="button"
+                          disabled={busyId === ev._id}
+                          onClick={() => handlePublish(ev)}
+                          className="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                        >
+                          Publish
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={busyId === ev._id}

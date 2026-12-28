@@ -348,6 +348,9 @@ router.patch('/manage/:id/toggle', protect, staffGuard, async (req, res) => {
     if (typeof req.body.registrationOpen === 'boolean') {
       event.registrationOpen = req.body.registrationOpen;
     } else if (req.body.status) {
+      if (req.body.status === 'draft' && event.status === 'published') {
+        return res.status(403).json({ message: 'Published events cannot be moved back to draft' });
+      }
       if (req.body.status === 'published') {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
