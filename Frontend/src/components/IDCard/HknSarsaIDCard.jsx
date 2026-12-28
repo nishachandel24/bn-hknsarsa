@@ -106,6 +106,7 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
     return a > 0 && a < 120 ? a : '';
   };
   const resolvedAge = registration.age || calcAgeFromDob(dobRaw);
+  const isCoach = String(registration.role || '').toLowerCase() === 'coach'
   const ageGender = [resolvedAge ? `${resolvedAge} yrs` : '', registration.gender || ''].filter(Boolean).join(' · ') || '—'
   const bloodGroup = registration.bloodGroup || registration.blood_group || '—'
   const memberId = registration.memberId || 'HKN-SARSA-ID'
@@ -157,10 +158,10 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
       <rect x="142" y="27" width="56" height="9" rx="5" fill="#cbd5e1"/>
       <g clip-path="url(#frontClip)">
         <rect x="34" y="42" width="272" height="440" fill="#ffffff"/>
-        <rect x="34" y="42" width="272" height="162" fill="url(#hknWave)"/>
+        <rect x="34" y="42" width="272" height="162" fill="${isCoach ? '#f7d229' : 'url(#hknWave)'}"/>
         <ellipse cx="170" cy="212" rx="170" ry="30" fill="#ffffff"/>
         ${logoSource ? `<image href="${escapeXml(logoSource)}" x="146" y="60" width="48" height="48" preserveAspectRatio="xMidYMid meet"/>` : ''}
-        <text x="170" y="124" text-anchor="middle" fill="#f7d229" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="2">HKN SARSA</text>
+        <text x="170" y="124" text-anchor="middle" fill="${isCoach ? '#0b223d' : '#f7d229'}" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="2">HKN SARSA</text>
         <circle cx="170" cy="196" r="52" fill="#ffffff"/>
         <circle cx="170" cy="196" r="46" fill="#e2e8f0" stroke="#0f2f46" stroke-width="2.5"/>
         ${photoSource ? `<image href="${escapeXml(photoSource)}" x="124" y="150" width="92" height="92" clip-path="url(#photoClip)" preserveAspectRatio="xMidYMid slice"/>` : ''}
@@ -192,12 +193,12 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
         <text x="414" y="275" fill="#0b1421" font-family="Arial,sans-serif" font-size="10" font-weight="700">If this card is found, please inform:</text>
         <text x="414" y="292" fill="#334155" font-family="Arial,sans-serif" font-size="9.5">Office Email: hknsarsa@gmail.com</text>
         <text x="414" y="307" fill="#334155" font-family="Arial,sans-serif" font-size="9.5">Office Contact: +91 98964 50005</text>
-        <rect x="394" y="352" width="272" height="130" fill="url(#hknWave)"/>
+        <rect x="394" y="352" width="272" height="130" fill="${isCoach ? '#f7d229' : 'url(#hknWave)'}"/>
         <ellipse cx="530" cy="348" rx="170" ry="26" fill="#ffffff"/>
         ${logoSource ? `<image href="${escapeXml(logoSource)}" x="508" y="378" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>` : ''}
-        <text x="530" y="438" text-anchor="middle" fill="#f7d229" font-family="Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="2">HKN SARSA</text>
-        <text x="530" y="454" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="8.5">VPO Sarsa, Pehowa,</text>
-        <text x="530" y="467" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="8.5">Kurukshetra, Haryana 136128</text>
+        <text x="530" y="438" text-anchor="middle" fill="${isCoach ? '#0b223d' : '#f7d229'}" font-family="Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="2">HKN SARSA</text>
+        <text x="530" y="454" text-anchor="middle" fill="${isCoach ? '#0b223d' : '#e2e8f0'}" font-family="Arial,sans-serif" font-size="8.5">VPO Sarsa, Pehowa,</text>
+        <text x="530" y="467" text-anchor="middle" fill="${isCoach ? '#0b223d' : '#e2e8f0'}" font-family="Arial,sans-serif" font-size="8.5">Kurukshetra, Haryana 136128</text>
       </g>
     </svg>`
   }
@@ -224,7 +225,7 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
   }
 
   return (
-    <div className="hkn-id-wrap">
+    <div className={`hkn-id-wrap${isCoach ? " hkn-id-coach" : ""}`}>
       <div className="hkn-id-head">
         <h2>Your HKN Sarsa ID Card</h2>
         <p>Preview both sides below. Download or print to bring for academy sessions and trial verification.</p>

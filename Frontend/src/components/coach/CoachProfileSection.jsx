@@ -29,6 +29,7 @@ export default function CoachProfileSection({ user }) {
       firstName: u?.personalInfo?.firstName || '',
       lastName: u?.personalInfo?.lastName || '',
       gender: u?.personalInfo?.gender || '',
+      dob: u?.personalInfo?.dob ? String(u.personalInfo.dob).split('T')[0] : (u?.personalInfo?.birthDate ? String(u.personalInfo.birthDate).split('T')[0] : ''),
       bloodGroup: u?.personalInfo?.bloodGroup || '',
     },
     contactInfo: {
@@ -77,10 +78,7 @@ export default function CoachProfileSection({ user }) {
     memberId,
     role,
     name: coachName,
-    dob:
-      user?.registration?.dob ||
-      (user?.personalInfo?.dob ? String(user.personalInfo.dob).split('T')[0] : '') ||
-      (user?.personalInfo?.birthDate ? String(user.personalInfo.birthDate).split('T')[0] : ''),
+    dob: form.personalInfo.dob || user?.registration?.dob || '',
     age: user?.registration?.age || user?.personalInfo?.age || '',
     fatherName: user?.registration?.fatherName || user?.guardianInfo?.fatherName || '',
     bloodGroup: form.personalInfo.bloodGroup || user?.registration?.bloodGroup || '',
@@ -347,6 +345,65 @@ export default function CoachProfileSection({ user }) {
                     }
                     className={inputCls(isEditing)}
                   />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                    Date of Birth
+                  </label>
+                  <input
+                    type="date"
+                    readOnly={!isEditing}
+                    value={form.personalInfo.dob}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        personalInfo: { ...form.personalInfo, dob: e.target.value },
+                      })
+                    }
+                    className={inputCls(isEditing)}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                    Gender
+                  </label>
+                  <select
+                    disabled={!isEditing}
+                    value={form.personalInfo.gender}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        personalInfo: { ...form.personalInfo, gender: e.target.value },
+                      })
+                    }
+                    className={inputCls(isEditing)}
+                  >
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                    Blood Group
+                  </label>
+                  <select
+                    disabled={!isEditing}
+                    value={form.personalInfo.bloodGroup}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        personalInfo: { ...form.personalInfo, bloodGroup: e.target.value },
+                      })
+                    }
+                    className={inputCls(isEditing)}
+                  >
+                    <option value="">Select</option>
+                    {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
+                      <option key={bg} value={bg}>{bg}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

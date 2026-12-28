@@ -382,3 +382,28 @@
     width: 100%;
   }
 }
+
+/* Coach ID Card: inverted Yellow design with Deep Navy text */
+.hkn-id-coach .hkn-id-top,
+.hkn-id-coach .hkn-id-bottom,
+.hkn-id-coach .hkn-id-wave,
+.hkn-id-coach .hkn-id-header,
+.hkn-id-coach .hkn-id-footer,
+.hkn-id-coach .hkn-id-front-top,
+.hkn-id-coach .hkn-id-back-bottom,
+.hkn-id-coach .hkn-id-card-top,
+.hkn-id-coach .hkn-id-card-bottom,
+.hkn-id-coach .hkn-id-band {
+  background: linear-gradient(135deg, #f7d229 0%, #eab308 100%) !important;
+  color: #0b223d !important;
+}
+.hkn-id-coach .hkn-id-brand-title {
+  color: #0b223d !important;
+}
+.hkn-id-coach .hkn-id-back-bottom p,
+.hkn-id-coach .hkn-id-bottom p,
+.hkn-id-coach .hkn-id-footer p,
+.hkn-id-coach .hkn-id-address,
+.hkn-id-coach .hkn-id-brand-sub {
+  color: #102a43 !important;
+}
