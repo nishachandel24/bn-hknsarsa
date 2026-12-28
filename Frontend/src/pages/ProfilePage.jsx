@@ -1180,17 +1180,16 @@ return (
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {(['athlete', 'coach', 'admin', 'user'].includes(user.role) ? [
-                      { key: 'photograph', label: 'Member Photograph', required: true },
+                    {(['player', 'athlete', 'coach', 'admin', 'user'].includes(user.role) ? [
+                      { key: 'photo', altKey: 'photograph', label: 'Player Photo', required: true, isPhoto: true },
                       { key: 'aadhaarFront', label: 'Aadhaar Card (Front)', required: true },
                       { key: 'aadhaarBack', label: 'Aadhaar Card (Back)', required: true },
-                      { key: 'dobProof', label: 'DOB Proof / DMC', required: true },
-                      { key: 'idProof', label: 'ID Proof (PAN/Passport)', required: false },
-                      { key: 'addressProof', label: 'Address Proof', required: false },
-                      { key: 'signature', label: 'Signature', required: false }
+                      { key: 'birthCertificate', altKey: 'dobProof', label: 'Birth Certificate', required: true },
+                      { key: 'familyId', label: 'Family ID', required: false }
                     ] : []).map((doc) => {
-                      const url = formData.documents?.[doc.key];
+                      const url = formData.documents?.[doc.key] || (doc.altKey ? formData.documents?.[doc.altKey] : '');
                       const uploadStatus = uploadingStates[doc.key];
+                      const canEditDoc = isEditing && (doc.isPhoto || (!url && !user.isVerified));
                       
                       return (
                         <div key={doc.key} className={`p-6 rounded-3xl border flex flex-col gap-6 group hover:shadow-xl transition-all duration-500 ${
@@ -1235,7 +1234,7 @@ return (
                             </div>
                           </div>
 
-                          {isEditing && !user.isVerified && (
+                          {canEditDoc && (
                             <div className="space-y-2">
                               <div className="relative">
                                 <input 
@@ -1277,7 +1276,7 @@ return (
 
                     {/* Show other existing documents if any (non-primary) */}
                     {Object.keys(formData.documents || {})
-                      .filter(key => !['photograph', 'aadhaarFront', 'aadhaarBack', 'dobProof'].includes(key))
+                      .filter(() => false)
                       .map((key) => {
                       const url = formData.documents?.[key];
                       const uploadStatus = uploadingStates[key];
