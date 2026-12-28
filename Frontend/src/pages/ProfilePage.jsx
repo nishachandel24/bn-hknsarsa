@@ -1231,10 +1231,30 @@ return (
                                     View
                                   </a>
                                 )}
+                                {canEditDoc && url && (
+                                  <label
+                                    title="Edit Photo"
+                                    aria-label="Edit Photo"
+                                    className="relative w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-[#0b223d] hover:bg-[#0b223d] hover:text-[#f7d229] transition-all shadow-sm cursor-pointer shrink-0"
+                                  >
+                                    <input
+                                      type="file"
+                                      accept="image/jpeg,image/png"
+                                      disabled={uploadStatus === 'loading'}
+                                      className="hidden"
+                                      onChange={(e) => handleDocumentChange(doc.key, e.target.files[0])}
+                                    />
+                                    {uploadStatus === 'loading' ? (
+                                      <RiLoader4Line className="animate-spin" size={16} />
+                                    ) : (
+                                      <RiEditLine size={15} />
+                                    )}
+                                  </label>
+                                )}
                             </div>
                           </div>
 
-                          {canEditDoc && (
+                          {canEditDoc && !url && (
                             <div className="space-y-2">
                               <div className="relative">
                                 <input 
