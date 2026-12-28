@@ -1192,11 +1192,11 @@ return (
                       const canEditDoc = doc.isPhoto || !url;
                       
                       return (
-                        <div key={doc.key} className={`p-6 rounded-3xl border flex flex-col gap-6 group hover:shadow-xl transition-all duration-500 ${
+                        <div key={doc.key} className={`p-4 sm:p-5 rounded-3xl border flex flex-col gap-4 group hover:shadow-xl transition-all duration-500 ${
                           url ? 'bg-white border-slate-100' : 'bg-slate-50 border-blue-100/50'
                         }`}>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${
                                  url ? 'bg-emerald-50 text-emerald-500' : 'bg-white text-blue-500'
                                }`}>
@@ -1212,7 +1212,7 @@ return (
                                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
                                    {doc.label} {doc.required && <span className="text-red-500">*</span>}
                                  </p>
-                                 <div className="flex items-center gap-2">
+                                 <div className="flex items-center gap-1.5 shrink-0">
                                    <p className="font-bold text-slate-700 text-sm">
                                      {uploadStatus === 'loading' ? 'Uploading...' : 
                                       url ? 'Completed' : 'Missing Requirement'}
@@ -1226,7 +1226,7 @@ return (
                                     href={url} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
-                                    className="px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-[10px] uppercase tracking-widest text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm"
+                                    className="px-3.5 py-2 bg-white border border-slate-200 rounded-xl font-black text-[10px] uppercase tracking-widest text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm"
                                   >
                                     View
                                   </a>
@@ -1235,7 +1235,7 @@ return (
                                   <label
                                     title="Edit Photo"
                                     aria-label="Edit Photo"
-                                    className="relative w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-[#0b223d] hover:bg-[#0b223d] hover:text-[#f7d229] transition-all shadow-sm cursor-pointer shrink-0"
+                                    className="relative w-8 h-8 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-[#0b223d] hover:bg-[#0b223d] hover:text-[#f7d229] transition-all shadow-sm cursor-pointer shrink-0"
                                   >
                                     <input
                                       type="file"
