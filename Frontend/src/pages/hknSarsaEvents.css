@@ -71,46 +71,47 @@
     display: none !important;
   }
   .hkn-events__hero {
-    display: block !important;
+    display: grid !important;
+    grid-template-columns: 100% !important;
     position: relative !important;
     width: 100% !important;
-    height: 75vw !important;
-    min-height: 75vw !important;
-    max-height: 75vw !important;
+    min-height: 0 !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
-    background: #0b223d !important;
+    background: transparent !important;
+  }
+  .hkn-events__hero > img,
+  .hkn-events__hero-shade,
+  .hkn-events__hero-inner {
+    grid-area: 1 / 1 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
   }
   .hkn-events__hero > img {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    object-position: center center !important;
+    position: relative !important;
+    inset: auto !important;
     display: block !important;
+    height: auto !important;
     z-index: 0 !important;
   }
   .hkn-events__hero-shade {
-    position: absolute !important;
-    inset: 0 !important;
+    position: relative !important;
+    inset: auto !important;
     z-index: 1 !important;
-    background: linear-gradient(180deg, rgba(11,34,61,0.48) 0%, rgba(11,34,61,0.66) 100%) !important;
+    background: linear-gradient(180deg, rgba(11,34,61,0.50) 0%, rgba(11,34,61,0.62) 100%) !important;
   }
   .hkn-events__hero-inner {
-    position: absolute !important;
-    inset: 0 !important;
+    position: relative !important;
+    inset: auto !important;
     z-index: 2 !important;
-    width: 100% !important;
-    height: 100% !important;
     padding: 16px 18px !important;
-    margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: flex-start !important;
-    box-sizing: border-box !important;
   }
   .hkn-events__hero-copy {
     width: 100% !important;
