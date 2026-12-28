@@ -54,7 +54,7 @@ export default function LiveUpcomingEvents() {
   })
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-6">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#10375c]">

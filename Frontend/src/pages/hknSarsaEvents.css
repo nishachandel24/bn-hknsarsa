@@ -68,43 +68,77 @@
     display: none !important;
   }
   .hkn-events__hero {
-    min-height: 0 !important;
-    height: auto !important;
-    aspect-ratio: 16 / 10;
-    padding: 0 !important;
-    overflow: hidden !important;
     position: relative !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 240px !important;
+    min-height: 240px !important;
+    max-height: 240px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
     background: #0b223d !important;
+    display: block !important;
   }
   .hkn-events__hero > img {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
     height: 100% !important;
+    max-width: none !important;
     object-fit: cover !important;
-    object-position: center !important;
+    object-position: center 35% !important;
+    display: block !important;
+  }
+  .hkn-events__hero-shade {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 1 !important;
+    background: linear-gradient(180deg, rgba(11,34,61,0.72) 0%, rgba(11,34,61,0.58) 100%) !important;
   }
   .hkn-events__hero-inner {
-    position: relative !important;
+    position: absolute !important;
+    inset: 0 !important;
     z-index: 2 !important;
-    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     height: 100% !important;
-    padding: 18px 16px !important;
+    min-height: 0 !important;
+    padding: 16px 20px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
     display: flex !important;
-    align-items: center !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
   }
   .hkn-events__hero-copy {
+    width: 100% !important;
     max-width: 100% !important;
     padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+  .hkn-events__hero-copy .hkn-home__eyebrow {
+    margin: 0 0 6px !important;
+    font-size: 0.7rem !important;
   }
   .hkn-events__hero-copy h1 {
-    font-size: 1.85rem !important;
+    font-size: 1.75rem !important;
     line-height: 1.08 !important;
-    margin: 6px 0 8px !important;
+    margin: 0 0 8px !important;
+    white-space: normal !important;
   }
   .hkn-events__hero-copy > p:not(.hkn-home__eyebrow) {
     font-size: 0.8rem !important;
-    line-height: 1.4 !important;
+    line-height: 1.38 !important;
     margin: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  .hkn-events__listing {
+    padding-top: 20px !important;
   }
 }
