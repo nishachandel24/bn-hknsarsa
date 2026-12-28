@@ -235,7 +235,7 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
     const {
       title, description, date, registrationDeadline,
       location, imageUrl, status, registrationOpen, pricing, duration,
-      genderCategory, ageCategory,
+      genderCategory, ageCategory, startTime, reportingTime,
     } = req.body;
     if (!title || !description || !date || !registrationDeadline || !location) {
       return res.status(400).json({ message: 'Please fill all required event fields' });
@@ -253,6 +253,8 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
       duration: String(duration || '').trim(),
       genderCategory: ['Boys / Men', 'Girls / Women', 'Mixed / Open'].includes(genderCategory) ? genderCategory : 'Mixed / Open',
       ageCategory: String(ageCategory || 'All Ages').trim() || 'All Ages',
+      startTime: String(startTime || '').trim(),
+      reportingTime: String(reportingTime || '').trim(),
       pricing: {
         athlete: Number(pricing?.athlete ?? 0),
         coach: Number(pricing?.coach ?? 0),

@@ -27,7 +27,7 @@ import AttendancePage from './AttendancePage'
 const TABS = [
   { id: 'verifications', label: 'Player Requests', icon: RiShieldCheckLine },
   { id: 'attendance', label: 'Attendance', icon: RiCheckboxCircleLine },
-  { id: 'events', label: 'Create Event', icon: RiCalendarEventLine },
+  { id: 'events', label: 'Events', icon: RiCalendarEventLine },
   { id: 'event-requests', label: 'Event Requests', icon: RiGroupLine },
   { id: 'profile', label: 'My Profile', icon: RiUserLine },
 ]
@@ -41,6 +41,8 @@ const EMPTY_FORM = {
   duration: '',
   genderCategory: 'Mixed / Open',
   ageCategory: 'Under-19',
+  startTime: '09:00',
+  reportingTime: '08:00',
   imageUrl: '',
   status: 'published',
   registrationOpen: true,
@@ -75,6 +77,7 @@ export default function CoachDashboard() {
   const [events, setEvents] = useState([])
   const [eventsLoading, setEventsLoading] = useState(false)
   const [eventForm, setEventForm] = useState(EMPTY_FORM)
+  const [showCreateForm, setShowCreateForm] = useState(false)
   const [creating, setCreating] = useState(false)
   const [eventMsg, setEventMsg] = useState('')
   const [eventErr, setEventErr] = useState('')
@@ -93,10 +96,10 @@ export default function CoachDashboard() {
   const loadEvents = useCallback(async () => {
     setEventsLoading(true)
     try {
-      const { data } = await api.get('/events/manage')
+      const { data } = await api.get('/user-events/manage')
       setEvents(data?.events || [])
     } catch (err) {
-      setEventErr(err?.response?.data?.message || 'Failed to load events')
+      setEventErr(err?.response?.data?.message || `Failed to load events (${err?.response?.status || 'network error'})`)
     } finally {
       setEventsLoading(false)
     }
@@ -108,7 +111,7 @@ export default function CoachDashboard() {
       const params = {}
       if (statusFilter !== 'all') params.status = statusFilter
       if (eventFilter !== 'all') params.eventId = eventFilter
-      const { data } = await api.get('/events/manage/registrations', { params })
+      const { data } = await api.get('/user-events/manage/registrations', { params })
       setRegs(data?.registrations || [])
     } catch (err) {
       console.error('loadRegs error:', err)
@@ -145,7 +148,7 @@ export default function CoachDashboard() {
     setEventMsg('')
     setCreating(true)
     try {
-      await api.post('/events/manage', {
+      await api.post('/user-events/manage', {
         title: eventForm.title,
         description: eventForm.description,
         date: eventForm.date,
@@ -154,6 +157,8 @@ export default function CoachDashboard() {
         duration: eventForm.duration,
         genderCategory: eventForm.genderCategory,
         ageCategory: eventForm.ageCategory,
+        startTime: eventForm.startTime,
+        reportingTime: eventForm.reportingTime,
         imageUrl: eventForm.imageUrl,
         status: eventForm.status,
         registrationOpen: eventForm.registrationOpen,
@@ -167,7 +172,7 @@ export default function CoachDashboard() {
       setEventForm(EMPTY_FORM)
       loadEvents()
     } catch (err) {
-      setEventErr(err?.response?.data?.message || 'Could not create event')
+      setEventErr(err?.response?.data?.message || `Could not create event (${err?.response?.status || 'network error'})`)
     } finally {
       setCreating(false)
     }
@@ -176,7 +181,7 @@ export default function CoachDashboard() {
   const handleToggleOpen = async (ev) => {
     setBusyId(ev._id)
     try {
-      await api.patch(`/events/manage/${ev._id}/toggle`, {
+      await api.patch(`/user-events/manage/${ev._id}/toggle`, {
         registrationOpen: !ev.registrationOpen,
       })
       loadEvents()
@@ -189,7 +194,7 @@ export default function CoachDashboard() {
     if (!window.confirm(`Delete "${ev.title}" and its registrations?`)) return
     setBusyId(ev._id)
     try {
-      await api.delete(`/events/manage/${ev._id}`)
+      await api.delete(`/user-events/manage/${ev._id}`)
       loadEvents()
       loadRegs()
     } finally {
@@ -206,7 +211,7 @@ export default function CoachDashboard() {
     }
     setBusyId(reg._id)
     try {
-      await api.patch(`/events/manage/registrations/${reg._id}/status`, {
+      await api.patch(`/user-events/manage/registrations/${reg._id}/status`, {
         status: nextStatus,
         cancellationReason,
       })
@@ -312,8 +317,37 @@ export default function CoachDashboard() {
         )}
 
         {activeTab === 'events' && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-            <form
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div>
+                <h2 className="text-lg font-black text-[#0b223d]">
+                  Events ({events.length})
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Manage existing events or create a new one.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEventErr('')
+                  setEventMsg('')
+                  setShowCreateForm((v) => !v)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b223d] hover:bg-[#10375c] text-[#f7d229] px-4 py-2 text-xs sm:text-sm font-black transition"
+              >
+                {showCreateForm ? 'Close Form' : '+ Create Event'}
+              </button>
+            </div>
+
+            {eventErr && !showCreateForm && (
+              <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                {eventErr}
+              </div>
+            )}
+
+            <div className={showCreateForm ? "grid grid-cols-1 lg:grid-cols-5 gap-5" : "space-y-3"}>
+            {showCreateForm && <form
               onSubmit={handleCreateEvent}
               className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5"
             >
@@ -382,6 +416,33 @@ export default function CoachDashboard() {
                     onChange={(e) =>
                       setEventForm({ ...eventForm, registrationDeadline: e.target.value })
                     }
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Reporting Time *
+                  </label>
+                  <input
+                    required
+                    type="time"
+                    value={eventForm.reportingTime}
+                    onChange={(e) => setEventForm({ ...eventForm, reportingTime: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                    Event Start Time *
+                  </label>
+                  <input
+                    required
+                    type="time"
+                    value={eventForm.startTime}
+                    onChange={(e) => setEventForm({ ...eventForm, startTime: e.target.value })}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -524,12 +585,9 @@ export default function CoachDashboard() {
               >
                 {creating ? 'Creating...' : 'Create Event'}
               </button>
-            </form>
+            </form>}
 
-            <div className="lg:col-span-3 space-y-3">
-              <h2 className="text-lg font-black text-[#0b223d] px-1">
-                Existing Events ({events.length})
-              </h2>
+            <div className={showCreateForm ? "lg:col-span-3 space-y-3" : "space-y-3"}>
               {eventsLoading ? (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
                   Loading events...
@@ -560,7 +618,7 @@ export default function CoachDashboard() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 mt-1">
-                        {formatDate(ev.date)} • {ev.location}
+                        {formatDate(ev.date)} • {ev.location}{ev.reportingTime ? ` • Report: ${ev.reportingTime}` : ''}{ev.startTime ? ` • Start: ${ev.startTime}` : ''}
                       </p>
                       <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-bold">
                         {ev.genderCategory && (
@@ -616,6 +674,7 @@ export default function CoachDashboard() {
                   </div>
                 ))
               )}
+            </div>
             </div>
           </div>
         )}

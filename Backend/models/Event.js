@@ -47,6 +47,14 @@ const eventSchema = new mongoose.Schema({
     enum: ['Boys / Men', 'Girls / Women', 'Mixed / Open'],
     default: 'Mixed / Open',
   },
+  startTime: {
+    type: String,
+    default: '',
+  },
+  reportingTime: {
+    type: String,
+    default: '',
+  },
   ageCategory: {
     type: String,
     default: 'All Ages',
