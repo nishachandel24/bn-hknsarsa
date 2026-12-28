@@ -1063,20 +1063,8 @@ return (
                       readOnly={!isEditing}
                       placeholder="Full Name of Representative"
                     />
-                    <InputField
-                      label="Age Category"
-                      value={formData.clubInfo?.category || ''}
-                      onChange={(val) => handleNestedChange('clubInfo', 'category', val)}
-                      readOnly={!isEditing}
-                      placeholder="e.g. Under-19"
-                    />
-                    <InputField
-                      label="Gender Category"
-                      value={formData.clubInfo?.genderCategory || formData.personalInfo?.gender || ''}
-                      onChange={(val) => handleNestedChange('clubInfo', 'genderCategory', val)}
-                      readOnly={!isEditing}
-                      placeholder="Boys / Girls / Mixed"
-                    />
+                    <div><label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1 ml-0.5">Age Category</label><select disabled={!isEditing} value={formData.clubInfo?.category || ''} onChange={(e) => handleNestedChange('clubInfo', 'category', e.target.value)} className={`w-full rounded-xl border px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold transition ${isEditing ? 'border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10375c]/20' : 'border-slate-100 bg-slate-50 text-slate-700 cursor-default'}`}><option value="">Select Age Category</option><option value="Under-14">Under-14</option><option value="Under-17">Under-17</option><option value="Under-19">Under-19</option><option value="Senior / Open">Senior / Open</option><option value="Mixed">Mixed</option></select></div>
+                    <div><label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1 ml-0.5">Gender Category</label><select disabled={!isEditing} value={formData.clubInfo?.genderCategory || ''} onChange={(e) => handleNestedChange('clubInfo', 'genderCategory', e.target.value)} className={`w-full rounded-xl border px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold transition ${isEditing ? 'border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10375c]/20' : 'border-slate-100 bg-slate-50 text-slate-700 cursor-default'}`}><option value="">Select Gender Category</option><option value="Male">Boys / Men</option><option value="Female">Girls / Women</option><option value="Mixed">Mixed</option></select></div>
                     <InputField
                       label="Approx. Team Size"
                       value={formData.clubInfo?.teamSize || ''}
