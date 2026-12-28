@@ -38,6 +38,7 @@ const userSchema = new mongoose.Schema({
     category: String,
     genderCategory: String,
     teamSize: String,
+    memberIdProofs: [{ name: String, url: String }],
   },
   personalInfo: {
     firstName: String,
