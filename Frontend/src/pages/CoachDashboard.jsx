@@ -78,6 +78,7 @@ export default function CoachDashboard() {
   const [eventsLoading, setEventsLoading] = useState(false)
   const [eventForm, setEventForm] = useState(EMPTY_FORM)
   const [showCreateForm, setShowCreateForm] = useState(false)
+  const [eventListFilter, setEventListFilter] = useState('all')
   const [creating, setCreating] = useState(false)
   const [eventMsg, setEventMsg] = useState('')
   const [eventErr, setEventErr] = useState('')
@@ -170,6 +171,7 @@ export default function CoachDashboard() {
       })
       setEventMsg('Event created successfully!')
       setEventForm(EMPTY_FORM)
+      setShowCreateForm(false)
       loadEvents()
     } catch (err) {
       setEventErr(err?.response?.data?.message || `Could not create event (${err?.response?.status || 'network error'})`)
@@ -183,6 +185,18 @@ export default function CoachDashboard() {
     try {
       await api.patch(`/user-events/manage/${ev._id}/toggle`, {
         registrationOpen: !ev.registrationOpen,
+      })
+      loadEvents()
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  const handlePublish = async (ev) => {
+    setBusyId(ev._id)
+    try {
+      await api.patch(`/user-events/manage/${ev._id}/toggle`, {
+        status: ev.status === 'draft' ? 'published' : 'draft',
       })
       loadEvents()
     } finally {
@@ -221,6 +235,17 @@ export default function CoachDashboard() {
       setBusyId('')
     }
   }
+
+  const todayStart = new Date()
+  todayStart.setHours(0, 0, 0, 0)
+  const filteredEvents = events.filter((ev) => {
+    const evDate = ev.date ? new Date(ev.date) : null
+    if (eventListFilter === 'published') return ev.status !== 'draft'
+    if (eventListFilter === 'draft') return ev.status === 'draft'
+    if (eventListFilter === 'upcoming') return evDate && evDate >= todayStart
+    if (eventListFilter === 'past') return evDate && evDate < todayStart
+    return true
+  })
 
   const pendingEventReqs = events.reduce(
     (sum, ev) => sum + Number(ev.regCounts?.pending || 0),
@@ -321,7 +346,7 @@ export default function CoachDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
               <div>
                 <h2 className="text-lg font-black text-[#0b223d]">
-                  Events ({events.length})
+                  Events ({filteredEvents.length} / {events.length})
                 </h2>
                 <p className="text-xs text-slate-500">
                   Manage existing events or create a new one.
@@ -346,10 +371,35 @@ export default function CoachDashboard() {
               </div>
             )}
 
-            <div className={showCreateForm ? "grid grid-cols-1 lg:grid-cols-5 gap-5" : "space-y-3"}>
+            {!showCreateForm && (
+              <div className="flex flex-wrap gap-2 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+                {[
+                  ['all', 'All Events'],
+                  ['published', 'Published'],
+                  ['draft', 'Drafts'],
+                  ['upcoming', 'Upcoming'],
+                  ['past', 'Past Events'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setEventListFilter(id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-black transition ${
+                      eventListFilter === id
+                        ? 'bg-[#0b223d] text-[#f7d229]'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className={showCreateForm ? "max-w-2xl mx-auto" : "space-y-3"}>
             {showCreateForm && <form
               onSubmit={handleCreateEvent}
-              className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5"
+              className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5"
             >
               <h2 className="text-lg font-black text-[#0b223d]">
                 Create New Event
@@ -587,17 +637,17 @@ export default function CoachDashboard() {
               </button>
             </form>}
 
-            <div className={showCreateForm ? "lg:col-span-3 space-y-3" : "space-y-3"}>
+            {!showCreateForm && <div className="space-y-3">
               {eventsLoading ? (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
                   Loading events...
                 </div>
-              ) : events.length === 0 ? (
+              ) : filteredEvents.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
-                  No events created yet. Use the form to add your first event.
+                  No events found for this filter.
                 </div>
               ) : (
-                events.map((ev) => (
+                filteredEvents.map((ev) => (
                   <div
                     key={ev._id}
                     className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -607,6 +657,15 @@ export default function CoachDashboard() {
                         <h3 className="font-black text-[#0b223d] truncate">
                           {ev.title}
                         </h3>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            ev.status === 'draft'
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                              : 'bg-blue-50 text-blue-700 border border-blue-200'
+                          }`}
+                        >
+                          {ev.status === 'draft' ? 'Draft' : 'Published'}
+                        </span>
                         <span
                           className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
                             ev.registrationOpen
@@ -643,6 +702,14 @@ export default function CoachDashboard() {
                       <button
                         type="button"
                         disabled={busyId === ev._id}
+                        onClick={() => handlePublish(ev)}
+                        className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        {ev.status === 'draft' ? 'Publish' : 'Move to Draft'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === ev._id}
                         onClick={() => handleToggleOpen(ev)}
                         title="Toggle Registration Open/Closed"
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
@@ -674,7 +741,7 @@ export default function CoachDashboard() {
                   </div>
                 ))
               )}
-            </div>
+            </div>}
             </div>
           </div>
         )}
