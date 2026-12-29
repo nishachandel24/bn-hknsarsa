@@ -254,6 +254,10 @@ div[class*="border-amber"] {
   color: #f7d229 !important;
 }
 
+.hkn-profile-page [class*="bg-blue-50/"]:not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-200) {
+  background-color: #fffbea !important;
+}
+
 .hkn-profile-page .bg-blue-50,
 .hkn-profile-page .bg-blue-100,
 .hkn-profile-page .bg-blue-200,
