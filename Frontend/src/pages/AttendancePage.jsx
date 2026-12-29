@@ -364,28 +364,7 @@ export default function AttendancePage() {
               </div>
               <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
                 <div style={{ width: `${myStats.pct}%`, height: '100%', borderRadius: 999, background: myStats.pct >= 75 ? '#22c55e' : myStats.pct >= 50 ? '#f7d229' : '#ef4444' }} />
-                {!hasCustomJoiningDate && (
-                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Set your Joining Date:</span>
-                  <input
-                    type="date"
-                    max={getTodayKey()}
-                    value={joiningInput}
-                    onChange={(e) => setJoiningInput(e.target.value)}
-                    style={{ fontSize: 12, padding: '4px 8px', borderRadius: 6, border: 'none', color: '#0b223d', background: '#fff' }}
-                  />
-                  <button
-                    type="button"
-                    disabled={savingJoining || !joiningInput}
-                    onClick={handleSaveJoiningDate}
-                    style={{ fontSize: 11, fontWeight: 800, padding: '5px 12px', borderRadius: 6, border: 'none', background: '#f7d229', color: '#0b223d', cursor: 'pointer', opacity: !joiningInput ? 0.6 : 1 }}
-                  >
-                    {savingJoining ? 'Saving...' : 'Save'}
-                  </button>
-                  {joiningMsg && <span style={{ fontSize: 11, color: '#bbf7d0' }}>{joiningMsg}</span>}
-                </div>
-              )}
-            </div>
+              </div>
               {!hasCustomJoiningDate && (
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Set your Joining Date:</span>
