@@ -83,6 +83,11 @@ export default function AttendancePage() {
   const [allowCoach, setAllowCoach] = useState(false);
   const [myStats, setMyStats] = useState({ present: 0, absent: 0, total: 0, pct: 0 });
   const [academyStats, setAcademyStats] = useState({ pct: 0, present: 0, total: 0 });
+  const [joiningDate, setJoiningDate] = useState('');
+  const [hasCustomJoiningDate, setHasCustomJoiningDate] = useState(true);
+  const [joiningInput, setJoiningInput] = useState('');
+  const [savingJoining, setSavingJoining] = useState(false);
+  const [joiningMsg, setJoiningMsg] = useState('');
   const [checkingIn, setCheckingIn] = useState(false);
   const [togglingPerm, setTogglingPerm] = useState(false);
   const [lastDistance, setLastDistance] = useState(null);
@@ -120,6 +125,8 @@ export default function AttendancePage() {
       if (data.currentSession) setCurrentSession(data.currentSession);
       setStats(data.stats || { present: 0, absent: 0, totalDays: 0, total: 0, pct: 0 });
       setAllowCoach(Boolean(data.allowCoachAttendance));
+      setJoiningDate(data.joinDate || data.joiningDate || '');
+      setHasCustomJoiningDate(Boolean(data.hasCustomJoiningDate));
       const pCount = data.overallPresent ?? (data.summary?.present ?? (data.days || []).reduce((acc, d) => acc + (d.morning?.status === 'Present' ? 1 : 0) + (d.evening?.status === 'Present' ? 1 : 0), 0));
       const aCount = data.overallAbsent ?? (data.summary?.absent ?? (data.days || []).reduce((acc, d) => acc + (d.morning?.status === 'Absent' ? 1 : 0) + (d.evening?.status === 'Absent' ? 1 : 0), 0));
       const tCount = pCount + aCount;
@@ -303,6 +310,30 @@ export default function AttendancePage() {
     padding: '24px',
   };
 
+  const handleSaveJoiningDate = async () => {
+    if (!joiningInput) return;
+    setSavingJoining(true);
+    setJoiningMsg('');
+    try {
+      const token = localStorage.getItem('token') || '';
+      const resp = await fetch(`${rawBase}/attendance/joining-date`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ joiningDate: joiningInput }),
+      });
+      const d = await resp.json();
+      if (!resp.ok) throw new Error(d.message || 'Failed to save');
+      setJoiningDate(d.joiningDate);
+      setHasCustomJoiningDate(true);
+      setJoiningMsg('Joining date saved!');
+      if (typeof fetchMyAttendance === 'function') fetchMyAttendance();
+    } catch (err) {
+      setJoiningMsg(err.message);
+    } finally {
+      setSavingJoining(false);
+    }
+  };
+
   if (user && String(user.role || '').toLowerCase() === 'club') {
     return <Navigate to="/profile?tab=id-card" replace />;
   }
@@ -325,7 +356,7 @@ export default function AttendancePage() {
             <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#cbd5e1' }}>
-                  My Overall Attendance
+                  My Overall Attendance {joiningDate ? `• Since ${joiningDate}` : ''}
                 </span>
                 <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
                   {myStats.pct}% <small style={{ fontSize: 11, color: '#e2e8f0', fontWeight: 600 }}>({myStats.present}/{myStats.total})</small>
@@ -333,7 +364,49 @@ export default function AttendancePage() {
               </div>
               <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
                 <div style={{ width: `${myStats.pct}%`, height: '100%', borderRadius: 999, background: myStats.pct >= 75 ? '#22c55e' : myStats.pct >= 50 ? '#f7d229' : '#ef4444' }} />
-              </div>
+                {!hasCustomJoiningDate && (
+                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Set your Joining Date:</span>
+                  <input
+                    type="date"
+                    max={getTodayKey()}
+                    value={joiningInput}
+                    onChange={(e) => setJoiningInput(e.target.value)}
+                    style={{ fontSize: 12, padding: '4px 8px', borderRadius: 6, border: 'none', color: '#0b223d', background: '#fff' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={savingJoining || !joiningInput}
+                    onClick={handleSaveJoiningDate}
+                    style={{ fontSize: 11, fontWeight: 800, padding: '5px 12px', borderRadius: 6, border: 'none', background: '#f7d229', color: '#0b223d', cursor: 'pointer', opacity: !joiningInput ? 0.6 : 1 }}
+                  >
+                    {savingJoining ? 'Saving...' : 'Save'}
+                  </button>
+                  {joiningMsg && <span style={{ fontSize: 11, color: '#bbf7d0' }}>{joiningMsg}</span>}
+                </div>
+              )}
+            </div>
+              {!hasCustomJoiningDate && (
+                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Set your Joining Date:</span>
+                  <input
+                    type="date"
+                    max={getTodayKey()}
+                    value={joiningInput}
+                    onChange={(e) => setJoiningInput(e.target.value)}
+                    style={{ fontSize: 12, padding: '4px 8px', borderRadius: 6, border: 'none', color: '#0b223d', background: '#fff' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={savingJoining || !joiningInput}
+                    onClick={handleSaveJoiningDate}
+                    style={{ fontSize: 11, fontWeight: 800, padding: '5px 12px', borderRadius: 6, border: 'none', background: '#f7d229', color: '#0b223d', cursor: 'pointer', opacity: !joiningInput ? 0.6 : 1 }}
+                  >
+                    {savingJoining ? 'Saving...' : 'Save'}
+                  </button>
+                  {joiningMsg && <span style={{ fontSize: 11, color: '#bbf7d0' }}>{joiningMsg}</span>}
+                </div>
+              )}
             </div>
           )}
         </div>

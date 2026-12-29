@@ -159,13 +159,16 @@ router.post('/check-in', protect, async (req, res) => {
 router.get('/me', protect, async (req, res) => {
   try {
     const freshUser = await User.findById(req.user._id)
-      .select('memberId allowCoachAttendance coachAttendanceAllowedFrom isVerified role createdAt verifiedAt')
+      .select('memberId allowCoachAttendance coachAttendanceAllowedFrom joiningDate isVerified role createdAt verifiedAt')
       .lean();
     const memberId = freshUser?.memberId || req.user.memberId || String(req.user._id);
     const today = getISTDateKey();
     const currentSession = getCurrentISTSession();
     const joinRaw = freshUser?.verifiedAt || freshUser?.createdAt || new Date();
-    const joinDate = getISTDateKey(new Date(joinRaw));
+    const fallbackJoinDate = getISTDateKey(new Date(joinRaw));
+    const joinDate = (freshUser?.joiningDate && /^\d{4}-\d{2}-\d{2}$/.test(freshUser.joiningDate))
+      ? freshUser.joiningDate
+      : fallbackJoinDate;
 
     const records = await Attendance.find({ memberId })
       .select('-lat -lng')
@@ -185,19 +188,27 @@ router.get('/me', protect, async (req, res) => {
       if (!isSundayKey(cursor)) {
         const morning = byDateSession.get(`${cursor}__Morning`) || null;
         const evening = byDateSession.get(`${cursor}__Evening`) || null;
-        days.push({
-          date: cursor,
-          morning: morning ? { status: morning.status, time: morning.time, distanceMeters: morning.distanceMeters, markedBy: morning.markedBy, markedByName: morning.markedByName } : null,
-          evening: evening ? { status: evening.status, time: evening.time, distanceMeters: evening.distanceMeters, markedBy: evening.markedBy, markedByName: evening.markedByName } : null,
-        });
+        const isPastDay = cursor < today;
+        const mObj = morning
+          ? { status: morning.status, time: morning.time, distanceMeters: morning.distanceMeters, markedBy: morning.markedBy, markedByName: morning.markedByName }
+          : (isPastDay ? { status: 'Absent', time: '', distanceMeters: null, markedBy: 'auto', markedByName: 'Auto' } : null);
+        const eObj = evening
+          ? { status: evening.status, time: evening.time, distanceMeters: evening.distanceMeters, markedBy: evening.markedBy, markedByName: evening.markedByName }
+          : (isPastDay ? { status: 'Absent', time: '', distanceMeters: null, markedBy: 'auto', markedByName: 'Auto' } : null);
+        days.push({ date: cursor, morning: mObj, evening: eObj });
       }
       cursor = addDaysKey(cursor, -1);
       guard += 1;
     }
 
-    const validRecords = records.filter((r) => r.date >= startDate);
-    const present = validRecords.filter((r) => r.status === 'Present').length;
-    const absent = validRecords.filter((r) => r.status === 'Absent').length;
+    let present = 0;
+    let absent = 0;
+    days.forEach((d) => {
+      if (d.morning?.status === 'Present') present += 1;
+      else if (d.morning?.status === 'Absent') absent += 1;
+      if (d.evening?.status === 'Present') present += 1;
+      else if (d.evening?.status === 'Absent') absent += 1;
+    });
     const totalMarked = present + absent;
     return res.json({
       today,
@@ -206,6 +217,8 @@ router.get('/me', protect, async (req, res) => {
       activeSession: getActiveISTSession(),
       trainingWindows: TRAINING_WINDOWS,
       joinDate: startDate,
+      joiningDate: freshUser?.joiningDate || '',
+      hasCustomJoiningDate: Boolean(freshUser?.joiningDate),
       radiusMeters: RADIUS_METERS,
       allowCoachAttendance: Boolean(freshUser?.allowCoachAttendance),
       overallPresent: present,
@@ -218,6 +231,28 @@ router.get('/me', protect, async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to fetch attendance', error: err.message });
+  }
+});
+
+
+router.patch('/joining-date', protect, async (req, res) => {
+  try {
+    const jd = String(req.body?.joiningDate || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jd)) {
+      return res.status(400).json({ message: 'Please select a valid joining date (YYYY-MM-DD).' });
+    }
+    const today = getISTDateKey();
+    if (jd > today) {
+      return res.status(400).json({ message: 'Joining date cannot be in the future.' });
+    }
+    const existing = await User.findById(req.user._id).select('joiningDate').lean();
+    if (existing?.joiningDate) {
+      return res.status(400).json({ message: `Joining date is already set to ${existing.joiningDate}.` });
+    }
+    await User.findByIdAndUpdate(req.user._id, { $set: { joiningDate: jd } }, { runValidators: false });
+    return res.json({ success: true, joiningDate: jd, message: `Joining date saved (${jd}). Attendance will be tracked from this date.` });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to save joining date', error: err.message });
   }
 });
 
@@ -258,7 +293,7 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
       role: { $in: ['player', 'athlete'] },
       $or: [{ isVerified: true }, { verificationStatus: { $in: ['approved', 'verified'] } }],
     })
-      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
+      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom joiningDate createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
     const records = await Attendance.find({
       date,
@@ -284,7 +319,7 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
     const roster = players
       .map((p) => {
         const mId = p.memberId || String(p._id);
-        const joinDate = getISTDateKey(new Date(p.verifiedAt || p.createdAt || new Date()));
+        const joinDate = (p.joiningDate && /^\d{4}-\d{2}-\d{2}$/.test(p.joiningDate)) ? p.joiningDate : getISTDateKey(new Date(p.verifiedAt || p.createdAt || new Date()));
         if (date < joinDate) return null;
         const rec = byMember.get(mId);
         const st = statsByMember.get(mId) || { present: 0, absent: 0 };
@@ -340,10 +375,10 @@ router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
       return res.status(400).json({ message: 'Sunday is a rest day — attendance cannot be marked on Sundays.' });
     }
     const player = await User.findById(playerId)
-      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
+      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom joiningDate createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
     if (!player) return res.status(404).json({ message: 'Player not found.' });
-    const playerJoinDate = getISTDateKey(new Date(player.verifiedAt || player.createdAt || new Date()));
+    const playerJoinDate = (player.joiningDate && /^\d{4}-\d{2}-\d{2}$/.test(player.joiningDate)) ? player.joiningDate : getISTDateKey(new Date(player.verifiedAt || player.createdAt || new Date()));
     if (targetDate < playerJoinDate) {
       return res.status(403).json({ message: `Cannot mark attendance before player join date (${playerJoinDate}).` });
     }

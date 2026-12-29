@@ -142,6 +142,7 @@ const userSchema = new mongoose.Schema({
   },
   allowCoachAttendance: { type: Boolean, default: false },
   coachAttendanceAllowedFrom: { type: String, default: '' },
+  joiningDate: { type: String, default: '' },
   verificationStatus: {
     type: String,
     enum: ['pending', 'verified', 'rejected'],
