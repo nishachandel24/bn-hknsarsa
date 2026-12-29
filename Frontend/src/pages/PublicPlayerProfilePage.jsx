@@ -301,7 +301,7 @@ export default function PublicPlayerProfilePage() {
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><RiMapPin2Line /> {player.location || player.villageCity || 'Sarsa, Kurukshetra, Haryana'}</span>
               <span style={{ color: '#0a66c2' }}>{player.followersCount || 0} {player.followersCount === 1 ? 'follower' : 'followers'}</span>
               <span>{achievements.length} {achievements.length === 1 ? 'achievement' : 'achievements'}</span>
-              <span style={{ background: '#eff6ff', color: '#1e3a8a', padding: '1px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 800 }}>{player.memberId}</span>
+              <span style={{ background: player.isActive === false || player.status === 'inactive' ? '#f1f5f9' : '#dcfce7', color: player.isActive === false || player.status === 'inactive' ? '#475569' : '#166534', padding: '2px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 800 }}>{player.isActive === false || player.status === 'inactive' ? 'Inactive Player' : 'Active Player'}{(player.joiningDate || player.verifiedAt || player.createdAt) ? ` • HKN Sarsa Player from ${new Date(player.joiningDate || player.verifiedAt || player.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}</span>
             </div>
           </div>
         </div>
