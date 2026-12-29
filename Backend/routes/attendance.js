@@ -245,6 +245,10 @@ router.patch('/joining-date', protect, async (req, res) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(jd)) {
       return res.status(400).json({ message: 'Please select a valid joining date (YYYY-MM-DD).' });
     }
+    const today = getISTDateKey();
+    if (jd > today) {
+      return res.status(400).json({ message: 'Joining date cannot be in the future.' });
+    }
     const existing = await User.findById(req.user._id).select('joiningDate').lean();
     if (existing?.joiningDate) {
       return res.status(400).json({ message: `Joining date is already set to ${existing.joiningDate}.` });
