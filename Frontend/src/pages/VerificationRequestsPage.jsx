@@ -208,8 +208,8 @@ export default function VerificationRequestsPage() {
                             fontSize: '11px',
                             fontWeight: 800,
                             textTransform: 'uppercase',
-                            background: status === 'approved' ? '#dcfce7' : status === 'rejected' ? '#ffe4e6' : '#fef3c7',
-                            color: status === 'approved' ? '#166534' : status === 'rejected' ? '#9f1239' : '#92400e',
+                            background: (status === 'approved' || status === 'verified') ? '#dcfce7' : status === 'rejected' ? '#ffe4e6' : '#fef3c7',
+                            color: (status === 'approved' || status === 'verified') ? '#166534' : status === 'rejected' ? '#9f1239' : '#92400e',
                           }}>
                             {status}
                           </span>
@@ -226,7 +226,7 @@ export default function VerificationRequestsPage() {
                     </div>
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {status !== 'approved' && (
+                      {(status === 'approved' || status === 'verified') ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '12px', background: '#dcfce7', color: '#166534', border: '1px solid #bbf7d0', fontSize: '12px', fontWeight: 800 }}><RiCheckLine size={16} /> Confirmed &amp; Verified</span>) : (
                         <button
                           type="button"
                           disabled={busyId === u._id}
