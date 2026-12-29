@@ -154,6 +154,16 @@ const sendAccountStatusEmail = async (to, name = 'Member', role = 'player', stat
     return !!result.success;
 };
 
-module.exports = { sendResolutionEmail, sendEventStatusEmail, sendEventOtpEmail, sendAccountStatusEmail };
+const sendNewOpenEventEmail = async (to, name = 'Player', ev = {}) => {
+    if (!to || !ev?.title) return false;
+    const dt = ev.date ? new Date(ev.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA';
+    const dl = ev.registrationDeadline ? new Date(ev.registrationDeadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    const link = `https://bnhknsarsa.netlify.app/events/${ev._id || ''}`;
+    const subject = `New Open Event: ${ev.title} — HKN Sarsa`;
+    const htmlContent = `<div style="font-family:Arial,sans-serif;max-width:540px;margin:auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;"><div style="background:#0b223d;padding:18px 22px;color:#fff;"><h2 style="margin:0;color:#f7d229;">HKN Sarsa</h2><p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">New Open Event Announcement</p></div><div style="padding:24px;color:#1e293b;line-height:1.6;"><p>Hello <strong>${name}</strong>,</p><p>A new open event is now live for registration:</p><div style="background:#f8fafc;border-left:4px solid #f7d229;padding:12px 14px;margin:14px 0;font-size:13px;"><strong>${ev.title}</strong><br/>Date: ${dt}${ev.venue ? ` • Venue: ${ev.venue}` : ''}${ev.ageCategory ? `<br/>Category: ${ev.ageCategory}` : ''}${ev.genderCategory ? ` • ${ev.genderCategory}` : ''}${dl ? `<br/>Deadline: ${dl}` : ''}</div><a href="${link}" style="display:inline-block;padding:10px 18px;background:#0b223d;color:#f7d229;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;">View &amp; Register</a></div></div>`;
+    return !!(await sendViaProxy(to, subject, htmlContent)).success;
+};
+
+module.exports = { sendResolutionEmail, sendEventStatusEmail, sendEventOtpEmail, sendAccountStatusEmail, sendNewOpenEventEmail };
 
 

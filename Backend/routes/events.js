@@ -1,7 +1,7 @@
 const { checkEligibility } = require('../utils/eventEligibility');
 const crypto = require('crypto');
 const EventOtp = require('../models/EventOtp');
-const { sendEventStatusEmail, sendEventOtpEmail } = require('../utils/emailService');
+const { sendEventStatusEmail, sendEventOtpEmail, sendNewOpenEventEmail } = require('../utils/emailService');
 const express = require('express');
 const router = express.Router();
 const EventRegistration = require('../models/EventRegistration');
@@ -281,6 +281,19 @@ router.post('/manage', protect, staffGuard, async (req, res) => {
         club: Number(pricing?.club ?? 0),
       },
     });
+    if (created.status === 'published' && created.audience === 'anyone') {
+      (async () => {
+        try {
+          const Notification = require('../models/Notification');
+          const targets = await User.find({ role: 'open_event_player' }).select('_id email memberId username personalInfo.firstName personalInfo.lastName').lean();
+          for (const u of targets) {
+            const name = `${u.personalInfo?.firstName || ''} ${u.personalInfo?.lastName || ''}`.trim() || u.username || 'Player';
+            Notification.create({ recipient: u._id, recipientMemberId: u.memberId || '', actorName: 'HKN Sarsa', actorRole: 'coach', type: 'new_event', message: `New Open Event: ${created.title} — View & register now!` }).catch(() => {});
+            if (u.email) sendNewOpenEventEmail(u.email, name, created).catch(() => {});
+          }
+        } catch (e) { console.warn('Open event notify error:', e.message); }
+      })();
+    }
     res.status(201).json({ success: true, event: created });
   } catch (err) {
     res.status(500).json({ message: err.message });
