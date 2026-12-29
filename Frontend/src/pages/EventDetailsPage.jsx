@@ -6,6 +6,7 @@ import {
   FiCalendar,
   FiCheckCircle,
   FiClock,
+  FiMail,
   FiMapPin,
   FiShield,
   FiUpload,
@@ -28,9 +29,9 @@ function calculateAge(dobStr) {
 function normalizeGender(g) {
   const s = String(g || '').trim().toLowerCase()
   if (!s) return ''
+  if (['mixed', 'open', 'all', 'any', 'both', 'co-ed', 'coed'].some((k) => s.includes(k))) return 'mixed'
   if (['male', 'boy', 'boys', 'man', 'men', 'm'].includes(s)) return 'male'
   if (['female', 'girl', 'girls', 'woman', 'women', 'f'].includes(s)) return 'female'
-  if (['mixed', 'all', 'open', 'any', 'other', 'both', 'co-ed', 'coed'].some((k) => s.includes(k))) return 'mixed'
   return s
 }
 
@@ -42,10 +43,8 @@ function checkEventEligibility(event, { dob, age, gender } = {}) {
   const evGenderRaw = String(event.genderCategory || '').trim()
   const evGender = normalizeGender(evGenderRaw)
   const userGender = normalizeGender(gender)
-  if (evGender && evGender !== 'mixed') {
-    if (userGender && userGender !== evGender) {
-      issues.push(`Gender mismatch: This event is for ${evGenderRaw} only, but entered gender is ${gender}.`)
-    }
+  if (evGender && evGender !== 'mixed' && userGender && userGender !== evGender) {
+    issues.push(`Gender mismatch: This event is for ${evGenderRaw} only, but entered gender is ${gender}.`)
   }
 
   const evAgeRaw = String(event.ageCategory || '').trim()
@@ -78,40 +77,52 @@ export default function EventDetailsPage() {
 
   const [guestMode, setGuestMode] = useState('new') // 'new' | 'player'
   const [playerId, setPlayerId] = useState(user?.memberId || '')
-  const [viewerForm, setViewerForm] = useState({
-    age: '',
-    dob: user?.personalInfo?.dob || '',
-    gender: user?.personalInfo?.gender || '',
-    idProofType: 'Aadhaar Card',
-    idProofUrl: '',
-  })
-  const [newForm, setNewForm] = useState({
+  const [playerEmail, setPlayerEmail] = useState(user?.email || '')
+
+  const [form, setForm] = useState({
     firstName: '',
     lastName: '',
     email: '',
     contactNumber: '',
+    age: '',
     dob: '',
     gender: '',
     password: '',
     confirmPassword: '',
-    idProofType: 'Aadhaar Card',
-    idProofUrl: '',
+    aadhaarFrontUrl: '',
+    aadhaarBackUrl: '',
   })
 
-  const [uploading, setUploading] = useState(false)
+  const [uploadingSide, setUploadingSide] = useState('') // 'front' | 'back' | ''
+  const [otpInput, setOtpInput] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpVerified, setOtpVerified] = useState(false)
+  const [otpBusy, setOtpBusy] = useState(false)
+  const [otpMsg, setOtpMsg] = useState('')
+  const [otpErr, setOtpErr] = useState('')
+
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [submitSuccess, setSubmitSuccess] = useState('')
 
+  // Existing profile data checks for logged-in users
+  const hasDob = Boolean(user?.personalInfo?.dob)
+  const hasGender = Boolean(user?.personalInfo?.gender)
+  const hasAadhaarFront = Boolean(user?.documents?.aadhaarFront)
+  const hasAadhaarBack = Boolean(user?.documents?.aadhaarBack)
+
   useEffect(() => {
     if (user?.memberId) setPlayerId(user.memberId)
-    if (user?.personalInfo) {
-      const autoAge = calculateAge(user.personalInfo.dob)
-      setViewerForm((prev) => ({
+    if (user?.email) setPlayerEmail(user.email)
+    if (user) {
+      const autoAge = calculateAge(user.personalInfo?.dob)
+      setForm((prev) => ({
         ...prev,
-        dob: prev.dob || user.personalInfo.dob || '',
-        gender: prev.gender || user.personalInfo.gender || '',
+        dob: prev.dob || user.personalInfo?.dob || '',
+        gender: prev.gender || user.personalInfo?.gender || '',
         age: prev.age || (autoAge !== null ? String(autoAge) : ''),
+        aadhaarFrontUrl: prev.aadhaarFrontUrl || user.documents?.aadhaarFront || '',
+        aadhaarBackUrl: prev.aadhaarBackUrl || user.documents?.aadhaarBack || '',
       }))
     }
   }, [user])
@@ -149,38 +160,46 @@ export default function EventDetailsPage() {
   }, [user, id])
 
   const isPlayer = user?.role === 'player'
-  const isViewer = Boolean(user && !isPlayer && user.role !== 'coach' && user.role !== 'owner' && user.role !== 'admin')
   const isStaff = Boolean(user && ['coach', 'owner', 'admin'].includes(user.role))
+  const isViewer = Boolean(user && !isPlayer && !isStaff)
+
+  const activeEmail = useMemo(() => {
+    if (user?.email) return user.email.trim().toLowerCase()
+    if (guestMode === 'player') return playerEmail.trim().toLowerCase()
+    return form.email.trim().toLowerCase()
+  }, [user, guestMode, playerEmail, form.email])
+
+  // Reset OTP if email changes
+  useEffect(() => {
+    setOtpVerified(false)
+    setOtpSent(false)
+    setOtpInput('')
+    setOtpMsg('')
+    setOtpErr('')
+  }, [activeEmail])
+
+  const effectiveDob = (user && hasDob) ? user.personalInfo.dob : form.dob
+  const effectiveGender = (user && hasGender) ? user.personalInfo.gender : form.gender
+  const effectiveFront = (user && hasAadhaarFront) ? user.documents.aadhaarFront : form.aadhaarFrontUrl
+  const effectiveBack = (user && hasAadhaarBack) ? user.documents.aadhaarBack : form.aadhaarBackUrl
 
   const preCheck = useMemo(() => {
     if (!event) return { eligible: true, issues: [], calculatedAge: null }
-    if (isPlayer) {
-      return checkEventEligibility(event, {
-        dob: user?.personalInfo?.dob || '',
-        gender: user?.personalInfo?.gender || '',
-      })
-    }
-    if (isViewer) {
-      return checkEventEligibility(event, {
-        dob: viewerForm.dob,
-        age: viewerForm.age,
-        gender: viewerForm.gender,
-      })
-    }
-    if (!user && guestMode === 'new') {
-      return checkEventEligibility(event, {
-        dob: newForm.dob,
-        gender: newForm.gender,
-      })
-    }
-    return { eligible: true, issues: [], calculatedAge: null }
-  }, [event, user, isPlayer, isViewer, guestMode, viewerForm.dob, viewerForm.age, viewerForm.gender, newForm.dob, newForm.gender])
+    return checkEventEligibility(event, {
+      dob: effectiveDob,
+      age: isViewer ? form.age : '',
+      gender: effectiveGender,
+    })
+  }, [event, effectiveDob, effectiveGender, isViewer, form.age])
 
-  const passwordMismatch = !user && guestMode === 'new' && newForm.confirmPassword && newForm.password !== newForm.confirmPassword
+  const cleanPhone = form.contactNumber.replace(/\D/g, '')
+  const phoneInvalid = !user && guestMode === 'new' && form.contactNumber.length > 0 && cleanPhone.length !== 10
+  const passwordMismatch = !user && guestMode === 'new' && form.confirmPassword && form.password !== form.confirmPassword
+  const allLoggedInDocsPresent = Boolean(user && hasDob && hasGender && hasAadhaarFront && hasAadhaarBack)
 
-  const handleFileUpload = async (file, target) => {
+  const handleUploadAadhaar = async (file, side) => {
     if (!file) return
-    setUploading(true)
+    setUploadingSide(side)
     setSubmitError('')
     try {
       const fd = new FormData()
@@ -189,13 +208,59 @@ export default function EventDetailsPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       const url = res.data?.url || res.data?.secure_url || res.data?.fileUrl || ''
-      if (!url) throw new Error('Upload did not return a file URL.')
-      if (target === 'viewer') setViewerForm((prev) => ({ ...prev, idProofUrl: url }))
-      else setNewForm((prev) => ({ ...prev, idProofUrl: url }))
+      if (!url) throw new Error('Upload failed. Please try again.')
+      setForm((prev) => ({
+        ...prev,
+        ...(side === 'front' ? { aadhaarFrontUrl: url } : { aadhaarBackUrl: url }),
+      }))
     } catch (err) {
-      setSubmitError(err.response?.data?.message || err.message || 'File upload failed.')
+      setSubmitError(err.response?.data?.message || err.message || 'Upload failed.')
     } finally {
-      setUploading(false)
+      setUploadingSide('')
+    }
+  }
+
+  const handleSendOtp = async () => {
+    setOtpErr('')
+    setOtpMsg('')
+    if (!activeEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(activeEmail)) {
+      setOtpErr('Please enter a valid email address first.')
+      return
+    }
+    setOtpBusy(true)
+    try {
+      const res = await api.post('/user-events/send-otp', { email: activeEmail, eventId: id })
+      setOtpSent(true)
+      setOtpMsg(res.data?.message || `OTP sent to ${activeEmail}.`)
+    } catch (err) {
+      setOtpErr(err.response?.data?.message || 'Failed to send OTP.')
+    } finally {
+      setOtpBusy(false)
+    }
+  }
+
+  const handleVerifyOtp = async () => {
+    setOtpErr('')
+    setOtpMsg('')
+    if (!otpInput.trim()) {
+      setOtpErr('Please enter the 6-digit OTP.')
+      return
+    }
+    setOtpBusy(true)
+    try {
+      const res = await api.post('/user-events/verify-otp', {
+        email: activeEmail,
+        otp: otpInput.trim(),
+        eventId: id,
+      })
+      if (res.data?.verified) {
+        setOtpVerified(true)
+        setOtpMsg('Email verified! You can now submit your registration request.')
+      }
+    } catch (err) {
+      setOtpErr(err.response?.data?.message || 'Invalid OTP.')
+    } finally {
+      setOtpBusy(false)
     }
   }
 
@@ -208,28 +273,55 @@ export default function EventDetailsPage() {
       setSubmitError(preCheck.issues[0] || 'You are not eligible for this event.')
       return
     }
+    if (!otpVerified) {
+      setSubmitError('Please verify your email with OTP before submitting.')
+      return
+    }
+    if (!effectiveFront || !effectiveBack) {
+      setSubmitError('Please upload both Aadhaar Card (Front & Back).')
+      return
+    }
 
     setSubmitting(true)
     try {
       let res
       if (isPlayer || (!user && guestMode === 'player')) {
-        if (!playerId.trim()) throw new Error('Please enter your HKN Sarsa Player ID.')
-        res = await api.post(`/user-events/register-player/${id}`, { playerId: playerId.trim() })
+        if (!playerId.trim()) throw new Error('Please enter your Player ID.')
+        res = await api.post(`/user-events/register-player/${id}`, {
+          playerId: playerId.trim(),
+          dob: effectiveDob,
+          gender: effectiveGender,
+          aadhaarFrontUrl: effectiveFront,
+          aadhaarBackUrl: effectiveBack,
+        })
       } else if (isViewer) {
-        if (!viewerForm.dob || !viewerForm.gender || !viewerForm.idProofUrl) {
-          throw new Error('Please enter DOB, gender, and upload your identity proof.')
-        }
-        res = await api.post(`/user-events/register-viewer/${id}`, viewerForm)
+        res = await api.post(`/user-events/register-viewer/${id}`, {
+          age: form.age,
+          dob: effectiveDob,
+          gender: effectiveGender,
+          aadhaarFrontUrl: effectiveFront,
+          aadhaarBackUrl: effectiveBack,
+        })
       } else {
-        if (newForm.password !== newForm.confirmPassword) {
-          throw new Error('Password and Confirm Password do not match.')
-        }
-        if (!newForm.idProofUrl) {
-          throw new Error('Please upload your identity proof.')
-        }
-        res = await api.post(`/user-events/register-new/${id}`, newForm)
+        if (cleanPhone.length !== 10) throw new Error('Contact number must be exactly 10 digits.')
+        if (form.password !== form.confirmPassword) throw new Error('Passwords do not match.')
+        res = await api.post(`/user-events/register-new/${id}`, {
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          email: activeEmail,
+          contactNumber: cleanPhone,
+          dob: form.dob,
+          gender: form.gender,
+          password: form.password,
+          confirmPassword: form.confirmPassword,
+          aadhaarFrontUrl: effectiveFront,
+          aadhaarBackUrl: effectiveBack,
+        })
       }
-      setSubmitSuccess(res.data?.message || 'Registration submitted! Sent to coach for verification.')
+      setSubmitSuccess(
+        res.data?.message ||
+        'Registration request sent to the coach! You will be updated via email once confirmed or rejected.'
+      )
       if (res.data?.registration) setMyReg(res.data.registration)
     } catch (err) {
       setSubmitError(err.response?.data?.message || err.message || 'Registration failed.')
@@ -265,10 +357,10 @@ export default function EventDetailsPage() {
   const isClosed = isPast || deadlinePassed
   const fmt = (d) => d ? d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA'
   const banner = event.bannerImage || event.image || ''
+  const genderLabel = normalizeGender(event.genderCategory) === 'mixed' || !event.genderCategory ? 'All Genders' : event.genderCategory
 
   return (
     <div className="bg-[#f8fafc] min-h-screen">
-      {/* Deep Navy Hero Header */}
       <section className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <Link to="/events" className="inline-flex items-center gap-2 text-xs font-semibold text-[#f7d229] hover:underline mb-4">
@@ -282,9 +374,7 @@ export default function EventDetailsPage() {
               {event.audience === 'hkn_only' ? 'HKN Players Only' : 'Open for All'}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-            {event.title}
-          </h1>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">{event.title}</h1>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-200">
             <span className="inline-flex items-center gap-1.5"><FiCalendar className="text-[#f7d229]" /> {fmt(eventDate)}</span>
             <span className="inline-flex items-center gap-1.5"><FiMapPin className="text-[#f7d229]" /> {event.venue || 'HKN Sarsa, Kurukshetra'}</span>
@@ -294,7 +384,6 @@ export default function EventDetailsPage() {
         </div>
       </section>
 
-      {/* Main Light Content */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Left: Essential Event Details */}
         <div className="lg:col-span-2 space-y-4">
@@ -303,11 +392,8 @@ export default function EventDetailsPage() {
               <img src={banner} alt={event.title} className="w-full h-48 sm:h-56 object-cover" />
             </div>
           )}
-
           <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#0b223d] mb-3">
-              Event Details
-            </h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#0b223d] mb-3">Event Details</h2>
             <dl className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
               <div className="rounded-lg bg-[#f8fafc] p-2.5 border border-slate-100">
                 <dt className="text-[10px] font-bold uppercase text-slate-500">Event Date</dt>
@@ -335,7 +421,7 @@ export default function EventDetailsPage() {
               </div>
               <div className="rounded-lg bg-[#f8fafc] p-2.5 border border-slate-100">
                 <dt className="text-[10px] font-bold uppercase text-slate-500">Gender</dt>
-                <dd className="font-semibold text-[#0b223d] mt-0.5">{normalizeGender(event.genderCategory) === 'mixed' || !event.genderCategory ? 'All Genders' : event.genderCategory}</dd>
+                <dd className="font-semibold text-[#0b223d] mt-0.5">{genderLabel}</dd>
               </div>
               {event.duration && (
                 <div className="rounded-lg bg-[#f8fafc] p-2.5 border border-slate-100">
@@ -350,28 +436,21 @@ export default function EventDetailsPage() {
             </dl>
             {event.description && (
               <div className="mt-4 pt-3 border-t border-slate-100">
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                  {event.description}
-                </p>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">{event.description}</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Right: Registration Card */}
+        {/* Right: Registration Form */}
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#0b223d]">Register for Event</h2>
-                <p className="text-xs text-slate-500 mt-0.5 inline-flex items-center gap-1">
-                  <FiShield className="text-[#0b223d]" /> Verified by Coach — confirmation/update sent by email
-                </p>
-              </div>
-            </div>
+            <h2 className="text-lg font-extrabold text-[#0b223d]">Register for Event</h2>
+            <p className="text-xs text-slate-500 mt-0.5 mb-4 inline-flex items-center gap-1">
+              <FiShield className="text-[#0b223d]" /> Verified via Email OTP &amp; Coach — email update on confirm/reject
+            </p>
 
-            {/* Pre-check eligibility banner */}
-            {!isStaff && (user || (guestMode === 'new' && (newForm.dob || newForm.gender))) && (
+            {!isStaff && (effectiveDob || effectiveGender) && (
               preCheck.eligible ? (
                 <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
                   <FiCheckCircle className="w-4 h-4 shrink-0" />
@@ -389,7 +468,6 @@ export default function EventDetailsPage() {
               )
             )}
 
-            {/* Existing Registration Status */}
             {myReg && myReg.status !== 'cancelled' && (
               <div className={`mb-4 rounded-lg border px-4 py-3 text-sm ${
                 myReg.status === 'confirmed'
@@ -397,12 +475,12 @@ export default function EventDetailsPage() {
                   : 'border-amber-200 bg-amber-50 text-amber-800'
               }`}>
                 <div className="font-bold">
-                  {myReg.status === 'confirmed' ? 'You are Confirmed for this Event!' : 'Registration Pending Coach Verification'}
+                  {myReg.status === 'confirmed' ? 'You are Confirmed for this Event!' : 'Request Sent — Pending Coach Verification'}
                 </div>
                 <p className="text-xs mt-1">
                   {myReg.status === 'confirmed'
-                    ? 'Please check your email for invitation details.'
-                    : 'You will receive an email once the coach approves or updates your request.'}
+                    ? 'Check your email for the official invitation.'
+                    : 'Your request is with the coach. You will receive an email once confirmed or rejected.'}
                 </p>
               </div>
             )}
@@ -425,12 +503,11 @@ export default function EventDetailsPage() {
               </div>
             ) : isStaff ? (
               <div className="rounded-lg bg-[#f8fafc] border border-slate-200 px-4 py-5 text-sm text-slate-700">
-                You are signed in as <strong>{user.role}</strong>. Manage registrations in your 
+                You are signed in as <strong>{user.role}</strong>. Manage requests in your 
                 <Link to="/coach-dashboard" className="text-[#0b223d] font-bold underline">Coach Dashboard</Link>.
               </div>
             ) : (myReg && myReg.status !== 'cancelled') ? null : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Toggle for logged-out users */}
                 {!user && (
                   <div className="flex gap-2 p-1 rounded-lg bg-[#f1f5f9]">
                     <button
@@ -450,158 +527,79 @@ export default function EventDetailsPage() {
                   </div>
                 )}
 
-                {/* Case B: Player (Player ID only) */}
-                {(isPlayer || (!user && guestMode === 'player')) && (
-                  <div>
-                    <label className="block text-xs font-bold text-[#0b223d] mb-1">
-                      Registered HKN Sarsa Player ID *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={playerId}
-                      onChange={(e) => setPlayerId(e.target.value.toUpperCase())}
-                      placeholder="e.g. HKN-P-2026-XXXXXX"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-[#0b223d] focus:border-[#0b223d] focus:outline-none"
-                    />
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      Enter your official Player ID. Eligibility will be checked automatically.
-                    </p>
+                {/* Logged-in all-present summary */}
+                {allLoggedInDocsPresent && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-800 flex items-center gap-2">
+                    <FiCheckCircle className="shrink-0" />
+                    <span>All required details &amp; Aadhaar Card (Front &amp; Back) are already saved on your account. Just verify your email with OTP below!</span>
                   </div>
                 )}
 
-                {/* Case C: Registered Viewer / Visitor */}
-                {isViewer && (
+                {/* Logged-in or guest Player ID */}
+                {(isPlayer || (!user && guestMode === 'player')) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Age *</label>
+                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Registered Player ID *</label>
                       <input
-                        type="number"
+                        type="text"
                         required
-                        min="5"
-                        max="90"
-                        value={viewerForm.age}
-                        onChange={(e) => setViewerForm((p) => ({ ...p, age: e.target.value }))}
+                        value={playerId}
+                        onChange={(e) => setPlayerId(e.target.value.toUpperCase())}
+                        placeholder="HKN-P-2026-XXXXXX"
                         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Date of Birth *</label>
-                      <input
-                        type="date"
-                        required
-                        value={viewerForm.dob}
-                        onChange={(e) => {
-                          const val = e.target.value
-                          const auto = calculateAge(val)
-                          setViewerForm((p) => ({ ...p, dob: val, age: auto !== null ? String(auto) : p.age }))
-                        }}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Gender *</label>
-                      <select
-                        required
-                        value={viewerForm.gender}
-                        onChange={(e) => setViewerForm((p) => ({ ...p, gender: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white"
-                      >
-                        <option value="">Select gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Identity Proof Type *</label>
-                      <select
-                        value={viewerForm.idProofType}
-                        onChange={(e) => setViewerForm((p) => ({ ...p, idProofType: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white"
-                      >
-                        <option>Aadhaar Card</option>
-                        <option>Birth Certificate</option>
-                        <option>School / College ID</option>
-                        <option>Other Govt ID</option>
-                      </select>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Upload Identity Proof *</label>
-                      <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-[#f8fafc] px-4 py-3 text-xs font-semibold text-[#0b223d] cursor-pointer hover:border-[#0b223d]">
-                        <FiUpload />
-                        <span>{uploading ? 'Uploading...' : viewerForm.idProofUrl ? 'Uploaded ✓ (Click to replace)' : 'Choose file (Image / PDF)'}</span>
+                    {!user && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b223d] mb-1">Registered Email (for OTP) *</label>
                         <input
-                          type="file"
-                          accept="image/*,.pdf"
-                          className="hidden"
-                          onChange={(e) => handleFileUpload(e.target.files?.[0], 'viewer')}
+                          type="email"
+                          required
+                          value={playerEmail}
+                          onChange={(e) => setPlayerEmail(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
                         />
-                      </label>
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {/* Case A: New User */}
+                {/* New User Form */}
                 {!user && guestMode === 'new' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">First Name *</label>
-                      <input
-                        type="text"
-                        required
-                        value={newForm.firstName}
-                        onChange={(e) => setNewForm((p) => ({ ...p, firstName: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
+                      <input type="text" required value={form.firstName} onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Last Name *</label>
-                      <input
-                        type="text"
-                        required
-                        value={newForm.lastName}
-                        onChange={(e) => setNewForm((p) => ({ ...p, lastName: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
+                      <input type="text" required value={form.lastName} onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Email *</label>
-                      <input
-                        type="email"
-                        required
-                        value={newForm.email}
-                        onChange={(e) => setNewForm((p) => ({ ...p, email: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
+                      <input type="email" required value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]" />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Contact Number *</label>
+                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Contact Number (10 digits) *</label>
                       <input
                         type="tel"
                         required
-                        value={newForm.contactNumber}
-                        onChange={(e) => setNewForm((p) => ({ ...p, contactNumber: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
+                        maxLength={10}
+                        inputMode="numeric"
+                        value={form.contactNumber}
+                        onChange={(e) => setForm((p) => ({ ...p, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
+                        placeholder="10-digit mobile number"
+                        className={`w-full rounded-lg border px-3 py-2 text-sm text-[#0b223d] ${phoneInvalid ? 'border-red-400 bg-red-50' : 'border-slate-300'}`}
                       />
+                      {phoneInvalid && <p className="text-[11px] font-semibold text-red-600 mt-0.5">Enter exactly 10 digits.</p>}
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Date of Birth *</label>
-                      <input
-                        type="date"
-                        required
-                        value={newForm.dob}
-                        onChange={(e) => setNewForm((p) => ({ ...p, dob: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
+                      <input type="date" required value={form.dob} onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Gender *</label>
-                      <select
-                        required
-                        value={newForm.gender}
-                        onChange={(e) => setNewForm((p) => ({ ...p, gender: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white"
-                      >
+                      <select required value={form.gender} onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white">
                         <option value="">Select gender</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -609,64 +607,139 @@ export default function EventDetailsPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Password *</label>
-                      <input
-                        type="password"
-                        required
-                        minLength="6"
-                        value={newForm.password}
-                        onChange={(e) => setNewForm((p) => ({ ...p, password: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
-                      />
+                      <input type="password" required minLength={6} value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Confirm Password *</label>
                       <input
                         type="password"
                         required
-                        minLength="6"
-                        value={newForm.confirmPassword}
-                        onChange={(e) => setNewForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                        minLength={6}
+                        value={form.confirmPassword}
+                        onChange={(e) => setForm((p) => ({ ...p, confirmPassword: e.target.value }))}
                         className={`w-full rounded-lg border px-3 py-2 text-sm text-[#0b223d] ${passwordMismatch ? 'border-red-400 bg-red-50' : 'border-slate-300'}`}
                       />
-                      {passwordMismatch && (
-                        <p className="text-[11px] font-semibold text-red-600 mt-0.5">Passwords do not match.</p>
-                      )}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Identity Proof Type *</label>
-                      <select
-                        value={newForm.idProofType}
-                        onChange={(e) => setNewForm((p) => ({ ...p, idProofType: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white"
-                      >
-                        <option>Aadhaar Card</option>
-                        <option>Birth Certificate</option>
-                        <option>School / College ID</option>
-                        <option>Other Govt ID</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b223d] mb-1">Upload Identity Proof *</label>
-                      <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-[#f8fafc] px-3 py-2 text-xs font-semibold text-[#0b223d] cursor-pointer hover:border-[#0b223d]">
-                        <FiUpload />
-                        <span>{uploading ? 'Uploading...' : newForm.idProofUrl ? 'Uploaded ✓' : 'Choose file'}</span>
-                        <input
-                          type="file"
-                          accept="image/*,.pdf"
-                          className="hidden"
-                          onChange={(e) => handleFileUpload(e.target.files?.[0], 'new')}
-                        />
-                      </label>
+                      {passwordMismatch && <p className="text-[11px] font-semibold text-red-600 mt-0.5">Passwords do not match.</p>}
                     </div>
                   </div>
                 )}
 
+                {/* Missing DOB/Gender for Logged-in users */}
+                {user && (!hasDob || !hasGender) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {!hasDob && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b223d] mb-1">Date of Birth *</label>
+                        <input
+                          type="date"
+                          required
+                          value={form.dob}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            const auto = calculateAge(val)
+                            setForm((p) => ({ ...p, dob: val, age: auto !== null ? String(auto) : p.age }))
+                          }}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d]"
+                        />
+                      </div>
+                    )}
+                    {!hasGender && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b223d] mb-1">Gender *</label>
+                        <select required value={form.gender} onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0b223d] bg-white">
+                          <option value="">Select gender</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Aadhaar Card Both Sides (only ask if missing or guest new participant) */}
+                {(!user && guestMode === 'new') || (user && (!hasAadhaarFront || !hasAadhaarBack)) ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(!user || !hasAadhaarFront) && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b223d] mb-1">Aadhaar Card (Front) *</label>
+                        <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-[#f8fafc] px-3 py-2.5 text-xs font-semibold text-[#0b223d] cursor-pointer hover:border-[#0b223d]">
+                          <FiUpload />
+                          <span>{uploadingSide === 'front' ? 'Uploading...' : form.aadhaarFrontUrl ? 'Front Uploaded ✓' : 'Upload Front'}</span>
+                          <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => handleUploadAadhaar(e.target.files?.[0], 'front')} />
+                        </label>
+                      </div>
+                    )}
+                    {(!user || !hasAadhaarBack) && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b223d] mb-1">Aadhaar Card (Back) *</label>
+                        <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-[#f8fafc] px-3 py-2.5 text-xs font-semibold text-[#0b223d] cursor-pointer hover:border-[#0b223d]">
+                          <FiUpload />
+                          <span>{uploadingSide === 'back' ? 'Uploading...' : form.aadhaarBackUrl ? 'Back Uploaded ✓' : 'Upload Back'}</span>
+                          <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => handleUploadAadhaar(e.target.files?.[0], 'back')} />
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+
+                {/* Mandatory Email OTP Verification Box */}
+                <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0b223d] inline-flex items-center gap-1.5">
+                      <FiMail /> Email Verification (OTP)
+                    </span>
+                    {otpVerified && (
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                        Verified ✓
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    OTP will be sent to: <strong className="text-[#0b223d]">{activeEmail || 'enter email above'}</strong>
+                  </p>
+                  {!otpVerified && (
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <button
+                        type="button"
+                        disabled={otpBusy || !activeEmail}
+                        onClick={handleSendOtp}
+                        className="px-3.5 py-2 rounded-lg bg-[#0b223d] text-[#f7d229] text-xs font-bold whitespace-nowrap disabled:opacity-50"
+                      >
+                        {otpBusy && !otpSent ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
+                      </button>
+                      {otpSent && (
+                        <>
+                          <input
+                            type="text"
+                            maxLength={6}
+                            inputMode="numeric"
+                            value={otpInput}
+                            onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="6-digit OTP"
+                            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold tracking-widest text-[#0b223d]"
+                          />
+                          <button
+                            type="button"
+                            disabled={otpBusy || otpInput.length !== 6}
+                            onClick={handleVerifyOtp}
+                            className="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold whitespace-nowrap disabled:opacity-50"
+                          >
+                            Verify
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {otpMsg && <p className="text-[11px] font-semibold text-emerald-700">{otpMsg}</p>}
+                  {otpErr && <p className="text-[11px] font-semibold text-red-600">{otpErr}</p>}
+                </div>
+
                 <button
                   type="submit"
-                  disabled={submitting || uploading || !preCheck.eligible || Boolean(passwordMismatch)}
+                  disabled={submitting || Boolean(uploadingSide) || !preCheck.eligible || Boolean(phoneInvalid) || Boolean(passwordMismatch) || !otpVerified}
                   className="w-full py-3 rounded-lg font-extrabold text-sm bg-[#0b223d] text-[#f7d229] hover:bg-[#10375c] transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {submitting ? 'Submitting...' : 'Submit Registration Request'}
+                  {submitting ? 'Submitting...' : otpVerified ? 'Submit Registration Request' : 'Verify Email OTP to Submit'}
                 </button>
               </form>
             )}
