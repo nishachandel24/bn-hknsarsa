@@ -43,6 +43,7 @@ const sendApprovalEmail = async (toEmail, playerName, memberId) => {
 const express = require('express');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
+const { sendAccountStatusEmail } = require('../utils/emailService');
 
 const router = express.Router();
 const OWNER_EMAILS = ['hknsarsa@gmail.com', 'nisha070706@gmail.com'];
@@ -70,7 +71,8 @@ const reviewerName = (user) => {
 router.get('/', protect, requireReviewer, async (req, res) => {
   try {
     const status = String(req.query.status || 'all').toLowerCase();
-    const filter = { role: { $in: ['athlete', 'club', 'user'] } };
+    const roleParam = String(req.query.role || 'all').toLowerCase();
+    const filter = { role: roleParam === 'club' ? 'club' : roleParam === 'player' ? { $in: ['athlete', 'player', 'user'] } : { $in: ['athlete', 'player', 'club', 'user'] } };
     if (status === 'pending') {
       filter.verificationStatus = { $in: ['pending', null, ''] };
     } else if (status === 'approved' || status === 'verified') {
@@ -122,13 +124,11 @@ router.post('/:userId/approve', protect, requireReviewer, async (req, res) => {
       });
     } catch (e) { console.warn('Approval notification error:', e.message); }
     try {
-      const fullName = updated.personalInfo?.fullName
+      const fullName = updated.role === 'club' ? (updated.clubInfo?.clubName || updated.username || 'Club') : (updated.personalInfo?.fullName
         || `${updated.personalInfo?.firstName || ''} ${updated.personalInfo?.lastName || ''}`.trim()
         || updated.username
-        || 'Player';
-      if (typeof sendApprovalEmail === 'function') {
-        emailSent = await sendApprovalEmail(updated.email, fullName, updated.memberId || '');
-      }
+        || 'Player');
+      if (updated.email) { emailSent = await sendAccountStatusEmail(updated.email, fullName, updated.role, 'verified', ''); }
     } catch (e) { console.warn('Approval email error:', e.message); }
     return res.json({ message: 'Player verified successfully.', user: updated, emailSent });
   } catch (err) {
@@ -175,6 +175,11 @@ router.post('/:userId/reject', protect, requireReviewer, async (req, res) => {
         message: `Verification needs update: ${feedback}`,
       });
     } catch (e) { console.warn('Rejection notification error:', e.message); }
+    if (updated.email) {
+      const rName = updated.role === 'club' ? (updated.clubInfo?.clubName || updated.username || 'Club') : (`${updated.personalInfo?.firstName || ''} ${updated.personalInfo?.lastName || ''}`.trim() || updated.username || 'Member');
+      const rNote = reason || (flaggedDocuments.length ? `Please re-check: ${flaggedDocuments.join(', ')}` : '');
+      sendAccountStatusEmail(updated.email, rName, updated.role, 'rejected', rNote).catch(() => {});
+    }
     return res.json({ message: 'Verification cancelled with feedback.', user: updated });
   } catch (err) {
     return res.status(500).json({ message: `Failed to reject user: ${err.message}` });
