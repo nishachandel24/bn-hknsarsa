@@ -221,6 +221,8 @@ router.get('/me', protect, async (req, res) => {
       hasCustomJoiningDate: Boolean(freshUser?.joiningDate),
       joiningDate: freshUser?.joiningDate || '',
       hasCustomJoiningDate: Boolean(freshUser?.joiningDate),
+      joiningDate: freshUser?.joiningDate || '',
+      hasCustomJoiningDate: Boolean(freshUser?.joiningDate),
       radiusMeters: RADIUS_METERS,
       allowCoachAttendance: Boolean(freshUser?.allowCoachAttendance),
       overallPresent: present,
