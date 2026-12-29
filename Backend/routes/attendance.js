@@ -207,6 +207,10 @@ router.get('/me', protect, async (req, res) => {
       joinDate: startDate,
       radiusMeters: RADIUS_METERS,
       allowCoachAttendance: Boolean(freshUser?.allowCoachAttendance),
+      overallPresent: present,
+      overallAbsent: absent,
+      overallTotal: totalMarked,
+      overallPercentage: totalMarked > 0 ? Math.round((present / totalMarked) * 100) : 0,
       days,
       records,
       stats: { present, absent, totalDays: days.length, total: totalMarked, pct: totalMarked ? Math.round((present / totalMarked) * 100) : 0 },
@@ -256,11 +260,29 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
     })
       .select('memberId session status time distanceMeters markedBy markedByName date')
       .lean();
+    const statsAgg = await Attendance.aggregate([
+      { $match: { status: { $in: ['Present', 'Absent'] } } },
+      {
+        $group: {
+          _id: '$memberId',
+          present: { $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] } },
+          absent: { $sum: { $cond: [{ $eq: ['$status', 'Absent'] }, 1, 0] } },
+        },
+      },
+    ]);
+    const statsByMember = new Map(statsAgg.map((s) => [String(s._id), s]));
+    let totalAllPresent = 0;
+    let totalAllMarked = 0;
+
     const byMember = new Map(records.map((r) => [r.memberId, r]));
     const roster = players
       .map((p) => {
         const mId = p.memberId || String(p._id);
         const rec = byMember.get(mId);
+        const st = statsByMember.get(mId) || { present: 0, absent: 0 };
+        const oTotal = st.present + st.absent;
+        totalAllPresent += st.present;
+        totalAllMarked += oTotal;
         return {
           playerId: String(p._id),
           memberId: mId,
@@ -271,10 +293,15 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
           distanceMeters: rec?.distanceMeters ?? null,
           markedBy: rec?.markedBy || '',
           markedByName: rec?.markedByName || '',
+          overallPresent: st.present,
+          overallAbsent: st.absent,
+          overallTotal: oTotal,
+          overallPercentage: oTotal > 0 ? Math.round((st.present / oTotal) * 100) : 0,
         };
       })
       .sort((a, b) => a.playerName.localeCompare(b.playerName));
-    return res.json({ today, date, session, isSunday: isSundayKey(date), radiusMeters: RADIUS_METERS, roster });
+    const academyOverallPercentage = totalAllMarked > 0 ? Math.round((totalAllPresent / totalAllMarked) * 100) : 0;
+    return res.json({ today, date, session, isSunday: isSundayKey(date), radiusMeters: RADIUS_METERS, academyOverallPercentage, academyPresent: totalAllPresent, academyTotal: totalAllMarked, roster });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to fetch roster', error: err.message });
   }

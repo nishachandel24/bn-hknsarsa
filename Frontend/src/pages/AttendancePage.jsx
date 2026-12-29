@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   RiMapPinLine,
   RiCheckDoubleLine,
@@ -55,9 +55,42 @@ const sessionBadge = (entry) => {
     );
   }
   const ok = entry.status === 'Present';
+  if (user && String(user.role || '').toLowerCase() === 'club') {
+    return <Navigate to="/profile?tab=id-card" replace />;
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-      <span style={{ display: 'inline-block', alignSelf: 'flex-start', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700, background: ok ? '#dcfce7' : '#fee2e2', color: ok ? '#166534' : '#991b1b' }}>
+      {/* Overall Attendance Summary Strip */}
+      {user && (
+        <div style={{ maxWidth: 1120, margin: '14px auto 0', padding: '0 16px' }}>
+          {['coach', 'owner', 'admin'].includes(String(user.role || '').toLowerCase()) ? (
+            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#cbd5e1' }}>
+                Academy Overall Attendance
+              </span>
+              <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
+                {academyStats.total > 0 ? `${academyStats.pct}% (${academyStats.present}/${academyStats.total})` : '0%'}
+              </span>
+            </div>
+          ) : (
+            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#cbd5e1' }}>
+                  My Overall Attendance
+                </span>
+                <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
+                  {myStats.pct}% <small style={{ fontSize: 11, color: '#e2e8f0', fontWeight: 600 }}>({myStats.present}/{myStats.total})</small>
+                </span>
+              </div>
+              <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
+                <div style={{ width: `${myStats.pct}%`, height: '100%', borderRadius: 999, background: myStats.pct >= 75 ? '#22c55e' : myStats.pct >= 50 ? '#f7d229' : '#ef4444' }} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+<span style={{ display: 'inline-block', alignSelf: 'flex-start', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700, background: ok ? '#dcfce7' : '#fee2e2', color: ok ? '#166534' : '#991b1b' }}>
         {entry.status}
       </span>
       <span style={{ fontSize: '11px', color: '#64748b' }}>
@@ -81,6 +114,8 @@ export default function AttendancePage() {
   const [currentSession, setCurrentSession] = useState(getISTDefaultSession());
   const [stats, setStats] = useState({ present: 0, absent: 0, totalDays: 0, total: 0, pct: 0 });
   const [allowCoach, setAllowCoach] = useState(false);
+  const [myStats, setMyStats] = useState({ present: 0, absent: 0, total: 0, pct: 0 });
+  const [academyStats, setAcademyStats] = useState({ pct: 0, present: 0, total: 0 });
   const [checkingIn, setCheckingIn] = useState(false);
   const [togglingPerm, setTogglingPerm] = useState(false);
   const [lastDistance, setLastDistance] = useState(null);
@@ -118,6 +153,10 @@ export default function AttendancePage() {
       if (data.currentSession) setCurrentSession(data.currentSession);
       setStats(data.stats || { present: 0, absent: 0, totalDays: 0, total: 0, pct: 0 });
       setAllowCoach(Boolean(data.allowCoachAttendance));
+      const pCount = data.overallPresent ?? (data.summary?.present ?? (data.days || []).reduce((acc, d) => acc + (d.morning?.status === 'Present' ? 1 : 0) + (d.evening?.status === 'Present' ? 1 : 0), 0));
+      const aCount = data.overallAbsent ?? (data.summary?.absent ?? (data.days || []).reduce((acc, d) => acc + (d.morning?.status === 'Absent' ? 1 : 0) + (d.evening?.status === 'Absent' ? 1 : 0), 0));
+      const tCount = pCount + aCount;
+      setMyStats({ present: pCount, absent: aCount, total: tCount, pct: tCount > 0 ? Math.round((pCount / tCount) * 100) : 0 });
       if (data.today) setTodayKey(data.today);
     } catch {}
   }, [user, isCoachView, isVisitor]);
@@ -478,7 +517,21 @@ export default function AttendancePage() {
                     <tbody>
                       {filteredRoster.map((p) => (
                         <tr key={p.playerId} style={{ borderBottom: '1px solid #f1f5f9', fontSize: '14px' }}>
-                          <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0b223d' }}>{p.playerName}</td>
+                          <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0b223d' }}>
+                            <div>{p.playerName}</div>
+                            <span style={{
+                              display: 'inline-block',
+                              marginTop: 4,
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              fontSize: 10,
+                              fontWeight: 800,
+                              background: !p.overallTotal ? '#f1f5f9' : p.overallPercentage >= 75 ? '#dcfce7' : p.overallPercentage >= 50 ? '#fef3c7' : '#fee2e2',
+                              color: !p.overallTotal ? '#64748b' : p.overallPercentage >= 75 ? '#166534' : p.overallPercentage >= 50 ? '#92400e' : '#991b1b',
+                            }}>
+                              Overall: {p.overallTotal ? `${p.overallPercentage}% (${p.overallPresent}/${p.overallTotal})` : 'No sessions yet'}
+                            </span>
+                          </td>
                           <td style={{ padding: '12px 10px', color: '#475569' }}>{p.memberId}</td>
                           <td style={{ padding: '12px 10px' }}>
                             <span style={{

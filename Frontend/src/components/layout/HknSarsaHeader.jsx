@@ -21,6 +21,7 @@ export default function HknSarsaHeader() {
 
   const isRegisteredPlayer = Boolean(
     user &&
+      !['club', 'visitor'].includes(String(user.role || '').toLowerCase()) &&
       (user.memberId ||
         user.registration?.memberId ||
         user.registration?.fullName ||
