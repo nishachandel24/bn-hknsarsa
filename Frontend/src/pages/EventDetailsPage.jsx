@@ -92,6 +92,7 @@ export default function EventDetailsPage() {
     aadhaarFrontUrl: '',
     squadCount: '',
     participatingMembers: '',
+    selectedMembers: [],
     aadhaarBackUrl: '',
   })
 
@@ -163,6 +164,8 @@ export default function EventDetailsPage() {
 
   const isPlayer = user?.role === 'player'
   const isClub = String(user?.role || '').toLowerCase() === 'club'
+  const clubRoster = useMemo(() => (Array.isArray(user?.clubInfo?.memberIdProofs) ? user.clubInfo.memberIdProofs.map((m) => String(m?.name || '').trim()).filter(Boolean) : []), [user])
+  const clubMax = Math.max(1, clubRoster.length || Number(user?.clubInfo?.teamSize) || 1)
   const isStaff = Boolean(user && ['coach', 'owner', 'admin'].includes(user.role))
   const isViewer = Boolean(user && !isPlayer && !isStaff)
 
@@ -305,7 +308,7 @@ export default function EventDetailsPage() {
           gender: effectiveGender,
           aadhaarFrontUrl: effectiveFront,
           aadhaarBackUrl: effectiveBack,
-          ...(isClub ? { squadCount: Number(form.squadCount) || 0, participatingMembers: form.participatingMembers.trim() } : {}),
+          ...(isClub ? { squadCount: Number(form.squadCount) || 0, participatingMembers: (form.selectedMembers || []).slice(0, Number(form.squadCount) || 0).filter(Boolean).join(', ') } : {}),
         })
       } else {
         if (cleanPhone.length !== 10) throw new Error('Contact number must be exactly 10 digits.')
@@ -635,9 +638,9 @@ export default function EventDetailsPage() {
                     <div className="font-black text-[11px] uppercase tracking-wider text-slate-500">Club / Team Entry</div>
                     <p className="font-bold text-sm">{user.clubInfo?.clubName || user.username || 'Registered Club'}</p>
                     <p className="text-slate-600">{[user.clubInfo?.contactPerson, user.contactInfo?.phone || user.clubInfo?.phone, user.clubInfo?.category || user.clubInfo?.ageCategory, user.clubInfo?.teamSize ? `${user.clubInfo.teamSize} players` : ''].filter(Boolean).join(' · ')}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 mt-2">
-                      <div><label className="block text-[11px] font-bold text-[#0b223d] mb-1">Members Participating *</label><input type="number" min="1" max="30" required value={form.squadCount} onChange={(e) => setForm((p) => ({ ...p, squadCount: e.target.value }))} placeholder={String(user.clubInfo?.teamSize || 'e.g. 7')} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
-                      <div className="sm:col-span-2"><label className="block text-[11px] font-bold text-[#0b223d] mb-1">Member Names *</label><textarea rows="2" required value={form.participatingMembers} onChange={(e) => setForm((p) => ({ ...p, participatingMembers: e.target.value }))} placeholder="Enter participating player names (comma or new line)" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+                    <div className="space-y-2.5 pt-2 border-t border-slate-200 mt-2">
+                      <div><label className="block text-[11px] font-bold text-[#0b223d] mb-1">Members Participating (max {clubMax}) *</label><select required value={form.squadCount} onChange={(e) => { const n = Number(e.target.value) || 0; setForm((p) => ({ ...p, squadCount: e.target.value, selectedMembers: Array.from({ length: n }, (_, i) => p.selectedMembers?.[i] || '') })) }} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"><option value="">Select count</option>{Array.from({ length: clubMax }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} {n === 1 ? 'Member' : 'Members'}</option>)}</select></div>
+                      {Number(form.squadCount) > 0 && <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{Array.from({ length: Math.min(clubMax, Number(form.squadCount)) }, (_, idx) => (<div key={idx}><label className="block text-[10px] font-bold text-slate-600 mb-0.5">Member {idx + 1} *</label>{clubRoster.length > 0 ? (<select required value={form.selectedMembers?.[idx] || ''} onChange={(e) => setForm((p) => { const next = [...(p.selectedMembers || [])]; next[idx] = e.target.value; return { ...p, selectedMembers: next } })} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"><option value="">Choose member</option>{clubRoster.map((nm) => <option key={nm} value={nm} disabled={(form.selectedMembers || []).some((x, j) => j !== idx && x === nm)}>{nm}</option>)}</select>) : (<input required value={form.selectedMembers?.[idx] || ''} onChange={(e) => setForm((p) => { const next = [...(p.selectedMembers || [])]; next[idx] = e.target.value; return { ...p, selectedMembers: next } })} placeholder={`Player ${idx + 1} name`} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs" />)}</div>))}</div>}
                     </div>
                   </div>
                 )}
