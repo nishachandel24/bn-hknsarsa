@@ -307,6 +307,15 @@ const RegisterWizard = () => {
       const username = `${emailBase}_${Date.now().toString().slice(-4)}`
       const phone = (form.phone || form.clubPhone || '').trim()
       const fullAddress = [form.villageCity, form.postOffice ? `P.O. ${form.postOffice}` : '', form.tehsil ? `Teh. ${form.tehsil}` : '', form.district, form.state, form.pincode].filter(Boolean).join(', ')
+      let uploadedMemberProofs = []
+      if (form.role === 'club' && Array.isArray(form.memberIdProofs) && form.memberIdProofs.length > 0) {
+        uploadedMemberProofs = await Promise.all(
+          form.memberIdProofs.slice(0, Number(form.teamSize) || form.memberIdProofs.length).map(async (m) => ({
+            name: String(m?.name || '').trim(),
+            url: m?.file ? await uploadToCloudinary(m.file) : (m?.url || ''),
+          }))
+        )
+      }
       const { data: savedUser } = await api.post('/auth/register', {
         username,
         email: form.email.trim().toLowerCase(),
