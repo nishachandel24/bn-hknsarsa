@@ -160,6 +160,7 @@ export default function EventDetailsPage() {
   }, [user, id])
 
   const isPlayer = user?.role === 'player'
+  const isClub = String(user?.role || '').toLowerCase() === 'club'
   const isStaff = Boolean(user && ['coach', 'owner', 'admin'].includes(user.role))
   const isViewer = Boolean(user && !isPlayer && !isStaff)
 
@@ -184,13 +185,13 @@ export default function EventDetailsPage() {
   const effectiveBack = (user && hasAadhaarBack) ? user.documents.aadhaarBack : form.aadhaarBackUrl
 
   const preCheck = useMemo(() => {
-    if (!event) return { eligible: true, issues: [], calculatedAge: null }
+    if (!event || isClub) return { eligible: true, issues: [], calculatedAge: null }
     return checkEventEligibility(event, {
       dob: effectiveDob,
       age: isViewer ? form.age : '',
       gender: effectiveGender,
     })
-  }, [event, effectiveDob, effectiveGender, isViewer, form.age])
+  }, [event, isClub, effectiveDob, effectiveGender, isViewer, form.age])
 
   const cleanPhone = form.contactNumber.replace(/\D/g, '')
   const phoneInvalid = !user && guestMode === 'new' && form.contactNumber.length > 0 && cleanPhone.length !== 10
@@ -455,7 +456,7 @@ export default function EventDetailsPage() {
               preCheck.eligible ? (
                 <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
                   <FiCheckCircle className="w-4 h-4 shrink-0" />
-                  <span>You are eligible for this event{preCheck.calculatedAge !== null ? ` (Age: ${preCheck.calculatedAge})` : ''}.</span>
+                  <span>{isClub ? 'Club / Team account ready — verify Email OTP to register your squad.' : `You are eligible for this event${preCheck.calculatedAge !== null ? ` (Age: ${preCheck.calculatedAge})` : ''}.`}</span>
                 </div>
               ) : (
                 <div className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-3 text-xs text-red-800">
@@ -626,7 +627,14 @@ export default function EventDetailsPage() {
                 )}
 
                 {/* Missing DOB/Gender for Logged-in users */}
-                {user && (!hasDob || !hasGender) && (
+                {isClub && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-[#0b223d] space-y-1">
+                    <div className="font-black text-[11px] uppercase tracking-wider text-slate-500">Club / Team Entry</div>
+                    <p className="font-bold text-sm">{user.clubInfo?.clubName || user.username || 'Registered Club'}</p>
+                    <p className="text-slate-600">{[user.clubInfo?.contactPerson, user.contactInfo?.phone || user.clubInfo?.phone, user.clubInfo?.category || user.clubInfo?.ageCategory, user.clubInfo?.teamSize ? `${user.clubInfo.teamSize} players` : ''].filter(Boolean).join(' · ')}</p>
+                  </div>
+                )}
+                {user && !isClub && (!hasDob || !hasGender) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {!hasDob && (
                       <div>
@@ -658,7 +666,7 @@ export default function EventDetailsPage() {
                 )}
 
                 {/* Aadhaar Card Both Sides (only ask if missing or guest new participant) */}
-                {(!user && guestMode === 'new') || (user && (!hasAadhaarFront || !hasAadhaarBack)) ? (
+                {(!user && guestMode === 'new') || (user && !isClub && (!hasAadhaarFront || !hasAadhaarBack)) ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {(!user || !hasAadhaarFront) && (
                       <div>
