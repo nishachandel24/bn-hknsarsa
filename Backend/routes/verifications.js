@@ -158,7 +158,11 @@ router.delete('/:userId', protect, requireReviewer, async (req, res) => {
   try {
     const deleted = await User.findByIdAndDelete(req.params.userId);
     if (!deleted) return res.status(404).json({ message: 'User not found' });
-    return res.json({ message: 'Registration request deleted.', deletedId: String(req.params.userId) });
+    if (deleted.email) {
+      const dName = deleted.role === 'club' ? (deleted.clubInfo?.clubName || deleted.username || 'Club') : (`${deleted.personalInfo?.firstName || ''} ${deleted.personalInfo?.lastName || ''}`.trim() || deleted.username || 'Member');
+      sendAccountStatusEmail(deleted.email, dName, deleted.role, 'rejected', '').catch(() => {});
+    }
+    return res.json({ message: 'Registration request rejected.', deletedId: String(req.params.userId) });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to delete user', error: err.message });
   }
