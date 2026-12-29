@@ -164,7 +164,7 @@ export default function EventDetailsPage() {
 
   const isPlayer = user?.role === 'player'
   const isClub = String(user?.role || '').toLowerCase() === 'club'
-  const clubRoster = useMemo(() => (Array.isArray(user?.clubInfo?.memberIdProofs) ? user.clubInfo.memberIdProofs.map((m) => String(m?.name || '').trim()).filter(Boolean) : []), [user])
+  const clubRoster = useMemo(() => { const list = Array.isArray(user?.clubInfo?.memberIdProofs) ? user.clubInfo.memberIdProofs : []; const max = Math.max(list.length, Number(user?.clubInfo?.teamSize) || 0); return Array.from({ length: max }, (_, i) => String(list[i]?.name || '').trim() || `Registered Member ${i + 1}`) }, [user])
   const clubMax = Math.max(1, clubRoster.length || Number(user?.clubInfo?.teamSize) || 1)
   const isStaff = Boolean(user && ['coach', 'owner', 'admin'].includes(user.role))
   const isViewer = Boolean(user && !isPlayer && !isStaff)
@@ -284,7 +284,7 @@ export default function EventDetailsPage() {
       setSubmitError('Please verify your email with OTP before submitting.')
       return
     }
-    if (!effectiveFront || !effectiveBack) {
+    if (!isClub && (!effectiveFront || !effectiveBack)) {
       setSubmitError('Please upload both Aadhaar Card (Front & Back).')
       return
     }
