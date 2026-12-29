@@ -28,8 +28,15 @@ const TABS = [
   { key: 'all', label: 'All' },
 ]
 
+const ROLE_FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'player', label: 'Players' },
+  { key: 'club', label: 'Clubs' },
+]
+
 export default function VerificationRequestsPage() {
   const [tab, setTab] = useState('pending')
+  const [roleFilter, setRoleFilter] = useState('all')
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -39,11 +46,11 @@ export default function VerificationRequestsPage() {
   const [rejectReason, setRejectReason] = useState('')
   const [busyId, setBusyId] = useState('')
 
-  const loadList = async (status = tab) => {
+  const loadList = async (status = tab, role = roleFilter) => {
     setLoading(true)
     setError('')
     try {
-      const { data } = await api.get(`/verifications?status=${status}`)
+      const { data } = await api.get(`/verifications?status=${status}&role=${role}`)
       setUsers(Array.isArray(data) ? data : [])
     } catch (err) {
       setError(err?.response?.data?.message || 'Only logged-in Coach or Owner accounts can view verification requests.')
@@ -54,8 +61,8 @@ export default function VerificationRequestsPage() {
   }
 
   useEffect(() => {
-    loadList(tab)
-  }, [tab])
+    loadList(tab, roleFilter)
+  }, [tab, roleFilter])
 
   const handleApprove = async (userId, name) => {
     setBusyId(userId)
@@ -63,7 +70,7 @@ export default function VerificationRequestsPage() {
     setError('')
     try {
       await api.post(`/verifications/${userId}/approve`)
-      setNotice(`${name} verified successfully! Their player profile is now active.`)
+      setNotice(`${name} verified successfully! Their account is now active.`)
       await loadList(tab)
     } catch (err) {
       setError(err?.response?.data?.message || 'Could not approve request.')
@@ -155,6 +162,29 @@ export default function VerificationRequestsPage() {
           ))}
         </div>
 
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }} aria-label="Filter by account type">
+          {ROLE_FILTERS.map((filter) => (
+            <button
+              key={filter.key}
+              type="button"
+              onClick={() => setRoleFilter(filter.key)}
+              aria-pressed={roleFilter === filter.key}
+              style={{
+                padding: '8px 15px',
+                borderRadius: '999px',
+                border: roleFilter === filter.key ? '1px solid #15406b' : '1px solid #cbd5e1',
+                background: roleFilter === filter.key ? '#e0f2fe' : '#fff',
+                color: roleFilter === filter.key ? '#075985' : '#475569',
+                fontWeight: 800,
+                fontSize: '12px',
+                cursor: 'pointer',
+              }}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+
         {notice && (
           <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '12px 16px', borderRadius: '14px', fontSize: '13px', fontWeight: 700, marginBottom: '16px' }}>
             {notice}
@@ -180,7 +210,10 @@ export default function VerificationRequestsPage() {
         ) : (
           <div style={{ display: 'grid', gap: '16px' }}>
             {users.map((u) => {
-              const name = `${u.personalInfo?.firstName || ''} ${u.personalInfo?.lastName || ''}`.trim() || u.username || u.email
+              const isClub = u.role === 'club'
+              const name = isClub
+                ? (u.clubInfo?.clubName || u.username || u.email || 'Club')
+                : (`${u.personalInfo?.firstName || ''} ${u.personalInfo?.lastName || ''}`.trim() || u.username || u.email || 'Player')
               const photo = u.documents?.photo || u.documents?.photograph || u.personalInfo?.photo || ''
               const docs = [
                 { label: 'Player Photo', url: photo },
@@ -212,6 +245,17 @@ export default function VerificationRequestsPage() {
                             color: (status === 'approved' || status === 'verified') ? '#166534' : status === 'rejected' ? '#9f1239' : '#92400e',
                           }}>
                             {status}
+                          </span>
+                          <span style={{
+                            padding: '3px 10px',
+                            borderRadius: '999px',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            textTransform: 'uppercase',
+                            background: isClub ? '#ede9fe' : '#e0f2fe',
+                            color: isClub ? '#6d28d9' : '#075985',
+                          }}>
+                            {isClub ? 'Club' : 'Player'}
                           </span>
                         </div>
                         <p style={{ fontSize: '12px', color: '#64748b', fontWeight: 700, margin: '4px 0 0 0' }}>
@@ -259,11 +303,21 @@ export default function VerificationRequestsPage() {
                     </div>
                   </div>
 
-                  {/* Personal, Guardian & Address Details */}
+                  {/* Account details */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px', background: '#f8fafc', borderRadius: '14px', padding: '14px', marginBottom: '14px', fontSize: '12px' }}>
-                    <div><strong style={{ color: '#64748b', display: 'block' }}>DOB / Gender</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.dob || '—'} · {u.personalInfo?.gender || '—'}</span></div>
-                    <div><strong style={{ color: '#64748b', display: 'block' }}>Blood Group / Weight</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.bloodGroup || '—'} · {u.personalInfo?.weight || '—'}</span></div>
-                    <div><strong style={{ color: '#64748b', display: 'block' }}>Parents</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.guardianInfo?.fatherName, u.guardianInfo?.motherName].filter(Boolean).join(' / ') || '—'}</span></div>
+                    {isClub ? (
+                      <>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>Club Name</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.clubInfo?.clubName || name}</span></div>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>Contact Person</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.clubInfo?.contactPerson || '—'}</span></div>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>Category</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.clubInfo?.category, u.clubInfo?.genderCategory].filter(Boolean).join(' · ') || '—'}</span></div>
+                      </>
+                    ) : (
+                      <>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>DOB / Gender</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.dob || '—'} · {u.personalInfo?.gender || '—'}</span></div>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>Blood Group / Weight</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.bloodGroup || '—'} · {u.personalInfo?.weight || '—'}</span></div>
+                        <div><strong style={{ color: '#64748b', display: 'block' }}>Parents</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.guardianInfo?.fatherName, u.guardianInfo?.motherName].filter(Boolean).join(' / ') || '—'}</span></div>
+                      </>
+                    )}
                     <div><strong style={{ color: '#64748b', display: 'block' }}>Location</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.contactInfo?.address?.street, u.contactInfo?.address?.city, u.contactInfo?.address?.district, u.contactInfo?.address?.state, u.contactInfo?.address?.pincode].filter(Boolean).join(', ') || '—'}</span></div>
                   </div>
 

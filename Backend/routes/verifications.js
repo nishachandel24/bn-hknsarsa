@@ -1,45 +1,3 @@
-
-const sendApprovalEmail = async (toEmail, playerName, memberId) => {
-  try {
-    const user = process.env.SMTP_USER || process.env.EMAIL_USER || process.env.GMAIL_USER;
-    const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS || process.env.GMAIL_PASS;
-    if (!user || !pass || !toEmail) return false;
-    let nodemailer;
-    try { nodemailer = require('nodemailer'); } catch { return false; }
-
-    const transporter = process.env.SMTP_HOST
-      ? nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
-          port: Number(process.env.SMTP_PORT || 587),
-          secure: Number(process.env.SMTP_PORT) === 465,
-          auth: { user, pass }
-        })
-      : nodemailer.createTransport({
-          service: 'gmail',
-          auth: { user, pass }
-        });
-
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM || `"HKN Sarsa" <${user}>`,
-      to: toEmail,
-      subject: 'Your HKN Sarsa Registration is Approved!',
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;">
-          <h2 style="color:#0f2f46;margin-top:0;">Congratulations, ${playerName}!</h2>
-          <p style="color:#334155;font-size:15px;">Your HKN Sarsa registration profile has been <strong>verified and approved</strong> by the Coach/Owner.</p>
-          ${memberId ? `<p style="color:#0f4c81;font-weight:bold;">Member ID: ${memberId}</p>` : ''}
-          <p style="color:#334155;font-size:14px;">You can now manage your profile, add achievements, appear in the Players directory, and download your official ID card.</p>
-          <a href="https://bnhknsarsa.netlify.app/profile" style="display:inline-block;margin-top:12px;padding:10px 20px;background:#0f2f46;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;">Open My Profile</a>
-        </div>
-      `
-    });
-    return true;
-  } catch (err) {
-    console.warn('Approval email failed:', err.message);
-    return false;
-  }
-};
-
 const express = require('express');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
@@ -67,12 +25,18 @@ const reviewerName = (user) => {
   return `${first} ${last}`.trim() || user.username || user.email || 'Coach / Owner';
 };
 
-// GET /api/verifications?status=pending|approved|rejected|all
+// GET /api/verifications?status=pending|approved|rejected|all&role=all|player|club
 router.get('/', protect, requireReviewer, async (req, res) => {
   try {
     const status = String(req.query.status || 'all').toLowerCase();
     const roleParam = String(req.query.role || 'all').toLowerCase();
-    const filter = { role: roleParam === 'club' ? 'club' : roleParam === 'player' ? { $in: ['athlete', 'player', 'user'] } : { $in: ['athlete', 'player', 'club', 'user'] } };
+    const filter = {
+      role: roleParam === 'club'
+        ? 'club'
+        : roleParam === 'player'
+          ? { $in: ['athlete', 'player', 'user'] }
+          : { $in: ['athlete', 'player', 'club', 'user'] },
+    };
     if (status === 'pending') {
       filter.verificationStatus = { $in: ['pending', null, ''] };
     } else if (status === 'approved' || status === 'verified') {
@@ -130,7 +94,7 @@ router.post('/:userId/approve', protect, requireReviewer, async (req, res) => {
         || 'Player');
       if (updated.email) { emailSent = await sendAccountStatusEmail(updated.email, fullName, updated.role, 'verified', ''); }
     } catch (e) { console.warn('Approval email error:', e.message); }
-    return res.json({ message: 'Player verified successfully.', user: updated, emailSent });
+    return res.json({ message: 'Account verified successfully.', user: updated, emailSent });
   } catch (err) {
     return res.status(500).json({ message: `Failed to approve user: ${err.message}` });
   }
@@ -175,12 +139,15 @@ router.post('/:userId/reject', protect, requireReviewer, async (req, res) => {
         message: `Verification needs update: ${feedback}`,
       });
     } catch (e) { console.warn('Rejection notification error:', e.message); }
+    let emailSent = false;
     if (updated.email) {
       const rName = updated.role === 'club' ? (updated.clubInfo?.clubName || updated.username || 'Club') : (`${updated.personalInfo?.firstName || ''} ${updated.personalInfo?.lastName || ''}`.trim() || updated.username || 'Member');
       const rNote = reason || (flaggedDocuments.length ? `Please re-check: ${flaggedDocuments.join(', ')}` : '');
-      sendAccountStatusEmail(updated.email, rName, updated.role, 'rejected', rNote).catch(() => {});
+      try {
+        emailSent = await sendAccountStatusEmail(updated.email, rName, updated.role, 'rejected', rNote);
+      } catch (e) { console.warn('Rejection email error:', e.message); }
     }
-    return res.json({ message: 'Verification cancelled with feedback.', user: updated });
+    return res.json({ message: 'Verification rejected with feedback.', user: updated, emailSent });
   } catch (err) {
     return res.status(500).json({ message: `Failed to reject user: ${err.message}` });
   }
