@@ -141,20 +141,22 @@ export default function VerificationRequestsPage() {
           </Link>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
+        <div style={{ marginBottom: '12px' }}><div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '6px' }}>Status</div><div style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', gap: '6px', paddingBottom: '2px' }}>
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
               style={{
-                padding: '9px 18px',
+                padding: '7px 13px',
                 borderRadius: '999px',
                 border: tab === t.key ? 'none' : '1px solid #cbd5e1',
                 background: tab === t.key ? '#0b1f3a' : '#fff',
                 color: tab === t.key ? '#fff' : '#334155',
                 fontWeight: 800,
-                fontSize: '13px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 cursor: 'pointer',
               }}
             >
@@ -163,7 +165,9 @@ export default function VerificationRequestsPage() {
           ))}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }} aria-label="Filter by account type">
+        </div>
+
+        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '10px 12px', marginBottom: '18px' }}><div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '6px' }}>Account Type</div><div style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', gap: '6px' }} aria-label="Filter by account type">
           {ROLE_FILTERS.map((filter) => (
             <button
               key={filter.key}
@@ -171,20 +175,22 @@ export default function VerificationRequestsPage() {
               onClick={() => setRoleFilter(filter.key)}
               aria-pressed={roleFilter === filter.key}
               style={{
-                padding: '8px 15px',
+                padding: '6px 12px',
                 borderRadius: '999px',
-                border: roleFilter === filter.key ? '1px solid #15406b' : '1px solid #cbd5e1',
-                background: roleFilter === filter.key ? '#e0f2fe' : '#fff',
+                border: roleFilter === filter.key ? '1px solid #15406b' : '1px solid #e2e8f0',
+                background: roleFilter === filter.key ? '#e0f2fe' : '#f8fafc',
                 color: roleFilter === filter.key ? '#075985' : '#475569',
                 fontWeight: 800,
                 fontSize: '12px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 cursor: 'pointer',
               }}
             >
               {filter.label}
             </button>
           ))}
-        </div>
+        </div></div>
 
         {notice && (
           <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '12px 16px', borderRadius: '14px', fontSize: '13px', fontWeight: 700, marginBottom: '16px' }}>
