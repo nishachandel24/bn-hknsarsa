@@ -397,7 +397,9 @@ const RegisterWizard = () => {
       if (['visitor', 'open_event_player'].includes(form.role) || form.role === 'owner') {
         window.alert(msg)
       }
-      if (['visitor', 'open_event_player'].includes(form.role)) {
+      if (form.role === 'open_event_player') {
+        navigate('/events', { replace: true })
+      } else if (form.role === 'visitor') {
         navigate('/', { replace: true })
       } else if (form.role === 'coach' || form.role === 'owner') {
         navigate('/verifications', { replace: true })

@@ -35,7 +35,7 @@ router.get('/', protect, requireReviewer, async (req, res) => {
         ? 'club'
         : roleParam === 'player'
           ? { $in: ['athlete', 'player', 'user'] }
-          : { $in: ['athlete', 'player', 'club', 'user'] },
+          : { $in: ['athlete', 'player', 'open_event_player', 'club', 'user'] },
     };
     if (status === 'pending') {
       filter.verificationStatus = { $in: ['pending', null, ''] };
