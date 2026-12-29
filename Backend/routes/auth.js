@@ -475,7 +475,7 @@ router.post('/change-password', protect, async (req, res, next) => {
 // @route   POST /api/auth/forgot-password-request
 // @access  Public
 router.post('/forgot-password-request', async (req, res, next) => {
-  const { identity } = req.body; // username or email
+  const identity = String(req.body.identity || '').trim().toLowerCase(); // username or email
 
   try {
     const user = await User.findOne({
@@ -484,19 +484,14 @@ router.post('/forgot-password-request', async (req, res, next) => {
 
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    // Generate 6 digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = String(crypto.randomInt(100000, 999999));
     user.resetPasswordOTP = otp;
-    user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 mins
-
+    user.resetPasswordExpires = Date.now() + 10 * 60 * 1000;
     await user.save();
-
-    // Log to console for testing
-    console.log(`-----------------------------------------`);
-    console.log(`FORGOT PASSWORD OTP FOR ${user.username}: ${otp}`);
-    console.log(`-----------------------------------------`);
-
-    res.json({ success: true, message: 'OTP logged to server console' });
+    if (!user.email) return res.status(400).json({ message: 'No registered email found for this account.' });
+    const sent = await sendEventOtpEmail(user.email, otp, 'HKN Sarsa Password Reset');
+    if (!sent) return res.status(500).json({ message: 'Could not send OTP email. Please try again.' });
+    res.json({ success: true, message: 'OTP sent to your registered email.' });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
