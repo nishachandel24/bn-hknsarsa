@@ -61,7 +61,7 @@ router.get('/', async (req, res) => {
 
     const users = await User.find({ role: { $in: ['athlete', 'user'] },
       $or: [{ isVerified: true }, { verificationStatus: { $in: ['approved', 'verified'] } }] })
-      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
+      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph bio skills achievements')
       .sort({ createdAt: -1 })
       .lean();
 
@@ -84,7 +84,7 @@ router.get('/:memberId', async (req, res) => {
     }
 
     const user = await User.findOne({ memberId })
-      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph achievements')
+      .select('memberId username role isVerified followersCount personalInfo.firstName personalInfo.lastName personalInfo.gender personalInfo.photo contactInfo.address.city contactInfo.address.district contactInfo.address.state documents.photo documents.photograph bio skills achievements')
       .lean();
 
     if (!user) return res.status(404).json({ message: 'Player not found' });
