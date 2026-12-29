@@ -10,6 +10,8 @@ const EventRegistration = require('../models/EventRegistration');
 const crypto = require('crypto');
 const { isLocalDemo } = require('../utils/runtime');
 const localStore = require('../utils/localStore');
+const RegistrationOtp = require('../models/RegistrationOtp');
+const { sendEventOtpEmail } = require('../utils/emailService');
 
 const createToken = (user) => jwt.sign(
   { id: user._id },
@@ -71,6 +73,11 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ message: 'Email already registered. Please use a different one or login.' });
     }
 
+    const regEmail = String(email || '').trim().toLowerCase();
+    const otpRec = await RegistrationOtp.findOne({ email: regEmail, verified: true });
+    if (!otpRec) {
+      return res.status(400).json({ message: 'Please verify your email with OTP before registering.' });
+    }
     const usernameExists = await User.findOne({ username });
     if (usernameExists) {
       return res.status(400).json({ message: 'Username is already taken. Please choose another one.' });
@@ -585,6 +592,36 @@ router.post('/convert-role', async (req, res) => {
     console.error('Convert role error:', err);
     res.status(500).json({ error: err.message || 'Failed to convert role' });
   }
+});
+
+router.post('/send-register-otp', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: 'Please enter a valid email address.' });
+    if (await User.findOne({ email })) return res.status(400).json({ message: 'Email already registered. Please login.' });
+    const prev = await RegistrationOtp.findOne({ email });
+    if (prev && Date.now() - new Date(prev.createdAt).getTime() < 30000) return res.status(429).json({ message: 'Please wait 30 seconds before requesting another OTP.' });
+    const otp = String(crypto.randomInt(100000, 999999));
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    await RegistrationOtp.deleteMany({ email });
+    await RegistrationOtp.create({ email, otpHash, verified: false });
+    const sent = await sendEventOtpEmail(email, otp, 'HKN Sarsa Account Registration');
+    if (!sent) return res.status(500).json({ message: 'Could not send OTP email. Please try again.' });
+    res.json({ message: 'OTP sent to your email.' });
+  } catch (err) { res.status(500).json({ message: err.message || 'Failed to send OTP.' }); }
+});
+
+router.post('/verify-register-otp', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    const rec = await RegistrationOtp.findOne({ email });
+    if (!rec) return res.status(400).json({ message: 'OTP expired or not found. Please resend.' });
+    const hash = crypto.createHash('sha256').update(otp).digest('hex');
+    if (rec.otpHash !== hash) return res.status(400).json({ message: 'Invalid OTP. Please check and try again.' });
+    rec.verified = true; await rec.save();
+    res.json({ message: 'Email verified successfully.', verified: true });
+  } catch (err) { res.status(500).json({ message: err.message || 'Failed to verify OTP.' }); }
 });
 
 module.exports = router;
