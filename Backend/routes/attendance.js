@@ -159,7 +159,7 @@ router.post('/check-in', protect, async (req, res) => {
 router.get('/me', protect, async (req, res) => {
   try {
     const freshUser = await User.findById(req.user._id)
-      .select('memberId allowCoachAttendance isVerified role createdAt verifiedAt')
+      .select('memberId allowCoachAttendance coachAttendanceAllowedFrom isVerified role createdAt verifiedAt')
       .lean();
     const memberId = freshUser?.memberId || req.user.memberId || String(req.user._id);
     const today = getISTDateKey();
@@ -195,8 +195,9 @@ router.get('/me', protect, async (req, res) => {
       guard += 1;
     }
 
-    const present = records.filter((r) => r.status === 'Present').length;
-    const absent = records.filter((r) => r.status === 'Absent').length;
+    const validRecords = records.filter((r) => r.date >= startDate);
+    const present = validRecords.filter((r) => r.status === 'Present').length;
+    const absent = validRecords.filter((r) => r.status === 'Absent').length;
     const totalMarked = present + absent;
     return res.json({
       today,
@@ -223,14 +224,19 @@ router.get('/me', protect, async (req, res) => {
 router.patch('/permission', protect, async (req, res) => {
   try {
     const allow = Boolean(req.body?.allowCoachAttendance);
+    const existing = await User.findById(req.user._id).select('allowCoachAttendance coachAttendanceAllowedFrom').lean();
+    const allowedFrom = allow ? (existing?.coachAttendanceAllowedFrom || getISTDateKey()) : '';
     const updated = await User.findByIdAndUpdate(
       req.user._id,
-      { $set: { allowCoachAttendance: allow } },
+      { $set: { allowCoachAttendance: allow, coachAttendanceAllowedFrom: allowedFrom } },
       { new: true, runValidators: false }
-    ).select('allowCoachAttendance');
+    ).select('allowCoachAttendance coachAttendanceAllowedFrom');
     return res.json({
       allowCoachAttendance: Boolean(updated?.allowCoachAttendance),
-      message: allow ? 'Coaches can now mark or update your attendance.' : 'Coach attendance editing access removed.',
+      coachAttendanceAllowedFrom: updated?.coachAttendanceAllowedFrom || '',
+      message: allow
+        ? `Coaches can now mark or update your attendance from ${allowedFrom} onwards.`
+        : 'Coach attendance editing access removed.',
     });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to update permission', error: err.message });
@@ -252,7 +258,7 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
       role: { $in: ['player', 'athlete'] },
       $or: [{ isVerified: true }, { verificationStatus: { $in: ['approved', 'verified'] } }],
     })
-      .select('_id memberId username allowCoachAttendance personalInfo.firstName personalInfo.lastName personalInfo.fullName')
+      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
     const records = await Attendance.find({
       date,
@@ -278,16 +284,23 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
     const roster = players
       .map((p) => {
         const mId = p.memberId || String(p._id);
+        const joinDate = getISTDateKey(new Date(p.verifiedAt || p.createdAt || new Date()));
+        if (date < joinDate) return null;
         const rec = byMember.get(mId);
         const st = statsByMember.get(mId) || { present: 0, absent: 0 };
         const oTotal = st.present + st.absent;
         totalAllPresent += st.present;
         totalAllMarked += oTotal;
+        const allowedFrom = p.coachAttendanceAllowedFrom || '';
+        const canCoachEditForDate = Boolean(p.allowCoachAttendance) && (!allowedFrom || date >= allowedFrom);
         return {
           playerId: String(p._id),
           memberId: mId,
           playerName: displayNameOf(p),
+          joinDate,
           allowCoachAttendance: Boolean(p.allowCoachAttendance),
+          coachAttendanceAllowedFrom: allowedFrom,
+          canCoachEditForDate,
           status: rec?.status || 'Not Marked',
           time: rec?.time || '',
           distanceMeters: rec?.distanceMeters ?? null,
@@ -299,6 +312,7 @@ router.get('/roster', protect, requireCoachOrOwner, async (req, res) => {
           overallPercentage: oTotal > 0 ? Math.round((st.present / oTotal) * 100) : 0,
         };
       })
+      .filter(Boolean)
       .sort((a, b) => a.playerName.localeCompare(b.playerName));
     const academyOverallPercentage = totalAllMarked > 0 ? Math.round((totalAllPresent / totalAllMarked) * 100) : 0;
     return res.json({ today, date, session, isSunday: isSundayKey(date), radiusMeters: RADIUS_METERS, academyOverallPercentage, academyPresent: totalAllPresent, academyTotal: totalAllMarked, roster });
@@ -326,8 +340,19 @@ router.post('/coach-mark', protect, requireCoachOrOwner, async (req, res) => {
       return res.status(400).json({ message: 'Sunday is a rest day — attendance cannot be marked on Sundays.' });
     }
     const player = await User.findById(playerId)
-      .select('_id memberId username allowCoachAttendance personalInfo.firstName personalInfo.lastName personalInfo.fullName')
+      .select('_id memberId username allowCoachAttendance coachAttendanceAllowedFrom createdAt verifiedAt personalInfo.firstName personalInfo.lastName personalInfo.fullName')
       .lean();
+    if (!player) return res.status(404).json({ message: 'Player not found.' });
+    const playerJoinDate = getISTDateKey(new Date(player.verifiedAt || player.createdAt || new Date()));
+    if (targetDate < playerJoinDate) {
+      return res.status(403).json({ message: `Cannot mark attendance before player join date (${playerJoinDate}).` });
+    }
+    if (!player.allowCoachAttendance) {
+      return res.status(403).json({ message: 'Player has not allowed coach attendance editing.' });
+    }
+    if (player.coachAttendanceAllowedFrom && targetDate < player.coachAttendanceAllowedFrom) {
+      return res.status(403).json({ message: `Coach can only edit attendance from ${player.coachAttendanceAllowedFrom} onwards.` });
+    }
     if (!player) return res.status(404).json({ message: 'Player not found.' });
     if (!player.allowCoachAttendance) {
       return res.status(403).json({ message: 'This player has not granted permission for coaches to mark or edit their attendance.' });

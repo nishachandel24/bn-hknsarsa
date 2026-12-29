@@ -252,7 +252,7 @@ export default function AttendancePage() {
   };
 
   const handleCoachMark = async (player, status) => {
-    if (!player.allowCoachAttendance) {
+    if (!(player.canCoachEditForDate ?? player.allowCoachAttendance)) {
       showNotice('error', 'This player has not enabled coach attendance permission.');
       return;
     }
@@ -551,7 +551,7 @@ export default function AttendancePage() {
                             )}
                           </td>
                           <td style={{ padding: '12px 10px' }}>
-                            {p.allowCoachAttendance ? (
+                            {(p.canCoachEditForDate ?? p.allowCoachAttendance) ? (
                               <div style={{ position: 'relative', display: 'inline-block' }}>
                                 <button
                                   type="button"
