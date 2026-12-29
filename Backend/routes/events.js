@@ -604,6 +604,13 @@ router.post('/register-viewer/:id', protect, async (req, res) => {
       return res.status(400).json({ message: 'Please verify your email with OTP before submitting.' });
     }
 
+    if (String(user?.role || '').toLowerCase() === 'club') {
+      const dup = await EventRegModel.findOne({ event: event._id, user: req.user._id, status: { $in: ['pending', 'confirmed'] } });
+      if (dup) return res.status(409).json({ message: dup.status === 'confirmed' ? 'Your club is already confirmed for this event.' : 'Your club registration is already pending coach verification.' });
+      const reg = await EventRegModel.create({ event: event._id, user: req.user._id, role: 'club', status: 'pending', paymentStatus: 'paid', amountPaid: 0, idProofType: 'Club Profile', idProofUrl: user?.documents?.clubDocument || '' });
+      await EventOtp.deleteMany({ email, eventId: event._id });
+      return res.status(201).json({ success: true, message: 'Club / Team registration submitted! Coach will verify and inform you by email.', registration: reg });
+    }
     const dob = String(req.body.dob || user?.personalInfo?.dob || '').trim();
     const gender = String(req.body.gender || user?.personalInfo?.gender || '').trim();
     const age = req.body.age;
