@@ -1,4 +1,11 @@
-.hkn-register-page { background: #f4f7fb; }
+.hkn-register-page {
+  --hkn-ink: #0b223d;
+  --hkn-deep: #0b223d;
+  --hkn-deeper: #071628;
+  --hkn-blue: #0b223d;
+  --hkn-coral: #f7d229;
+  background: #f8fafc;
+}
 .hkn-register__hero { position: relative; overflow: hidden; background: linear-gradient(118deg, #071521, #102e43 62%, #0a1827); color: #fff; }
 .hkn-register__hero::after { position: absolute; right: -120px; bottom: -190px; width: 430px; height: 430px; border: 1px solid rgba(21,149,255,.36); border-radius: 50%; box-shadow: 0 0 0 28px rgba(21,149,255,.08), 0 0 0 56px rgba(21,149,255,.05); content: ''; }
 .hkn-register__hero-inner { position: relative; z-index: 1; width: min(1184px, calc(100% - 56px)); margin: 0 auto; padding: 82px 0 78px; }
@@ -81,3 +88,49 @@
 .hkn-register__id-side-note span { color: #c5d4df; font-size: 10px; line-height: 1.5; }
 @media (max-width: 900px) { .hkn-register__id-layout { grid-template-columns: 1fr; }.hkn-register__id-side { min-height: 0; } }
 @media (max-width: 700px) { .hkn-register__id-heading { margin-bottom: 22px; }.hkn-register__id-side { padding: 22px; } }
+
+/* Keep registration accents aligned with HKN Sarsa's navy and gold identity. */
+.hkn-register__hero::after {
+  border-color: rgba(247, 210, 41, .3);
+  box-shadow: 0 0 0 28px rgba(247, 210, 41, .07), 0 0 0 56px rgba(247, 210, 41, .04);
+}
+.hkn-register__form::before {
+  background: linear-gradient(90deg, #0b223d, #f7d229 52%, #0b223d);
+}
+.hkn-register__form input:focus,
+.hkn-register__form select:focus,
+.hkn-register__owner-box input:focus,
+.hkn-register__owner-box select:focus,
+.hkn-register__owner-box textarea:focus {
+  border-color: #b38b00;
+  box-shadow: 0 0 0 3px rgba(247, 210, 41, .24);
+}
+.hkn-register__file::file-selector-button {
+  background: #fef3c7;
+  color: #0b223d;
+}
+.hkn-register__actions .hkn-home__button--bright,
+.hkn-register__id-actions .hkn-home__button--bright,
+.hkn-register__owner-box .hkn-home__button--bright {
+  background: #f7d229;
+  color: #0b223d;
+  box-shadow: 0 9px 20px rgba(11, 34, 61, .16), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.hkn-register__actions .hkn-home__button--bright:hover,
+.hkn-register__id-actions .hkn-home__button--bright:hover,
+.hkn-register__owner-box .hkn-home__button--bright:hover {
+  background: #e9bd12;
+}
+.hkn-register__role-note,
+.hkn-register__security-note,
+.hkn-register__role-card {
+  border-color: #e8d47a;
+  background: #fffbea;
+}
+.hkn-register__security-note > svg,
+.hkn-register__role-card > svg {
+  color: #0b223d;
+}
+.hkn-register__id-card {
+  box-shadow: 12px 15px 0 rgba(11, 34, 61, .1), 0 20px 40px rgba(11, 20, 33, .09);
+}
