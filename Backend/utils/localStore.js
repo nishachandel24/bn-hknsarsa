@@ -84,6 +84,34 @@ const findByIdentity = (identity) => {
 };
 
 const findById = (id) => users.get(id);
+const findByMemberId = (memberId) => [...users.values()].find((user) => String(user.memberId || '').toUpperCase() === String(memberId || '').toUpperCase());
+const updateFollow = (memberId, followerId, shouldFollow) => {
+  const target = findByMemberId(memberId);
+  const follower = findById(followerId);
+  if (!target || !follower) return null;
+  if (String(target._id) === String(followerId)) return { selfFollow: true };
+  const followers = Array.isArray(target.followers) ? target.followers : [];
+  const alreadyFollowing = followers.includes(followerId);
+  if (shouldFollow && !alreadyFollowing) {
+    target.followers = [...followers, followerId];
+    target.followersCount = Number(target.followersCount || 0) + 1;
+  } else if (!shouldFollow && alreadyFollowing) {
+    target.followers = followers.filter((id) => id !== followerId);
+    target.followersCount = Math.max(0, Number(target.followersCount || 0) - 1);
+  }
+  return { followersCount: Number(target.followersCount || 0), isFollowing: shouldFollow };
+};
+const getPublicFollowers = (memberId) => {
+  const target = findByMemberId(memberId);
+  if (!target) return null;
+  const followers = (target.followers || []).map((id) => users.get(id)).filter(Boolean).map((follower) => ({
+    id: String(follower._id),
+    memberId: follower.memberId || '',
+    name: `${follower.personalInfo?.firstName || ''} ${follower.personalInfo?.lastName || ''}`.trim() || follower.username || 'HKN Player',
+    photo: follower.documents?.photo || follower.documents?.photograph || follower.personalInfo?.photo || '',
+  }));
+  return { followers, followersCount: Number(target.followersCount || 0) };
+};
 const findEventById = (id) => events.find((event) => event._id === id);
 
 const registerForEvent = ({ eventId, userId, role }) => {
@@ -116,11 +144,14 @@ module.exports = {
   ensureDemoUser,
   findByIdentity,
   findById,
+  findByMemberId,
   findEventById,
+  getPublicFollowers,
   findRegistrationsByUser,
   hasEmail,
   hasUsername,
   publicUser,
   registerForEvent,
+  updateFollow,
   events,
 };

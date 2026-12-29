@@ -98,14 +98,78 @@ router.get('/:memberId', async (req, res) => {
 router.post('/:memberId/follow', protect, async (req, res) => {
   try {
     const memberId = String(req.params.memberId || '').trim();
-    const action = req.body?.action === 'unfollow' ? -1 : 1;
+    const shouldFollow = req.body?.action !== 'unfollow';
+    if (isLocalDemo()) {
+      const result = require('../utils/localStore').updateFollow(memberId, req.user?._id || req.user?.id, shouldFollow);
+      if (!result) return res.status(404).json({ message: 'Player not found' });
+      if (result.selfFollow) return res.status(400).json({ message: 'You cannot follow your own profile.' });
+      return res.json(result);
+    }
     const user = await User.findOne({ memberId });
     if (!user) return res.status(404).json({ message: 'Player not found' });
-    user.followersCount = Math.max(0, Number(user.followersCount || 0) + action);
+    const followerId = String(req.user?._id || req.user?.id || '');
+    if (!followerId) return res.status(401).json({ message: 'Please sign in to follow players.' });
+    if (String(user._id) === followerId) return res.status(400).json({ message: 'You cannot follow your own profile.' });
+
+    const followers = Array.isArray(user.followers) ? user.followers : [];
+    const alreadyFollowing = followers.some((id) => String(id) === followerId);
+    if (shouldFollow && !alreadyFollowing) {
+      user.followers.push(req.user._id || req.user.id);
+      user.followersCount = Number(user.followersCount || 0) + 1;
+    } else if (!shouldFollow && alreadyFollowing) {
+      user.followers = followers.filter((id) => String(id) !== followerId);
+      user.followersCount = Math.max(0, Number(user.followersCount || 0) - 1);
+    }
     await user.save();
-    return res.json({ followersCount: user.followersCount });
+    return res.json({ followersCount: user.followersCount, isFollowing: shouldFollow });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to update follow status', error: err.message });
+  }
+});
+
+// GET /api/players/:memberId/follow-status
+router.get('/:memberId/follow-status', protect, async (req, res) => {
+  try {
+    if (isLocalDemo()) {
+      const store = require('../utils/localStore');
+      const target = store.findByMemberId(req.params.memberId);
+      if (!target) return res.status(404).json({ message: 'Player not found' });
+      const followers = Array.isArray(target.followers) ? target.followers : [];
+      return res.json({ isFollowing: followers.includes(req.user?._id || req.user?.id) });
+    }
+    const user = await User.findOne({ memberId: String(req.params.memberId || '').trim() }).select('followers');
+    if (!user) return res.status(404).json({ message: 'Player not found' });
+    const followerId = String(req.user?._id || req.user?.id || '');
+    return res.json({ isFollowing: (user.followers || []).some((id) => String(id) === followerId) });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load follow status', error: err.message });
+  }
+});
+
+// GET /api/players/:memberId/followers
+router.get('/:memberId/followers', async (req, res) => {
+  try {
+    if (isLocalDemo()) {
+      const result = require('../utils/localStore').getPublicFollowers(req.params.memberId);
+      if (!result) return res.status(404).json({ message: 'Player not found' });
+      return res.json(result);
+    }
+    const user = await User.findOne({ memberId: String(req.params.memberId || '').trim() })
+      .select('followers followersCount')
+      .populate({
+        path: 'followers',
+        select: 'memberId username personalInfo.firstName personalInfo.lastName personalInfo.photo documents.photo documents.photograph',
+      });
+    if (!user) return res.status(404).json({ message: 'Player not found' });
+    const followers = (user.followers || []).map((follower) => ({
+      id: String(follower._id),
+      memberId: follower.memberId || '',
+      name: `${follower.personalInfo?.firstName || ''} ${follower.personalInfo?.lastName || ''}`.trim() || follower.username || 'HKN Player',
+      photo: follower.documents?.photo || follower.documents?.photograph || follower.personalInfo?.photo || '',
+    }));
+    return res.json({ followers, followersCount: Number(user.followersCount || 0) });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load followers', error: err.message });
   }
 });
 

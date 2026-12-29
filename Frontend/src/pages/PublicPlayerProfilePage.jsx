@@ -35,8 +35,12 @@ export default function PublicPlayerProfilePage() {
   const [busyIdx, setBusyIdx] = useState(null)
   const [isFollowing, setIsFollowing] = useState(false)
   const [followBusy, setFollowBusy] = useState(false)
+  const [followersOpen, setFollowersOpen] = useState(false)
+  const [followers, setFollowers] = useState([])
+  const [followersLoading, setFollowersLoading] = useState(false)
   const [lightboxUrl, setLightboxUrl] = useState('')
   const [toast, setToast] = useState('')
+  const { user } = useAuth()
 
   useEffect(() => {
     forceScrollToTop();
@@ -66,6 +70,16 @@ export default function PublicPlayerProfilePage() {
     return () => { active = false }
   }, [memberId])
 
+  useEffect(() => {
+    let active = true
+    setIsFollowing(false)
+    if (!user || !memberId) return () => { active = false }
+    api.get(`/players/${encodeURIComponent(memberId)}/follow-status`)
+      .then(({ data }) => { if (active) setIsFollowing(Boolean(data?.isFollowing)) })
+      .catch(() => { if (active) setIsFollowing(false) })
+    return () => { active = false }
+  }, [memberId, user?._id, user?.id])
+
   const showToast = (msg) => {
     setToast(msg)
     setTimeout(() => setToast(''), 2500)
@@ -85,6 +99,20 @@ export default function PublicPlayerProfilePage() {
       showToast('Could not update follow right now.')
     } finally {
       setFollowBusy(false)
+    }
+  }
+
+  const handleShowFollowers = async () => {
+    setFollowersOpen(true)
+    setFollowersLoading(true)
+    try {
+      const { data } = await api.get(`/players/${encodeURIComponent(memberId)}/followers`)
+      setFollowers(Array.isArray(data?.followers) ? data.followers : [])
+      setPlayer((prev) => prev ? { ...prev, followersCount: Number(data?.followersCount ?? prev.followersCount ?? 0) } : prev)
+    } catch {
+      showToast('Could not load the follower list right now.')
+    } finally {
+      setFollowersLoading(false)
     }
   }
 
@@ -247,6 +275,47 @@ export default function PublicPlayerProfilePage() {
           />
         </div>
       )}
+      {followersOpen && (
+        <div
+          role="presentation"
+          onClick={() => setFollowersOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center', padding: 16, background: 'rgba(7, 22, 40, .58)' }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="followers-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: 'min(100%, 440px)', maxHeight: 'min(75vh, 620px)', overflowY: 'auto', borderRadius: 20, background: '#fff', padding: 20, boxShadow: '0 24px 70px rgba(0,0,0,.25)' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <h2 id="followers-dialog-title" style={{ margin: 0, color: '#0b223d', fontSize: 20, fontWeight: 900 }}>Followers</h2>
+              <button type="button" onClick={() => setFollowersOpen(false)} aria-label="Close followers" style={{ border: 0, background: '#f1f5f9', color: '#334155', borderRadius: 999, width: 34, height: 34, cursor: 'pointer', fontSize: 20 }}>×</button>
+            </div>
+            {followersLoading ? (
+              <p style={{ color: '#64748b', fontSize: 14 }}>Loading followers...</p>
+            ) : followers.length === 0 ? (
+              <p style={{ color: '#64748b', fontSize: 14 }}>No follower profiles are available yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: 8 }}>
+                {followers.map((follower) => (
+                  follower.memberId ? (
+                    <Link key={follower.memberId} to={`/players/${encodeURIComponent(follower.memberId)}`} onClick={() => setFollowersOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 10px', borderRadius: 12, color: '#0b223d', textDecoration: 'none', background: '#f8fafc' }}>
+                      {follower.photo ? <img src={follower.photo} alt="" style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover' }} /> : <span style={{ display: 'grid', placeItems: 'center', width: 38, height: 38, borderRadius: '50%', background: '#e2e8f0' }}><RiUserLine /></span>}
+                      <span style={{ fontWeight: 800, fontSize: 13 }}>{follower.name}</span>
+                    </Link>
+                  ) : (
+                    <div key={follower.id || follower.name} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 10px', borderRadius: 12, color: '#0b223d', background: '#f8fafc' }}>
+                      {follower.photo ? <img src={follower.photo} alt="" style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover' }} /> : <span style={{ display: 'grid', placeItems: 'center', width: 38, height: 38, borderRadius: '50%', background: '#e2e8f0' }}><RiUserLine /></span>}
+                      <span style={{ fontWeight: 800, fontSize: 13 }}>{follower.name}</span>
+                    </div>
+                  )
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       <div style={{ maxWidth: '680px', margin: '0 auto', padding: '0 12px' }}>
         <Link to="/players" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: '#0b1f3a', marginBottom: '16px', textDecoration: 'none', fontSize: '14px' }}>
@@ -286,7 +355,7 @@ export default function PublicPlayerProfilePage() {
               <button
                 type="button"
                 onClick={handleFollow}
-                disabled={followBusy}
+                disabled={followBusy || user?.memberId === memberId}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -317,7 +386,7 @@ export default function PublicPlayerProfilePage() {
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '13px', color: '#64748b', fontWeight: 600 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><RiMapPin2Line /> {player.location || player.villageCity || 'Sarsa, Kurukshetra, Haryana'}</span>
-              <span style={{ color: '#0a66c2' }}>{player.followersCount || 0} {player.followersCount === 1 ? 'follower' : 'followers'}</span>
+              <button type="button" onClick={handleShowFollowers} style={{ border: 0, padding: 0, background: 'transparent', color: '#0a66c2', cursor: 'pointer', font: 'inherit', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2 }}>{player.followersCount || 0} {player.followersCount === 1 ? 'follower' : 'followers'}</button>
               <span>{achievements.length} {achievements.length === 1 ? 'achievement' : 'achievements'}</span>
               <span style={{ background: player.isActive === false || player.status === 'inactive' ? '#f1f5f9' : '#dcfce7', color: player.isActive === false || player.status === 'inactive' ? '#475569' : '#166534', padding: '2px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 800 }}>{player.isActive === false || player.status === 'inactive' ? 'Inactive Player' : 'Active Player'}{(player.joiningDate || player.verifiedAt || player.createdAt) ? ` • HKN Sarsa Player from ${new Date(player.joiningDate || player.verifiedAt || player.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}</span>
             </div>

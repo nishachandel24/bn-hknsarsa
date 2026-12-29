@@ -4,6 +4,7 @@ import {
   RiArrowRightUpLine,
   RiCalendarEventLine,
   RiMapPinLine,
+  RiSearchLine,
   RiTimeLine,
 } from 'react-icons/ri'
 import api from '../../api/apiConfig'
@@ -23,6 +24,7 @@ export default function LiveUpcomingEvents() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('upcoming')
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     let active = true
@@ -48,9 +50,14 @@ export default function LiveUpcomingEvents() {
 
   const filtered = events.filter((ev) => {
     const dt = ev.date ? new Date(ev.date) : null
-    if (filter === 'upcoming') return dt && dt >= today
-    if (filter === 'past') return dt && dt < today
-    return true
+    const matchesDate = filter === 'upcoming' ? Boolean(dt && dt >= today)
+      : filter === 'past' ? Boolean(dt && dt < today)
+        : true
+    if (!matchesDate) return false
+    const q = query.trim().toLowerCase()
+    if (!q) return true
+    return [ev.title, ev.description, ev.location, ev.genderCategory, ev.ageCategory]
+      .some((value) => String(value || '').toLowerCase().includes(q))
   })
 
   return (
@@ -65,7 +72,7 @@ export default function LiveUpcomingEvents() {
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {[
             ['upcoming', 'Upcoming'],
             ['all', 'All Events'],
@@ -84,6 +91,17 @@ export default function LiveUpcomingEvents() {
               {label}
             </button>
           ))}
+          <label className="relative ml-0 sm:ml-2">
+            <RiSearchLine size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search HKN Sarsa events..."
+              aria-label="Search HKN Sarsa events"
+              className="w-full sm:w-64 rounded-full border border-slate-200 bg-white py-2 pl-9 pr-4 text-xs font-semibold text-[#0b223d] outline-none focus:border-[#0b223d] focus:ring-2 focus:ring-[#f7d229]/60"
+            />
+          </label>
         </div>
       </div>
 
@@ -93,7 +111,7 @@ export default function LiveUpcomingEvents() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm font-medium text-slate-500">
-          No {filter === 'all' ? '' : filter + ' '}events published right now. Check back soon!
+          {query.trim() ? `No events match “${query.trim()}”.` : `No ${filter === 'all' ? '' : filter + ' '}events published right now. Check back soon!`}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

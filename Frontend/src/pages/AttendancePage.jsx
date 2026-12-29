@@ -541,10 +541,11 @@ export default function AttendancePage() {
                 <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '340px' }}>
                   <RiSearchLine size={16} color="#64748b" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   <input
-                    type="text"
+                    type="search"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search player name or Member ID..."
+                    aria-label="Search attendance roster by player name or member ID"
                     style={{ width: '100%', padding: '9px 32px 9px 36px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13.5px', color: '#0b223d', outline: 'none', boxSizing: 'border-box' }}
                   />
                   {searchTerm && (

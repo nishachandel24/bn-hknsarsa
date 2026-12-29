@@ -15,6 +15,7 @@ const normalizePlayer = (p) => {
     eventName: p.eventName || 'HKN Sarsa Regular Admission',
     photo: p.photo || '',
     isVerified: Boolean(p.isVerified),
+    followersCount: Number(p.followersCount || 0),
     achievements: Array.isArray(p.achievements) ? p.achievements : [],
   }
 }
