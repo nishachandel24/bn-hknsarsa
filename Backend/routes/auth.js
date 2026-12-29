@@ -501,7 +501,8 @@ router.post('/forgot-password-request', async (req, res, next) => {
 // @route   POST /api/auth/forgot-password-reset
 // @access  Public
 router.post('/forgot-password-reset', async (req, res, next) => {
-  const { identity, otp, newPassword } = req.body;
+  const identity = String(req.body.identity || '').trim().toLowerCase();
+  const { otp, newPassword } = req.body;
 
   try {
     const user = await User.findOne({
