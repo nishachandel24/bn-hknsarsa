@@ -261,6 +261,12 @@ router.put('/profile', protect, async (req, res, next) => {
     if (req.body.contactInfo) user.contactInfo = req.body.contactInfo;
     if (req.body.documents) user.documents = req.body.documents;
     if (req.body.achievements) user.achievements = req.body.achievements;
+    if (req.body.bio !== undefined) {
+      user.bio = String(req.body.bio || '').trim().slice(0, 140);
+    }
+    if (Array.isArray(req.body.skills)) {
+      user.skills = req.body.skills.map((x) => String(x || '').trim().slice(0, 28)).filter(Boolean).slice(0, 4);
+    }
 
     const updatedUser = await user.save();
     const userObj = updatedUser.toObject();
