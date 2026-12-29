@@ -109,6 +109,14 @@ export default function VerificationRequestsPage() {
     }
   }
 
+  const handleQuickReject = async (userId, name) => {
+    const reason = window.prompt(`Enter rejection reason for ${name} (sent to user by email):`)
+    if (reason === null) return
+    if (!reason.trim()) { setError('Please enter a rejection reason.'); return }
+    setBusyId(userId); setNotice(''); setError('')
+    try { await api.post(`/verifications/${userId}/reject`, { reason: reason.trim() }); setNotice(`${name} marked rejected and notified by email.`); await loadList(tab) }
+    catch (err) { setError(err.response?.data?.message || 'Failed to reject request') } finally { setBusyId('') }
+  }
   const handleDelete = async (userId, name) => {
     if (!window.confirm(`Reject and remove ${name}'s registration request?`)) return
     setBusyId(userId)
@@ -290,7 +298,7 @@ export default function VerificationRequestsPage() {
                       <button
                         type="button"
                         disabled={busyId === u._id}
-                        onClick={() => handleDelete(u._id, name)}
+                        onClick={() => handleQuickReject(u._id, name)}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '9px 13px', borderRadius: '12px', border: '1px solid #fecdd3', background: '#fff1f2', color: '#be123c', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}
                       >
                         <RiCloseCircleLine size={15} /> Reject

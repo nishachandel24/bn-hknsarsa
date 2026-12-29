@@ -70,7 +70,8 @@ router.post('/register', async (req, res, next) => {
   try {
     const emailExists = await User.findOne({ email });
     if (emailExists) {
-      return res.status(400).json({ message: 'Email already registered. Please use a different one or login.' });
+      if (emailExists.verificationStatus === 'rejected') { await User.findByIdAndDelete(emailExists._id); }
+      else { return res.status(400).json({ message: 'Email already registered. Please use a different one or login.' }); }
     }
 
     const regEmail = String(email || '').trim().toLowerCase();
@@ -607,7 +608,8 @@ router.post('/send-register-otp', async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: 'Please enter a valid email address.' });
-    if (await User.findOne({ email })) return res.status(400).json({ message: 'Email already registered. Please login.' });
+    const exOtpUser = await User.findOne({ email });
+    if (exOtpUser && exOtpUser.verificationStatus !== 'rejected') return res.status(400).json({ message: 'Email already registered. Please login.' });
     const prev = await RegistrationOtp.findOne({ email });
     if (prev && Date.now() - new Date(prev.createdAt).getTime() < 30000) return res.status(429).json({ message: 'Please wait 30 seconds before requesting another OTP.' });
     const otp = String(crypto.randomInt(100000, 999999));
