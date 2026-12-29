@@ -141,6 +141,8 @@ const userSchema = new mongoose.Schema({
     default: false,
   },
   allowCoachAttendance: { type: Boolean, default: false },
+  bio: { type: String, default: '', maxlength: 140 },
+  skills: { type: [String], default: [] },
   coachAttendanceAllowedFrom: { type: String, default: '' },
   joiningDate: { type: String, default: '' },
   verificationStatus: {

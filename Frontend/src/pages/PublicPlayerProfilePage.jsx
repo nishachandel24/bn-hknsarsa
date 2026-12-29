@@ -265,6 +265,24 @@ export default function PublicPlayerProfilePage() {
                   <RiUserLine size={48} color="#cbd5e1" />
                 )}
               </div>
+              {(player.bio || (player.skills && player.skills.length > 0)) && (
+                <div style={{ flex: '1 1 200px', minWidth: 0, paddingBottom: 8 }}>
+                  {player.bio && (
+                    <p style={{ margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: '#e2e8f0', fontWeight: 500 }}>
+                      {String(player.bio).slice(0, 140)}
+                    </p>
+                  )}
+                  {Array.isArray(player.skills) && player.skills.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {player.skills.slice(0, 4).map((sk, i) => (
+                        <span key={i} style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(247,210,41,0.16)', color: '#f7d229', border: '1px solid rgba(247,210,41,0.35)' }}>
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={handleFollow}
