@@ -451,6 +451,14 @@ const ProfilePage = () => {
     const eventDate = reg.event?.date ? new Date(reg.event.date) : null;
     return String(reg.status || '').toLowerCase() === 'cancelled' || (eventDate && !Number.isNaN(eventDate.getTime()) && eventDate < todayStart);
   }).length;
+  const documentSlots = [
+    { key: 'photo', altKey: 'photograph' },
+    { key: 'aadhaarFront' },
+    { key: 'aadhaarBack' },
+    { key: 'birthCertificate', altKey: 'dobProof' },
+    { key: 'familyId' },
+  ];
+  const uploadedDocumentCount = documentSlots.filter(({ key, altKey }) => formData.documents?.[key] || (altKey && formData.documents?.[altKey])).length;
 
   const allTabs = [
     { id: 'personal', label: 'Personal', icon: <RiUserLine />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
@@ -912,7 +920,7 @@ return (
               </div>
             )}
 
-            <div className={`bg-white rounded-3xl lg:rounded-[2.5rem] p-4 sm:p-6 lg:p-10 shadow-2xl shadow-slate-200/40 border border-slate-100 ${activeTab === 'events' ? '' : 'lg:min-h-[600px]'}`}>
+            <div className={`bg-white rounded-3xl lg:rounded-[2.5rem] p-4 sm:p-6 lg:p-10 shadow-2xl shadow-slate-200/40 border border-slate-100 ${['events', 'documents'].includes(activeTab) ? '' : 'lg:min-h-[600px]'}`}>
               {activeTab === 'id-card' && idCardRegistration && (
                 <div className="hkn-profile-id-embed animate-in fade-in duration-500">
                   <HknSarsaIDCard canDownload={!isUnverifiedPlayer} registration={idCardRegistration} logo={logo} />
@@ -1244,6 +1252,17 @@ return (
               )}
                {activeTab === 'documents' && (
                 <div className="space-y-5 animate-in fade-in duration-500">
+                  <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#9a7810] mb-1">Profile documents</p>
+                      <h3 className="text-xl sm:text-2xl font-black tracking-tight text-[#0b223d]">Your Documents</h3>
+                      <p className="mt-1 text-sm text-slate-500">View the documents saved with your member profile.</p>
+                    </div>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-[#fffbea] px-3.5 py-2 text-xs font-extrabold text-[#0b223d]">
+                      <RiCheckLine className="text-emerald-600" size={16} /> {uploadedDocumentCount} of {documentSlots.length} uploaded
+                    </span>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {(['player', 'athlete', 'coach', 'admin', 'user'].includes(user.role) ? [
                       { key: 'photo', altKey: 'photograph', label: 'Player Photo', required: true, isPhoto: true },
@@ -1257,7 +1276,7 @@ return (
                       const canEditDoc = doc.isPhoto || !url;
                       
                       return (
-                        <div key={doc.key} className={`p-4 sm:p-5 rounded-3xl border flex flex-col gap-4 group hover:shadow-xl transition-all duration-500 ${
+                        <div key={doc.key} className={`p-4 sm:p-5 rounded-3xl border flex flex-col gap-4 group hover:shadow-xl transition-all duration-500 ${doc.key === 'familyId' ? 'md:col-span-2 md:mx-auto md:w-1/2' : ''} ${
                           url ? 'bg-white border-slate-100' : 'bg-slate-50 border-blue-100/50'
                         }`}>
                           <div className="flex items-center justify-between gap-2">
