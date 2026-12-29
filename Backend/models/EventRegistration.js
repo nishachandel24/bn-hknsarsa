@@ -62,6 +62,8 @@ const eventRegistrationSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  squadCount: { type: Number, default: 0 },
+  participatingMembers: { type: String, default: '' },
   aadhaarBackUrl: {
     type: String,
     default: '',

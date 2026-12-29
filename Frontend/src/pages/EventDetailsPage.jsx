@@ -90,6 +90,8 @@ export default function EventDetailsPage() {
     password: '',
     confirmPassword: '',
     aadhaarFrontUrl: '',
+    squadCount: '',
+    participatingMembers: '',
     aadhaarBackUrl: '',
   })
 
@@ -303,6 +305,7 @@ export default function EventDetailsPage() {
           gender: effectiveGender,
           aadhaarFrontUrl: effectiveFront,
           aadhaarBackUrl: effectiveBack,
+          ...(isClub ? { squadCount: Number(form.squadCount) || 0, participatingMembers: form.participatingMembers.trim() } : {}),
         })
       } else {
         if (cleanPhone.length !== 10) throw new Error('Contact number must be exactly 10 digits.')
@@ -632,6 +635,10 @@ export default function EventDetailsPage() {
                     <div className="font-black text-[11px] uppercase tracking-wider text-slate-500">Club / Team Entry</div>
                     <p className="font-bold text-sm">{user.clubInfo?.clubName || user.username || 'Registered Club'}</p>
                     <p className="text-slate-600">{[user.clubInfo?.contactPerson, user.contactInfo?.phone || user.clubInfo?.phone, user.clubInfo?.category || user.clubInfo?.ageCategory, user.clubInfo?.teamSize ? `${user.clubInfo.teamSize} players` : ''].filter(Boolean).join(' · ')}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 mt-2">
+                      <div><label className="block text-[11px] font-bold text-[#0b223d] mb-1">Members Participating *</label><input type="number" min="1" max="30" required value={form.squadCount} onChange={(e) => setForm((p) => ({ ...p, squadCount: e.target.value }))} placeholder={String(user.clubInfo?.teamSize || 'e.g. 7')} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+                      <div className="sm:col-span-2"><label className="block text-[11px] font-bold text-[#0b223d] mb-1">Member Names *</label><textarea rows="2" required value={form.participatingMembers} onChange={(e) => setForm((p) => ({ ...p, participatingMembers: e.target.value }))} placeholder="Enter participating player names (comma or new line)" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+                    </div>
                   </div>
                 )}
                 {user && !isClub && (!hasDob || !hasGender) && (

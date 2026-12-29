@@ -607,7 +607,7 @@ router.post('/register-viewer/:id', protect, async (req, res) => {
     if (String(user?.role || '').toLowerCase() === 'club') {
       const dup = await EventRegModel.findOne({ event: event._id, user: req.user._id, status: { $in: ['pending', 'confirmed'] } });
       if (dup) return res.status(409).json({ message: dup.status === 'confirmed' ? 'Your club is already confirmed for this event.' : 'Your club registration is already pending coach verification.' });
-      const reg = await EventRegModel.create({ event: event._id, user: req.user._id, role: 'club', status: 'pending', paymentStatus: 'paid', amountPaid: 0, idProofType: 'Club Profile', idProofUrl: user?.documents?.clubDocument || '' });
+      const reg = await EventRegModel.create({ event: event._id, user: req.user._id, role: 'club', status: 'pending', paymentStatus: 'paid', amountPaid: 0, idProofType: 'Club Profile', idProofUrl: user?.documents?.clubDocument || '', squadCount: Number(req.body.squadCount) || 0, participatingMembers: String(req.body.participatingMembers || '').trim().slice(0, 600) });
       await EventOtp.deleteMany({ email, eventId: event._id });
       return res.status(201).json({ success: true, message: 'Club / Team registration submitted! Coach will verify and inform you by email.', registration: reg });
     }
