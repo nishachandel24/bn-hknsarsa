@@ -40,11 +40,11 @@ import { uploadToCloudinary } from '../utils/cloudinaryHelper';
 const SelectField = ({ label, value, onChange, options, readOnly, info }) => (
   <div className="space-y-1">
     <div className="flex items-center justify-between ml-0.5">
-      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
         {label}
       </label>
       {info && (
-        <span className="text-[9px] font-bold text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full">
+        <span className="text-[10px] font-extrabold text-[#0b223d] bg-[#fffbea] border border-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap">
           {info}
         </span>
       )}
@@ -68,39 +68,50 @@ const SelectField = ({ label, value, onChange, options, readOnly, info }) => (
   </div>
 );
 
-const InputField = ({ label, value, onChange, type = "text", readOnly, placeholder, info }) => (
+const InputField = ({ label, value, onChange, type = "text", readOnly, placeholder, info, maskToggle = false, revealed = false, onToggleReveal }) => (
   <div className="space-y-2">
     <div className="flex items-center justify-between ml-1">
-      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
         {label}
       </label>
       {info && (
-        <span className="text-[9px] font-bold text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full">
+        <span className="text-[10px] font-extrabold text-[#0b223d] bg-[#fffbea] border border-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap">
           {info}
         </span>
       )}
     </div>
-    <input
-      type={type}
-      value={value || ''}
-      maxLength={label.toLowerCase().includes('aadhaar') ? 12 : (label.toLowerCase().includes('phone') ? 10 : (label.toLowerCase().includes('pin code') ? 6 : undefined))}
-      onInput={(e) => {
-        const isNumeric = label.toLowerCase().includes('aadhaar') ||
-                          label.toLowerCase().includes('phone') ||
-                          label.toLowerCase().includes('pin code');
-        if (isNumeric) {
-          e.target.value = e.target.value.replace(/\D/g, '');
-        }
-      }}
-      onChange={(e) => onChange(e.target.value)}
-      readOnly={readOnly}
-      placeholder={placeholder}
-      className={`w-full px-5 py-4 rounded-2xl border transition-all duration-200 font-bold text-slate-700 ${
-        readOnly
-          ? 'bg-slate-50/70 border-slate-100 text-slate-500 cursor-not-allowed'
-          : 'bg-white border-blue-400 ring-4 ring-blue-500/10 outline-none'
-      }`}
-    />
+    <div className="relative">
+      <input
+        type={maskToggle && !revealed ? 'password' : type}
+        value={value || ''}
+        maxLength={label.toLowerCase().includes('aadhaar') ? 12 : (label.toLowerCase().includes('phone') ? 10 : (label.toLowerCase().includes('pin code') ? 6 : undefined))}
+        onInput={(e) => {
+          const isNumeric = label.toLowerCase().includes('aadhaar') ||
+                            label.toLowerCase().includes('phone') ||
+                            label.toLowerCase().includes('pin code');
+          if (isNumeric) e.target.value = e.target.value.replace(/\D/g, '');
+        }}
+        onChange={(e) => onChange(e.target.value)}
+        readOnly={readOnly}
+        placeholder={placeholder}
+        className={`w-full px-5 py-4 rounded-2xl border transition-all duration-200 font-bold text-slate-700 ${maskToggle ? 'pr-14' : ''} ${
+          readOnly
+            ? 'bg-slate-50/70 border-slate-100 text-slate-500 cursor-not-allowed'
+            : 'bg-white border-blue-400 ring-4 ring-blue-500/10 outline-none'
+        }`}
+      />
+      {maskToggle && (
+        <button
+          type="button"
+          onClick={onToggleReveal}
+          aria-label={revealed ? 'Hide Aadhaar number' : 'Show Aadhaar number'}
+          aria-pressed={revealed}
+          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 hover:bg-amber-50 hover:text-[#0b223d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b223d]"
+        >
+          {revealed ? <RiEyeOffLine size={18} /> : <RiEyeLine size={18} />}
+        </button>
+      )}
+    </div>
   </div>
 );
 
@@ -379,7 +390,7 @@ const AchievementAddForm = ({ setFormData }) => {
 
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, setUser, logout } = useAuth();
   const _hknRole = String(user?.role || '').toLowerCase();
   const _isBlockedProfileRole = ['visitor', 'coach', 'owner'].includes(_hknRole);
@@ -396,7 +407,9 @@ const ProfilePage = () => {
     user.verificationStatus !== 'verified'
   );
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'personal');
+  const initialTab = searchParams.get('tab') || (searchParams.has('tab-id-card') ? 'id-card' : 'personal');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [showAadhaar, setShowAadhaar] = useState(false);
   const [formData, setFormData] = useState({
     bio: user?.bio || '',
     skillsText: Array.isArray(user?.skills) ? user.skills.join(', ') : '',});
@@ -428,6 +441,17 @@ const ProfilePage = () => {
   const [customDocFile, setCustomDocFile] = useState(null);
   const [payingReg, setPayingReg] = useState(null);
 
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const upcomingRegistrationCount = registrations.filter((reg) => {
+    const eventDate = reg.event?.date ? new Date(reg.event.date) : null;
+    return String(reg.status || '').toLowerCase() !== 'cancelled' && eventDate && !Number.isNaN(eventDate.getTime()) && eventDate >= todayStart;
+  }).length;
+  const pastRegistrationCount = registrations.filter((reg) => {
+    const eventDate = reg.event?.date ? new Date(reg.event.date) : null;
+    return String(reg.status || '').toLowerCase() === 'cancelled' || (eventDate && !Number.isNaN(eventDate.getTime()) && eventDate < todayStart);
+  }).length;
+
   const allTabs = [
     { id: 'personal', label: 'Personal', icon: <RiUserLine />, roles: ['admin', 'athlete', 'player', 'coach', 'owner', 'viewer', 'user'] },
     { id: 'club', label: 'Club Info', icon: <RiShieldUserLine />, roles: ['club', 'admin'] },
@@ -442,11 +466,26 @@ const ProfilePage = () => {
   const tabs = allTabs.filter(tab => tab.roles.includes(user?.role));
 
   useEffect(() => {
-    // Ensure activeTab is valid for the current role
-    if (user && !tabs.find(t => t.id === activeTab)) {
-      setActiveTab(tabs[0]?.id || 'personal');
+    if (!user) return;
+    const fallbackTab = tabs[0]?.id || 'personal';
+    const requestedTab = searchParams.get('tab') || (searchParams.has('tab-id-card') ? 'id-card' : fallbackTab);
+    const nextTab = tabs.some((tab) => tab.id === requestedTab) ? requestedTab : fallbackTab;
+    if (activeTab !== nextTab) setActiveTab(nextTab);
+    if (searchParams.get('tab') !== nextTab || searchParams.has('tab-id-card')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('tab', nextTab);
+      nextParams.delete('tab-id-card');
+      setSearchParams(nextParams, { replace: true });
     }
-  }, [user, activeTab, tabs]);
+  }, [user, activeTab, searchParams, setSearchParams, tabs]);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('tab', tabId);
+    nextParams.delete('tab-id-card');
+    setSearchParams(nextParams, { replace: true });
+  };
 
   useEffect(() => {
     if (user) {
@@ -460,7 +499,7 @@ const ProfilePage = () => {
   const fetchRegistrations = async () => {
     try {
       const response = await api.get('/user-events/my-registrations');
-      setRegistrations(response.data);
+      setRegistrations(Array.isArray(response.data) ? response.data : (response.data?.registrations || []));
     } catch (error) {
       console.error('Error fetching registrations:', error);
     }
@@ -790,13 +829,15 @@ return (
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
           
-          <div className="lg:col-span-1 space-y-4">
+          <div className="lg:col-span-1 self-start space-y-4 lg:sticky lg:top-24">
             <div className="bg-white rounded-[2.5rem] p-4 shadow-xl shadow-slate-200/40 border border-slate-100">
               <div className="flex flex-col gap-2">
                 {tabs.map(tab => (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    aria-current={activeTab === tab.id ? 'page' : undefined}
                     className={`flex items-center gap-4 px-6 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all duration-300 ${
                       activeTab === tab.id 
                         ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' 
@@ -810,7 +851,7 @@ return (
               </div>
             </div>
 
-            <div className="bg-slate-900 rounded-4xl p-12 text-white relative overflow-hidden mt-16 group">
+            <div className="bg-slate-900 rounded-4xl p-12 text-white relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-blue-600/20 transition-all duration-700" />
               
               <div className="relative z-10 mb-6">
@@ -871,7 +912,7 @@ return (
               </div>
             )}
 
-            <div className="bg-white rounded-3xl lg:rounded-[2.5rem] p-4 sm:p-6 lg:p-10 shadow-2xl shadow-slate-200/40 border border-slate-100 lg:min-h-[600px]">
+            <div className={`bg-white rounded-3xl lg:rounded-[2.5rem] p-4 sm:p-6 lg:p-10 shadow-2xl shadow-slate-200/40 border border-slate-100 ${activeTab === 'events' ? '' : 'lg:min-h-[600px]'}`}>
               {activeTab === 'id-card' && idCardRegistration && (
                 <div className="hkn-profile-id-embed animate-in fade-in duration-500">
                   <HknSarsaIDCard canDownload={!isUnverifiedPlayer} registration={idCardRegistration} logo={logo} />
@@ -1023,6 +1064,9 @@ return (
                         info={user.isVerified ? "Editable (verified)" : null}
                         placeholder="12-digit Aadhaar Number"
                         maxLength={12}
+                        maskToggle
+                        revealed={showAadhaar}
+                        onToggleReveal={() => setShowAadhaar((visible) => !visible)}
                     />
                     {(user.role === 'athlete' || user.role === 'admin') && (
                       <>
@@ -1586,7 +1630,7 @@ return (
                       {otpSent ? (
                         <div className="space-y-6 animate-in slide-in-from-top-4 duration-500">
                           <div className="relative">
-                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mb-3 ml-1">Verification OTP (Logged in Console)</label>
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mb-3 ml-1">One-time verification code</label>
                             <input 
                               type="text" 
                               placeholder="Enter 6-digit OTP"
@@ -1609,7 +1653,7 @@ return (
                           onClick={() => setShowComingSoon(true)}
                           className="w-full py-5 bg-slate-50 border border-slate-100 text-slate-400 rounded-3xl font-black uppercase tracking-[0.2em] text-[10px] hover:bg-white hover:text-blue-600 hover:border-blue-100 transition-all active:scale-[0.98]"
                         >
-                          Request OTP to Server Console
+                          Need help changing your password?
                         </button>
                       )}
                     </div>
@@ -1621,19 +1665,34 @@ return (
                 <div className="space-y-5 animate-in fade-in duration-500">
                   <div className="flex justify-between items-center mb-8">
                     <div>
-                      <h3 className="text-2xl font-black text-slate-900 mb-1">Your Events History.</h3>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Manage your active registrations</p>
+                      <h3 className="text-2xl font-black text-[#0b223d] mb-1">Your Events</h3>
+                      <p className="text-sm font-medium text-slate-500">Your registrations, upcoming sessions, and past events.</p>
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                    {[
+                      { label: 'Total registrations', value: registrations.length },
+                      { label: 'Upcoming', value: upcomingRegistrationCount },
+                      { label: 'Past or cancelled', value: pastRegistrationCount },
+                    ].map((item) => (
+                      <div key={item.label} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{item.label}</p>
+                        <p className="mt-1 text-2xl font-black text-[#0b223d]">{item.value}</p>
+                      </div>
+                    ))}
+                  </div>
+
                   {registrations.length === 0 ? (
-                    <div className="p-16 bg-slate-50 rounded-4xl border border-dashed border-slate-200 text-center">
-                      <RiCalendarCheckLine className="mx-auto text-slate-200 mb-6" size={60} />
-                      <h4 className="text-xl font-bold text-slate-400 mb-2">No Active Registrations</h4>
-                      <p className="text-slate-400 text-sm font-medium mb-8">Explore upcoming tournaments and events to join the HKN Sarsa journey.</p>
-                      <a href="/events" className="inline-block px-10 py-4 bg-white border border-slate-200 rounded-2xl font-black uppercase text-[10px] tracking-widest text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+                    <div className="rounded-2xl border border-dashed border-amber-300 bg-[#fffdf3] px-6 py-9 sm:py-11 text-center">
+                      <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#0b223d] text-[#f7d229]">
+                        <RiCalendarCheckLine size={24} />
+                      </span>
+                      <h4 className="text-lg font-black text-[#0b223d] mb-1">No event registrations yet</h4>
+                      <p className="text-sm text-slate-600 mb-5">Browse HKN Sarsa events to find your next opportunity.</p>
+                      <Link to="/events" className="inline-flex items-center justify-center rounded-xl bg-[#0b223d] px-5 py-3 font-black uppercase text-[10px] tracking-widest text-[#f7d229] hover:bg-[#123d5d] transition-colors">
                         Browse Events
-                      </a>
+                      </Link>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-6">
@@ -1690,7 +1749,7 @@ return (
                                     setSelectedReg(reg);
                                     setShowCancelModal(true);
                                   }}
-                                  className="px-5 py-2.5 bg-white border border-red-100 text-red-600 rounded-xl font-bold text-[10px] uppercase tracking-wider hover:bg-red-600 hover:text-white transition-all shadow-sm"
+                                  className="px-5 py-2.5 bg-white border border-red-200 text-red-600 rounded-xl font-bold text-[10px] uppercase tracking-wider hover:bg-red-50 hover:text-red-700 transition-all"
                                 >
                                   Cancel Registration
                                 </button>
@@ -1758,7 +1817,7 @@ return (
               </div>
               <h2 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Cancel Registration?</h2>
               <p className="text-slate-500 font-medium leading-relaxed">
-                Are you sure you want to cancel your registration for <span className="text-slate-900 font-bold">{selectedReg?.event?.title}</span>?
+                This will cancel your current booking for <span className="text-slate-900 font-bold">{selectedReg?.event?.title}</span>. Enter a reason below to confirm.
               </p>
             </div>
             

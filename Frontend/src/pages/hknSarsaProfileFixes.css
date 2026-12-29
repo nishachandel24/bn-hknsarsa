@@ -299,3 +299,7 @@ div[class*="border-amber"] {
   background: linear-gradient(155deg, #071628 0%, #0b223d 70%, #123d5d 100%) !important;
   border-color: rgba(247, 210, 41, .26) !important;
 }
+
+.hkn-home:has(.hkn-profile-page) {
+  overflow: visible !important;
+}

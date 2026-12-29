@@ -18,7 +18,7 @@ const SUGGESTIONS = [
   { label: 'Attendance & ID', query: 'How does attendance work?' }
 ];
 
-const ChatWidget = () => {
+const ChatWidget = ({ avoidFooterOverlap = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [chat, setChat] = useState([
@@ -30,6 +30,7 @@ const ChatWidget = () => {
     }
   ]);
   const [isTyping, setIsTyping] = useState(false);
+  const [footerSafeBottom, setFooterSafeBottom] = useState(24);
   const scrollRef = useRef(null);
   const navigate = useNavigate();
 
@@ -38,6 +39,28 @@ const ChatWidget = () => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [chat]);
+
+  useEffect(() => {
+    if (!avoidFooterOverlap) return undefined;
+    let frame = 0;
+    const updateFooterOffset = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const footer = document.querySelector('.hkn-home__footer');
+        const footerTop = footer?.getBoundingClientRect().top;
+        setFooterSafeBottom(footerTop == null ? 24 : Math.max(24, window.innerHeight - footerTop + 24));
+      });
+    };
+    updateFooterOffset();
+    window.addEventListener('scroll', updateFooterOffset, { passive: true });
+    window.addEventListener('resize', updateFooterOffset);
+    return () => {
+      window.removeEventListener('scroll', updateFooterOffset);
+      window.removeEventListener('resize', updateFooterOffset);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [avoidFooterOverlap]);
 
   const handleSend = async (userQuery) => {
     if (userQuery === 'redirect:/contact') {
@@ -89,7 +112,7 @@ const ChatWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] font-sans">
+    <div className="fixed bottom-6 right-6 z-[9999] font-sans" style={avoidFooterOverlap ? { bottom: `${footerSafeBottom}px` } : undefined}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
