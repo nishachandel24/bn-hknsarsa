@@ -397,7 +397,9 @@ const ProfilePage = () => {
   );
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'personal');
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    bio: user?.bio || '',
+    skillsText: Array.isArray(user?.skills) ? user.skills.join(', ') : '',});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [registrations, setRegistrations] = useState([]);
@@ -973,6 +975,38 @@ return (
                             info={user.isVerified ? "Editable (verified)" : null}
                         />
                     )}
+                    <div className="md:col-span-2 mt-2 p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-3">
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-[#0b223d]">About Me (Public Profile)</label>
+                          <span className="text-[10px] font-bold text-slate-400">{(formData.bio || '').length}/140</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          maxLength={140}
+                          readOnly={!isEditing}
+                          value={formData.bio || ''}
+                          onChange={(e) => setFormData({ ...formData, bio: e.target.value.slice(0, 140) })}
+                          placeholder="Short intro (max 20 words) shown beside your photo"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#0b223d] resize-none focus:border-[#0b223d] focus:outline-none disabled:opacity-70"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-black uppercase tracking-widest text-[#0b223d] mb-1">Skills (max 4, comma-separated)</label>
+                        <input
+                          type="text"
+                          readOnly={!isEditing}
+                          value={formData.skillsText !== undefined ? formData.skillsText : (Array.isArray(formData.skills) ? formData.skills.join(', ') : '')}
+                          onChange={(e) => {
+                            const txt = e.target.value;
+                            const arr = txt.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 4);
+                            setFormData({ ...formData, skillsText: txt, skills: arr });
+                          }}
+                          placeholder="e.g. Speed, Passing, Shooting, Defense"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#0b223d] focus:border-[#0b223d] focus:outline-none"
+                        />
+                      </div>
+                    </div>
                     <InputField 
                         label="Birth Date" 
                         type="date"
@@ -1604,16 +1638,9 @@ return (
                   ) : (
                     <div className="grid grid-cols-1 gap-6">
                       {registrations.map((reg) => (
-                        <div key={reg._id} className="group p-8 bg-slate-50 rounded-4xl border border-slate-100 flex flex-col hover:bg-white hover:shadow-2xl hover:shadow-slate-200/50 transition-all duration-500">
-                          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-                            <div className="flex items-center gap-8 w-full">
-                               <div className="w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-lg group-hover:scale-105 transition-transform">
-                                 <img 
-                                   src={reg.event?.imageUrl} 
-                                   alt={reg.event?.title} 
-                                   className="w-full h-full object-cover"
-                                 />
-                               </div>
+                        <div key={reg._id} className="group p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 border-l-4 border-l-[#0b223d] shadow-sm hover:shadow-lg transition-all duration-300">
+                          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div className="flex items-center gap-4 w-full">
                                <div>
                                  <div className="flex items-center gap-3 mb-2">
                                    <span className="px-3 py-1 bg-blue-100 text-blue-600 text-[9px] font-black uppercase tracking-[0.2em] rounded-lg">
