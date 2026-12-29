@@ -527,7 +527,7 @@ const ProfilePage = () => {
   if (!user) {
   if (_isBlockedProfileRole) return null;
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-6">
+      <div className="hkn-profile-page min-h-screen flex items-center justify-center bg-[#f8fafc] px-6">
         <div className="text-center p-10 bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100 max-w-md w-full">
           <div className="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <RiInformationLine size={40} />
@@ -742,7 +742,7 @@ const ProfilePage = () => {
     }
   };
 return (
-    <div className="min-h-screen bg-[#f8fafc] py-16 lg:py-24 font-sans">
+    <div className="hkn-profile-page min-h-screen bg-[#f8fafc] py-16 lg:py-24 font-sans">
       <div className="max-w-6xl mx-auto px-6 sm:px-10">
         
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-16 gap-8">

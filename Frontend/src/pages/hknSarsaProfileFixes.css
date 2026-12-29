@@ -227,3 +227,75 @@ div[class*="border-amber"] {
   border-radius: 18px !important;
   box-shadow: 0 10px 24px rgba(245, 158, 11, 0.1) !important;
 }
+
+/* Final page-scoped palette overrides, after the legacy profile styling above. */
+.hkn-profile-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(14, 97, 145, .08), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(247, 210, 41, .09), transparent 30%),
+    linear-gradient(180deg, #f2f6f9 0%, #fbfcfd 48%, #f3f6f8 100%) !important;
+}
+
+.hkn-profile-page h1 span,
+.hkn-profile-page div:has(> div > h1) > div:first-child:has(button) h1 span {
+  color: #f7d229 !important;
+}
+
+.hkn-profile-page [class*="text-blue-"] {
+  color: #0b223d !important;
+}
+
+.hkn-profile-page .text-blue-400 {
+  color: #f7d229 !important;
+}
+
+.hkn-profile-page [class*="bg-blue-"]:not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-200) {
+  background-color: #0b223d !important;
+  color: #f7d229 !important;
+}
+
+.hkn-profile-page .bg-blue-50,
+.hkn-profile-page .bg-blue-100,
+.hkn-profile-page .bg-blue-200,
+.hkn-profile-page [class~="hover:bg-blue-50"]:hover {
+  background-color: #fffbea !important;
+}
+
+.hkn-profile-page [class*="border-blue-"] {
+  border-color: #f1e4a8 !important;
+}
+
+.hkn-profile-page [class~="hover:bg-blue-600"]:hover,
+.hkn-profile-page [class~="hover:bg-blue-700"]:hover {
+  background-color: #123d5d !important;
+  color: #f7d229 !important;
+}
+
+.hkn-profile-page [class*="shadow-blue-"] {
+  --tw-shadow-color: rgba(11, 34, 61, .14) !important;
+}
+
+.hkn-profile-page input:focus,
+.hkn-profile-page select:focus,
+.hkn-profile-page textarea:focus {
+  border-color: #b38b00 !important;
+  outline-color: #b38b00 !important;
+  --tw-ring-color: rgba(247, 210, 41, .45) !important;
+}
+
+.hkn-profile-page aside button[class*="bg-blue-600"],
+.hkn-profile-page aside button[class*="bg-blue-500"],
+.hkn-profile-page aside a[class*="bg-blue-600"] {
+  background: linear-gradient(135deg, #0b223d 0%, #123d5d 100%) !important;
+  color: #f7d229 !important;
+  box-shadow: 0 10px 22px rgba(11, 34, 61, .2) !important;
+  border: 1px solid rgba(247, 210, 41, .36) !important;
+}
+
+.hkn-profile-page aside > div:last-child,
+.hkn-profile-page div[class*="bg-slate-900"],
+.hkn-profile-page div[class*="bg-gray-900"],
+.hkn-profile-page div[class*="bg-[#0"] {
+  background: linear-gradient(155deg, #071628 0%, #0b223d 70%, #123d5d 100%) !important;
+  border-color: rgba(247, 210, 41, .26) !important;
+}
