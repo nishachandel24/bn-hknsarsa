@@ -1244,19 +1244,6 @@ return (
               )}
                {activeTab === 'documents' && (
                 <div className="space-y-5 animate-in fade-in duration-500">
-                  {!(['photograph', 'aadhaarFront', 'aadhaarBack', 'dobProof'].every(k => formData.documents?.[k])) && (
-                  <div className="bg-amber-50 border border-amber-100 p-6 rounded-3xl mb-8 flex items-start gap-4">
-                    <RiInformationLine size={24} className="text-amber-600 shrink-0 mt-1" />
-                    <div>
-                      <h4 className="text-amber-900 font-black text-sm uppercase tracking-wider mb-1">Compulsory Documents</h4>
-                      <p className="text-[11px] text-amber-700 font-bold leading-relaxed">
-                        To join tournaments and be verified, you MUST upload all 5 documents below. 
-                        Files must be in <span className="underline font-black text-amber-900">JPG or PNG only</span> — PDFs are not accepted. Maximum size: <span className="underline">2MB</span>.
-                      </p>
-                    </div>
-                  </div>
-                  )}
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {(['player', 'athlete', 'coach', 'admin', 'user'].includes(user.role) ? [
                       { key: 'photo', altKey: 'photograph', label: 'Player Photo', required: true, isPhoto: true },
@@ -1542,13 +1529,6 @@ return (
                     </div>
                   )}
                   
-                  {!isEditing && (
-                    <div className="p-8 bg-blue-50/50 rounded-3xl border border-blue-100 mt-4">
-                      <p className="text-xs font-bold text-blue-600 leading-relaxed text-center">
-                        Document updates are currently tracked. To change documents, click "Edit Profile" above.
-                      </p>
-                    </div>
-                  )}
                 </div>
                )}
 
