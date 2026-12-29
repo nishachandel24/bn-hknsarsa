@@ -72,7 +72,7 @@ export default function AttendancePage() {
   const todayMax = getTodayKey();
   const role = String(user?.role || '').toLowerCase();
   const isCoachView = ['coach', 'owner', 'admin'].includes(role);
-  const isVisitor = role === 'visitor';
+  const isVisitor = role === 'visitor' || role === 'open_event_player';
 
   // Player state
   const [days, setDays] = useState([]);

@@ -21,7 +21,7 @@ export default function HknSarsaHeader() {
 
   const isRegisteredPlayer = Boolean(
     user &&
-      !['club', 'visitor'].includes(String(user.role || '').toLowerCase()) &&
+      !['club', 'visitor', 'open_event_player'].includes(String(user.role || '').toLowerCase()) &&
       (user.memberId ||
         user.registration?.memberId ||
         user.registration?.fullName ||
@@ -38,9 +38,9 @@ export default function HknSarsaHeader() {
     { label: 'Events', to: '/events' },
     { label: 'Training', to: '/training' },
     { label: 'Contact', to: '/contact' },
-    ...(user && user.role === 'visitor' ? [{ label: 'Switch Role', to: '/switch-role' }] : []),
+    ...(user && ['visitor', 'open_event_player'].includes(user.role) ? [{ label: 'Switch Role', to: '/switch-role' }] : []),
     ...(user && (['coach', 'owner', 'admin'].includes(user.role) || ['hknsarsa@gmail.com', 'nisha070706@gmail.com'].includes(String(user?.email || '').toLowerCase())) ? [{ label: 'Verifications', to: '/verifications' }] : []),
-    ...(user && !['owner', 'visitor', 'coach'].includes(String(user.role || '').toLowerCase()) ? [{ label: 'Profile', to: '/profile?tab=id-card' }] : []),
+    ...(user && !['owner', 'visitor', 'open_event_player', 'coach'].includes(String(user.role || '').toLowerCase()) ? [{ label: 'Profile', to: '/profile?tab=id-card' }] : []),
   ];
 
   
