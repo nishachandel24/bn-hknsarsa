@@ -13,7 +13,7 @@ const Coupon = require('../models/Coupon');
 const Publication = require('../models/Publication');
 const Asset = require('../models/Asset');
 const ContactInquiry = require('../models/ContactInquiry');
-const { sendResolutionEmail } = require('../utils/emailService');
+const { sendResolutionEmail, sendAccountStatusEmail } = require('../utils/emailService');
 const GlobalSettings = require('../models/GlobalSettings');
 const RegistrationCode = require('../models/RegistrationCode');
 const DocumentVerification = require('../models/DocumentVerification');
@@ -760,6 +760,10 @@ router.put('/users/:id/verify', protect, adminGuard, async (req, res) => {
     if (message) user.adminMessage = message;
 
     await user.save();
+    if (user.email && (status === 'verified' || status === 'rejected')) {
+      const displayName = user.role === 'club' ? (user.clubInfo?.clubName || user.username || 'Club') : (`${user.personalInfo?.firstName || ''} ${user.personalInfo?.lastName || ''}`.trim() || user.username || 'Member');
+      sendAccountStatusEmail(user.email, displayName, user.role, status, message || '').catch(() => {});
+    }
     res.json({ message: `User status updated to ${status}`, user });
   } catch (error) {
     res.status(500).json({ message: error.message });
