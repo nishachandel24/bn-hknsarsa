@@ -47,9 +47,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       const localUsers = readJson(LOCAL_USERS_KEY, []);
       const identifier = String(username || '').trim().toLowerCase();
-      const matched = localUsers.find(
-        (u) => u.email?.toLowerCase() === identifier && u.password === password
-      );
+      const localAccount = localUsers.find((u) => u.email?.toLowerCase() === identifier);
+      const matched = localAccount?.password === password ? localAccount : null;
 
       if (matched) {
         const { password: _, ...safeUser } = matched;
@@ -79,8 +78,12 @@ export const AuthProvider = ({ children }) => {
         /ssl|tls|openssl|mongo|econn|network|timeout|socket|error:[0-9a-f]+|rec_layer/i.test(rawMsg);
 
       let friendlyMessage = 'Incorrect email or password. Please check your details and try again.';
+      let code = '';
       if (isTechnicalError) {
         friendlyMessage = 'Unable to sign in right now due to a server connection issue. Please try again in a few minutes.';
+      } else if (!localAccount && error.response?.data?.code === 'ACCOUNT_NOT_REGISTERED') {
+        friendlyMessage = error.response.data.message;
+        code = 'ACCOUNT_NOT_REGISTERED';
       } else if (rawMsg && rawMsg.length < 100) {
         friendlyMessage = rawMsg;
       }
@@ -88,6 +91,7 @@ export const AuthProvider = ({ children }) => {
       return {
         success: false,
         message: friendlyMessage,
+        code,
       };
     }
   };

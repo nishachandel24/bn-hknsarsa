@@ -297,6 +297,12 @@ router.post('/login', async (req, res, next) => {
       if (user && (await require('bcryptjs').compare(password, user.password))) {
         return res.json({ ...localStore.publicUser(user), token: createToken(user) });
       }
+      if (!user) {
+        return res.status(404).json({
+          code: 'ACCOUNT_NOT_REGISTERED',
+          message: 'This account is not registered. Please register before signing in.',
+        });
+      }
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
@@ -322,7 +328,10 @@ router.post('/login', async (req, res, next) => {
     }).select('+password');
 
     if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(404).json({
+        code: 'ACCOUNT_NOT_REGISTERED',
+        message: 'This account is not registered. Please register before signing in.',
+      });
     }
 
     const now = Date.now();

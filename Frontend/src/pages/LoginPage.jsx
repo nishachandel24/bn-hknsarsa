@@ -17,6 +17,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [accountNotRegistered, setAccountNotRegistered] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -35,6 +36,7 @@ const LoginPage = () => {
 
     setLoading(true);
     setError('');
+    setAccountNotRegistered(false);
 
     const result = await login(username, password);
     if (result.success) {
@@ -42,6 +44,7 @@ const LoginPage = () => {
       navigate(r === 'coach' ? '/coach-dashboard' : '/');
     } else {
       setError(result.message);
+      setAccountNotRegistered(result.code === 'ACCOUNT_NOT_REGISTERED');
       setLoading(false);
     }
   };
@@ -91,7 +94,9 @@ const LoginPage = () => {
           {error && (
             <div className="mb-8 p-5 bg-red-50 border border-red-100 rounded-2xl flex items-start gap-4">
               <RiInformationLine className="text-red-500 shrink-0 mt-0.5" size={20} />
-              <p className="text-red-600 text-xs font-bold leading-relaxed">{error}</p>
+              <p className="text-red-600 text-xs font-bold leading-relaxed">
+                {error}{accountNotRegistered && <>{' '}<Link to="/register" className="font-black underline underline-offset-2">Register now</Link></>}
+              </p>
             </div>
           )}
 
