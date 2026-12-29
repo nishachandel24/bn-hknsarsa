@@ -112,13 +112,13 @@ const RegisterWizard = () => {
   const [searchParams] = useSearchParams()
   const eventFromUrl = searchParams.get('event')
   const validEvent = eventOptions.some((event) => event.slug === eventFromUrl) ? eventFromUrl : ''
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(() => { try { return Math.min(5, Math.max(1, Number(sessionStorage.getItem('hknRegStep')) || 1)) } catch { return 1 } })
   useEffect(() => {
     forceScrollToTop();
     const _st = setTimeout(forceScrollToTop, 60);
     return () => clearTimeout(_st);
   }, [step]);
-  const [form, setForm] = useState(() => makeInitialForm(validEvent))
+  const [form, setForm] = useState(() => { const base = makeInitialForm(validEvent); try { const d = JSON.parse(sessionStorage.getItem('hknRegDraft') || '{}'); return { ...base, ...d, password: '', confirmPassword: '' } } catch { return base } })
   const [confirmation, setConfirmation] = useState('')
   const [formError, setFormError] = useState('')
   const [registration, setRegistration] = useState(() => {
@@ -128,9 +128,10 @@ const RegisterWizard = () => {
     return saved
   })
   const [ownerUnlocked, setOwnerUnlocked] = useState(false)
+  useEffect(() => { try { const safe = {}; Object.entries(form).forEach(([k, v]) => { if (['password','confirmPassword','photoPreview','memberIdProofs'].includes(k) || (typeof File !== 'undefined' && v instanceof File) || (typeof Blob !== 'undefined' && v instanceof Blob)) return; if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') safe[k] = v }); sessionStorage.setItem('hknRegDraft', JSON.stringify(safe)); sessionStorage.setItem('hknRegStep', String(step)) } catch {} }, [form, step])
   const [otpInput, setOtpInput] = useState('')
   const [otpSent, setOtpSent] = useState(false)
-  const [otpVerified, setOtpVerified] = useState(false)
+  const [otpVerified, setOtpVerified] = useState(() => { try { const e = sessionStorage.getItem('hknRegOtpEmail'); return Boolean(e && e === String(JSON.parse(sessionStorage.getItem('hknRegDraft') || '{}').email || '').trim().toLowerCase()) } catch { return false } })
   const [otpBusy, setOtpBusy] = useState(false)
   const [otpMsg, setOtpMsg] = useState('')
   const [otpErr, setOtpErr] = useState('')
@@ -152,7 +153,7 @@ const RegisterWizard = () => {
       nextValue = toTitleCase(nextValue)
     }
     setForm((current) => ({ ...current, [name]: nextValue }))
-    if (name === 'email') { setOtpSent(false); setOtpVerified(false); setOtpInput(''); setOtpMsg(''); setOtpErr(''); setOtpCooldown(0) }
+    if (name === 'email') { setOtpSent(false); setOtpVerified(false); try { sessionStorage.removeItem('hknRegOtpEmail') } catch {} setOtpInput(''); setOtpMsg(''); setOtpErr(''); setOtpCooldown(0) }
     setConfirmation('')
     setFormError('')
   }
@@ -178,7 +179,7 @@ const RegisterWizard = () => {
     const email = form.email.trim().toLowerCase()
     if (otpInput.trim().length !== 6) { setOtpErr('Enter 6-digit OTP.'); return }
     setOtpBusy(true); setOtpErr(''); setOtpMsg('')
-    try { const { data } = await api.post('/auth/verify-register-otp', { email, otp: otpInput.trim() }); setOtpVerified(true); setFormError(''); setOtpMsg(data?.message || 'Email verified!') }
+    try { const { data } = await api.post('/auth/verify-register-otp', { email, otp: otpInput.trim() }); setOtpVerified(true); try { sessionStorage.setItem('hknRegOtpEmail', email) } catch {} setFormError(''); setOtpMsg(data?.message || 'Email verified!') }
     catch (err) { setOtpErr(err.response?.data?.message || 'Invalid OTP.') } finally { setOtpBusy(false) }
   }
   const validateStep = (currentStep) => {
@@ -388,6 +389,7 @@ const RegisterWizard = () => {
         submittedAt: new Date().toISOString(),
       }
       if (form.role === 'visitor' || form.role === 'owner') { registerLocalUser({ email: form.email, password: form.password, registrationData }) }
+      try { sessionStorage.removeItem('hknRegDraft'); sessionStorage.removeItem('hknRegStep'); sessionStorage.removeItem('hknRegOtpEmail') } catch {}
       setRegistration(registrationData)
       setFormError('')
       const msg = form.role === 'visitor' ? `Registration successful! Welcome ${displayName}.` : form.role === 'coach' ? `Welcome ${displayName}! Your Coach account is ready. Opening Coach Dashboard.` : form.role === 'owner' ? `Welcome ${displayName}! Your Owner account is ready. Opening Verification Requests.` : `${form.role === 'player' && form.purpose === 'event' ? 'Event registration' : 'Registration'} successful for ${displayName}! Member ID: ${registrationData.memberId}. Your registration has been submitted for verification! Once the Coach or Owner approves it, you can log in and maintain your profile.`
