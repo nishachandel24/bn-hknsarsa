@@ -97,7 +97,7 @@ export default function LiveUpcomingEvents() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((ev) => (
+          {filtered.map((ev) => { const isPast = ev.date ? new Date(ev.date) < new Date() : false; const deadlinePassed = ev.registrationDeadline ? new Date(ev.registrationDeadline) < new Date() : false; const isRegOpen = ev.registrationOpen !== false && !isPast && !deadlinePassed; return (
             <article
               key={ev._id}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition"
@@ -106,12 +106,12 @@ export default function LiveUpcomingEvents() {
                 <div className="flex flex-wrap gap-1.5 mb-2.5">
                   <span
                     className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                      ev.registrationOpen !== false
+                      isRegOpen
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-slate-100 text-slate-600'
+                        : 'bg-red-50 text-red-700 border border-red-200'
                     }`}
                   >
-                    {ev.registrationOpen !== false ? 'Open' : 'Closed'}
+                    {isRegOpen ? 'Open' : 'Closed'}
                   </span>
                   <span
                     className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
@@ -171,7 +171,7 @@ export default function LiveUpcomingEvents() {
                 View &amp; Register <RiArrowRightUpLine />
               </Link>
             </article>
-          ))}
+          ); })}
         </div>
       )}
     </div>

@@ -233,6 +233,7 @@ export default function EventDetailsPage() {
       setOtpSent(true)
       setOtpMsg(res.data?.message || `OTP sent to ${activeEmail}.`)
     } catch (err) {
+      if (err.response?.status === 429) setOtpSent(true)
       setOtpErr(err.response?.data?.message || 'Failed to send OTP.')
     } finally {
       setOtpBusy(false)
