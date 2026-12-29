@@ -55,42 +55,9 @@ const sessionBadge = (entry) => {
     );
   }
   const ok = entry.status === 'Present';
-  if (user && String(user.role || '').toLowerCase() === 'club') {
-    return <Navigate to="/profile?tab=id-card" replace />;
-  }
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-      {/* Overall Attendance Summary Strip */}
-      {user && (
-        <div style={{ maxWidth: 1120, margin: '14px auto 0', padding: '0 16px' }}>
-          {['coach', 'owner', 'admin'].includes(String(user.role || '').toLowerCase()) ? (
-            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#cbd5e1' }}>
-                Academy Overall Attendance
-              </span>
-              <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
-                {academyStats.total > 0 ? `${academyStats.pct}% (${academyStats.present}/${academyStats.total})` : '0%'}
-              </span>
-            </div>
-          ) : (
-            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#cbd5e1' }}>
-                  My Overall Attendance
-                </span>
-                <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
-                  {myStats.pct}% <small style={{ fontSize: 11, color: '#e2e8f0', fontWeight: 600 }}>({myStats.present}/{myStats.total})</small>
-                </span>
-              </div>
-              <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
-                <div style={{ width: `${myStats.pct}%`, height: '100%', borderRadius: 999, background: myStats.pct >= 75 ? '#22c55e' : myStats.pct >= 50 ? '#f7d229' : '#ef4444' }} />
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-<span style={{ display: 'inline-block', alignSelf: 'flex-start', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700, background: ok ? '#dcfce7' : '#fee2e2', color: ok ? '#166534' : '#991b1b' }}>
+      <span style={{ display: 'inline-block', alignSelf: 'flex-start', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700, background: ok ? '#dcfce7' : '#fee2e2', color: ok ? '#166534' : '#991b1b' }}>
         {entry.status}
       </span>
       <span style={{ fontSize: '11px', color: '#64748b' }}>
@@ -336,8 +303,41 @@ export default function AttendancePage() {
     padding: '24px',
   };
 
+  if (user && String(user.role || '').toLowerCase() === 'club') {
+    return <Navigate to="/profile?tab=id-card" replace />;
+  }
+
   return (
     <main style={{ background: '#f8fafc', minHeight: '80vh', padding: '48px 20px 80px' }}>
+{/* Overall Attendance Summary Strip */}
+      {user && (
+        <div style={{ maxWidth: 1120, margin: '14px auto 0', padding: '0 16px' }}>
+          {['coach', 'owner', 'admin'].includes(String(user.role || '').toLowerCase()) ? (
+            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#cbd5e1' }}>
+                Academy Overall Attendance
+              </span>
+              <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
+                {academyStats.total > 0 ? `${academyStats.pct}% (${academyStats.present}/${academyStats.total})` : '0%'}
+              </span>
+            </div>
+          ) : (
+            <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#cbd5e1' }}>
+                  My Overall Attendance
+                </span>
+                <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
+                  {myStats.pct}% <small style={{ fontSize: 11, color: '#e2e8f0', fontWeight: 600 }}>({myStats.present}/{myStats.total})</small>
+                </span>
+              </div>
+              <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
+                <div style={{ width: `${myStats.pct}%`, height: '100%', borderRadius: 999, background: myStats.pct >= 75 ? '#22c55e' : myStats.pct >= 50 ? '#f7d229' : '#ef4444' }} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
         <div style={{ marginBottom: '28px' }}>
           <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#10375c' }}>
