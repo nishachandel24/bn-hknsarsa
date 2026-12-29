@@ -31,6 +31,7 @@ const TABS = [
 const ROLE_FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'player', label: 'Players' },
+  { key: 'open_event_player', label: 'Open Players' },
   { key: 'club', label: 'Clubs' },
 ]
 
@@ -109,7 +110,7 @@ export default function VerificationRequestsPage() {
   }
 
   const handleDelete = async (userId, name) => {
-    if (!window.confirm(`Permanently delete ${name}'s registration request from MongoDB?`)) return
+    if (!window.confirm(`Reject and remove ${name}'s registration request?`)) return
     setBusyId(userId)
     setNotice('')
     setError('')
@@ -283,22 +284,10 @@ export default function VerificationRequestsPage() {
                       <button
                         type="button"
                         disabled={busyId === u._id}
-                        onClick={() => {
-                          setRejectOpenId(isRejectOpen ? '' : u._id)
-                          setSelectedFlags(Array.isArray(u.flaggedDocuments) ? u.flaggedDocuments : [])
-                          setRejectReason(u.verificationNote || '')
-                        }}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 15px', borderRadius: '12px', border: '1px solid #fecdd3', background: '#fff1f2', color: '#be123c', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}
-                      >
-                        <RiCloseCircleLine size={16} /> Reject / Flag
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === u._id}
                         onClick={() => handleDelete(u._id, name)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '9px 13px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '9px 13px', borderRadius: '12px', border: '1px solid #fecdd3', background: '#fff1f2', color: '#be123c', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}
                       >
-                        <RiDeleteBinLine size={15} /> Delete
+                        <RiCloseCircleLine size={15} /> Reject
                       </button>
                     </div>
                   </div>
@@ -314,8 +303,8 @@ export default function VerificationRequestsPage() {
                     ) : (
                       <>
                         <div><strong style={{ color: '#64748b', display: 'block' }}>DOB / Gender</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.dob || '—'} · {u.personalInfo?.gender || '—'}</span></div>
-                        <div><strong style={{ color: '#64748b', display: 'block' }}>Blood Group / Weight</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{u.personalInfo?.bloodGroup || '—'} · {u.personalInfo?.weight || '—'}</span></div>
-                        <div><strong style={{ color: '#64748b', display: 'block' }}>Parents</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.guardianInfo?.fatherName, u.guardianInfo?.motherName].filter(Boolean).join(' / ') || '—'}</span></div>
+                        {(u.personalInfo?.bloodGroup || u.personalInfo?.weight) && <div><strong style={{ color: '#64748b', display: 'block' }}>Blood Group / Weight</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.personalInfo?.bloodGroup, u.personalInfo?.weight].filter(Boolean).join(' · ')}</span></div>}
+                        {(u.guardianInfo?.fatherName || u.guardianInfo?.motherName) && <div><strong style={{ color: '#64748b', display: 'block' }}>Parents</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.guardianInfo?.fatherName, u.guardianInfo?.motherName].filter(Boolean).join(' / ')}</span></div>}
                       </>
                     )}
                     <div><strong style={{ color: '#64748b', display: 'block' }}>Location</strong><span style={{ color: '#0f172a', fontWeight: 700 }}>{[u.contactInfo?.address?.street, u.contactInfo?.address?.city, u.contactInfo?.address?.district, u.contactInfo?.address?.state, u.contactInfo?.address?.pincode].filter(Boolean).join(', ') || '—'}</span></div>
