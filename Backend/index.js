@@ -57,6 +57,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/user-events', require('./routes/events'));
 app.use('/api/khel-mahakumbh', require('./routes/khelMahakumbh'));
+app.use('/api/haryana-events', require('./routes/haryanaEvents'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/payment', require('./routes/payment'));
 app.use('/api/document-verification', require('./routes/documentVerification'));
