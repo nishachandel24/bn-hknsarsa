@@ -50,10 +50,7 @@ export default function LiveUpcomingEvents() {
 
   const filtered = events.filter((ev) => {
     const dt = ev.date ? new Date(ev.date) : null
-    const matchesDate = filter === 'upcoming' ? Boolean(dt && dt >= today)
-      : filter === 'past' ? Boolean(dt && dt < today)
-        : true
-    if (!matchesDate) return false
+    if (!(dt && dt >= today)) return false
     const q = query.trim().toLowerCase()
     if (!q) return true
     return [ev.title, ev.description, ev.location, ev.genderCategory, ev.ageCategory]
@@ -62,6 +59,7 @@ export default function LiveUpcomingEvents() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-6">
+      <style>{`.hkn-ev-scroll{scrollbar-width:thin;scrollbar-color:rgba(11,34,61,.35) rgba(11,34,61,.06)}.hkn-ev-scroll::-webkit-scrollbar{height:4px}.hkn-ev-scroll::-webkit-scrollbar-thumb{background:rgba(11,34,61,.35);border-radius:999px}.hkn-ev-scroll>article{min-width:290px;max-width:340px;flex:0 0 auto;scroll-snap-align:start}`}</style>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#10375c]">
@@ -73,24 +71,7 @@ export default function LiveUpcomingEvents() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {[
-            ['upcoming', 'Upcoming'],
-            ['all', 'All Events'],
-            ['past', 'Past Events'],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setFilter(id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-black transition ${
-                filter === id
-                  ? 'bg-[#0b223d] text-[#f7d229]'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+
           <label className="relative ml-0 sm:ml-2">
             <RiSearchLine size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -114,7 +95,7 @@ export default function LiveUpcomingEvents() {
           {query.trim() ? `No events match “${query.trim()}”.` : `No ${filter === 'all' ? '' : filter + ' '}events published right now. Check back soon!`}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="hkn-ev-scroll flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
           {filtered.map((ev) => { const isPast = ev.date ? new Date(ev.date) < new Date() : false; const deadlinePassed = ev.registrationDeadline ? new Date(ev.registrationDeadline) < new Date() : false; const isRegOpen = ev.registrationOpen !== false && !isPast && !deadlinePassed; return (
             <article
               key={ev._id}

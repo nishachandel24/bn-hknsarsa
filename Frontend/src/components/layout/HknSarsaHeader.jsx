@@ -35,7 +35,7 @@ export default function HknSarsaHeader() {
     { label: 'Players', to: '/players' },
     ...(isRegisteredPlayer ? [{ label: 'Attendance', to: '/attendance' }] : []),
     { label: 'Coach', to: '/#trainer' },
-    { label: 'Events', to: '/events' },
+    { label: 'Upcoming Events', to: '/events' },
     { label: 'Training', to: '/training' },
     { label: 'Contact', to: '/contact' },
     ...(user && ['visitor', 'open_event_player'].includes(user.role) ? [{ label: 'Switch Role', to: '/switch-role' }] : []),

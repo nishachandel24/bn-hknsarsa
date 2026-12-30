@@ -12,7 +12,7 @@ const quickLinks = [
   { label: 'Gallery', to: '/gallery' },
   { label: 'Players', to: '/players' },
   { label: 'Coach', to: '/#trainer' },
-  { label: 'Events & trials', to: '/events' },
+  { label: 'Upcoming Events', to: '/events' },
   { label: 'Training', to: '/training' },
   { label: 'Contact', to: '/contact' },
 ]
