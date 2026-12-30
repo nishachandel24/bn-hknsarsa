@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import { RiCalendarLine, RiExternalLinkLine, RiMapPinLine, RiRefreshLine, RiSearchLine, RiTrophyLine } from 'react-icons/ri';
 import api from '../../api/apiConfig';
 
+const sportUrl = (ev) => {
+  if (ev?.url && ev.url.includes('/sports/')) return ev.url;
+  const raw = String(ev?.sport || ev?.name || ev?.title || '').toLowerCase().trim();
+  const cat = String(ev?.category || '').toLowerCase().trim();
+  const map = { aquatics: 'swimming', 'canoe / kayak': 'canoe-sprint', cycling: 'road-cycling', 'baseball / softball': cat.includes('soft') ? 'softball' : 'baseball', 'kho kho': 'kho-kho' };
+  const slug = map[raw] || raw.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug ? `https://khelmahakumbhhr.in/sports/${slug}` : 'https://khelmahakumbhhr.in/sports';
+};
+
 export default function KhelMahakumbhSection() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -168,7 +177,7 @@ export default function KhelMahakumbhSection() {
                 <RiCalendarLine /> <span>{ev.days}</span>
               </div>
               <a
-                href={ev.url || data?.sourceUrl || 'https://khelmahakumbhhr.in/schedule'}
+                href={sportUrl(ev)}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
