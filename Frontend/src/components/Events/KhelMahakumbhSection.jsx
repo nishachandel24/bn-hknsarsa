@@ -9,7 +9,7 @@ const VERIFIED_LINKS = {
 };
 const sportMeta = (ev) => {
   const key = String(ev?.sport || ev?.name || ev?.title || '').toLowerCase().trim();
-  return VERIFIED_LINKS[key] || { url: 'https://khelmahakumbhhr.in/sports', label: 'Open Sports Programme' };
+  return VERIFIED_LINKS[key] || null;
 };
 
 export default function KhelMahakumbhSection() {
@@ -83,7 +83,7 @@ export default function KhelMahakumbhSection() {
             <RiRefreshLine /> {loading ? 'Refreshing...' : 'Refresh'}
           </button>
           <a
-            href={data?.sourceUrl || 'https://khelmahakumbhhr.in/schedule'}
+            href="https://khelmahakumbhhr.in/sports" 
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -92,7 +92,7 @@ export default function KhelMahakumbhSection() {
               borderRadius: '12px', padding: '10px 16px', fontSize: '13px', fontWeight: 700
             }}
           >
-            Official Website <RiExternalLinkLine />
+            Open Sports Programme <RiExternalLinkLine />
           </a>
         </div>
       </div>
@@ -177,17 +177,12 @@ export default function KhelMahakumbhSection() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#475569' }}>
                 <RiCalendarLine /> <span>{ev.days}</span>
               </div>
-              <a
-                href={sportMeta(ev).url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  marginTop: 'auto', paddingTop: '8px', display: 'inline-flex', alignItems: 'center',
-                  gap: '5px', fontSize: '13px', fontWeight: 700, color: '#0f4c81', textDecoration: 'none'
-                }}
-              >
-                {sportMeta(ev).label} <RiExternalLinkLine />
-              </a>
+              {sportMeta(ev) && (
+                <a href={sportMeta(ev).url} target="_blank" rel="noopener noreferrer"
+                  style={{ marginTop: 'auto', paddingTop: '8px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px', fontWeight: 700, color: '#0f4c81', textDecoration: 'none' }}>
+                  {sportMeta(ev).label} <RiExternalLinkLine />
+                </a>
+              )}
             </article>
           ))}
         </div>
