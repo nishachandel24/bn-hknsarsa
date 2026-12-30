@@ -145,7 +145,7 @@ function App() {
                     </AnimatePresence>
                   </main>
                   <HknSarsaFooter />
-                  <ChatWidget avoidFooterOverlap={location.pathname === '/profile'} />
+                  {!['/coach-dashboard', '/verifications', '/attendance', '/switch-role'].includes(location.pathname) && <ChatWidget avoidFooterOverlap={location.pathname === '/profile'} />}
                 </div>
               )
             }
