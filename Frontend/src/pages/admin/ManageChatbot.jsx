@@ -16,7 +16,7 @@ import {
   RiEyeLine
 } from 'react-icons/ri';
 
-const CHATBOT_API = 'http://localhost:5005/api';
+const CHATBOT_API = `${(import.meta.env.VITE_CHATBOT_URL || 'http://localhost:5005').replace(/\/+$/, '')}/api`;
 
 const ManageChatbot = () => {
   const [activeTab, setActiveTab] = useState('knowledge');
