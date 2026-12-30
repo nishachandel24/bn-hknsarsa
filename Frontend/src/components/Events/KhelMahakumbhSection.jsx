@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { RiCalendarLine, RiExternalLinkLine, RiMapPinLine, RiRefreshLine, RiSearchLine, RiTrophyLine } from 'react-icons/ri';
 import api from '../../api/apiConfig';
 
-const sportUrl = (ev) => {
-  if (ev?.url && ev.url.includes('/sports/')) return ev.url;
-  const raw = String(ev?.sport || ev?.name || ev?.title || '').toLowerCase().trim();
-  const cat = String(ev?.category || '').toLowerCase().trim();
-  return 'https://khelmahakumbhhr.in/sports';
+const VERIFIED_LINKS = {
+  handball: { url: 'https://khelmahakumbhhr.in/venues/bheem-stadium', label: 'View Handball Venue Schedule' },
+  athletics: { url: 'https://khelmahakumbhhr.in/sports/athletics', label: 'View Athletics Schedule' },
+  throwball: { url: 'https://khelmahakumbhhr.in/sports/throwball', label: 'View Throwball Schedule' },
+};
+const sportMeta = (ev) => {
+  const key = String(ev?.sport || ev?.name || ev?.title || '').toLowerCase().trim();
+  return VERIFIED_LINKS[key] || { url: 'https://khelmahakumbhhr.in/sports', label: 'Open Sports Programme' };
 };
 
 export default function KhelMahakumbhSection() {
@@ -175,7 +178,7 @@ export default function KhelMahakumbhSection() {
                 <RiCalendarLine /> <span>{ev.days}</span>
               </div>
               <a
-                href={sportUrl(ev)}
+                href={sportMeta(ev).url}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -183,7 +186,7 @@ export default function KhelMahakumbhSection() {
                   gap: '5px', fontSize: '13px', fontWeight: 700, color: '#0f4c81', textDecoration: 'none'
                 }}
               >
-                View Official Schedule <RiExternalLinkLine />
+                {sportMeta(ev).label} <RiExternalLinkLine />
               </a>
             </article>
           ))}
