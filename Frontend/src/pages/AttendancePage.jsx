@@ -356,7 +356,7 @@ export default function AttendancePage() {
             <div style={{ background: '#0b223d', color: '#fff', borderRadius: 14, padding: '12px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#cbd5e1' }}>
-                  My Overall Attendance {joiningDate ? `• Since ${joiningDate}` : ''}
+                  My Overall Attendance {hasCustomJoiningDate && joiningDate ? `• From ${joiningDate}` : '• Start date not set'}
                 </span>
                 <span style={{ fontSize: 18, fontWeight: 900, color: '#f7d229' }}>
                   {myStats.pct}% <small style={{ fontSize: 11, color: '#e2e8f0', fontWeight: 600 }}>({myStats.present}/{myStats.total})</small>
@@ -367,7 +367,7 @@ export default function AttendancePage() {
               </div>
               {!hasCustomJoiningDate && (
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Set your Joining Date:</span>
+                  <span style={{ fontSize: 11, color: '#f7d229', fontWeight: 700 }}>Attendance Start Date (track from):</span>
                   <input
                     type="date"
                     max={getTodayKey()}
@@ -742,7 +742,7 @@ export default function AttendancePage() {
             <div style={cardStyle}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                 <h2 style={{ margin: 0, fontSize: '19px', color: '#0b223d' }}>My Attendance History (Mon–Sat)</h2>
-                {joinDate && <span style={{ fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>From joining date: {joinDate} (Sundays excluded)</span>}
+                {joinDate && <span style={{ fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>Tracking from: {joinDate} (Sundays excluded)</span>}
               </div>
               {days.length === 0 ? (
                 <p style={{ margin: 0, color: '#64748b' }}>No working days recorded yet.</p>

@@ -95,6 +95,10 @@ const requireCoachOrOwner = (req, res, next) => {
 
 router.post('/check-in', protect, async (req, res) => {
   try {
+    const _jdUser = await User.findById(req.user._id).select('joiningDate').lean();
+    if (!_jdUser?.joiningDate || !/^\d{4}-\d{2}-\d{2}$/.test(_jdUser.joiningDate)) {
+      return res.status(400).json({ message: 'Please select your Attendance Start Date first.' });
+    }
     if (String(req.user?.role || '').toLowerCase() === 'visitor') {
       return res.status(403).json({ message: 'Visitors cannot mark attendance.' });
     }
@@ -164,6 +168,10 @@ router.get('/me', protect, async (req, res) => {
     const memberId = freshUser?.memberId || req.user.memberId || String(req.user._id);
     const today = getISTDateKey();
     const currentSession = getCurrentISTSession();
+    const hasCustomJD = Boolean(freshUser?.joiningDate && /^\d{4}-\d{2}-\d{2}$/.test(freshUser.joiningDate));
+    if (!hasCustomJD) {
+      return res.json({ today, currentSession, joinDate: '', joiningDate: '', hasCustomJoiningDate: false, allowCoachAttendance: Boolean(freshUser?.allowCoachAttendance), coachAttendanceAllowedFrom: freshUser?.coachAttendanceAllowedFrom || '', stats: { totalDays: 0, workingDays: 0, present: 0, absent: 0, percentage: 0 }, overallPresent: 0, overallAbsent: 0, overallTotal: 0, overallPercentage: 0, days: [], records: [] });
+    }
     const joinRaw = freshUser?.verifiedAt || freshUser?.createdAt || new Date();
     const fallbackJoinDate = getISTDateKey(new Date(joinRaw));
     const joinDate = (freshUser?.joiningDate && /^\d{4}-\d{2}-\d{2}$/.test(freshUser.joiningDate))
