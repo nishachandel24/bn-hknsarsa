@@ -624,56 +624,6 @@ export default function CoachDashboard() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
-                  Poster / Image URL (optional)
-                </label>
-                <input
-                  value={eventForm.imageUrl}
-                  onChange={(e) => setEventForm({ ...eventForm, imageUrl: e.target.value })}
-                  placeholder="https://..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
-                    Player ₹
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={eventForm.athleteFee}
-                    onChange={(e) => setEventForm({ ...eventForm, athleteFee: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
-                    Coach ₹
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={eventForm.coachFee}
-                    onChange={(e) => setEventForm({ ...eventForm, coachFee: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">
-                    Club ₹
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={eventForm.clubFee}
-                    onChange={(e) => setEventForm({ ...eventForm, clubFee: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
-                  />
-                </div>
-              </div>
 
               <div className="flex items-center justify-between pt-1">
                 <select
