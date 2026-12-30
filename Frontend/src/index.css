@@ -327,6 +327,10 @@ img {
   html body .hkn-home:not(.hkn-events-page):not(.hkn-event-details-page) section:first-of-type {
     min-height: 500px !important;
   }
+  html body .hkn-event-details-page section:first-of-type {
+    min-height: 0 !important;
+    height: auto !important;
+  }
 
 }
 
