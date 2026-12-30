@@ -1689,7 +1689,7 @@ return (
                       </span>
                       <h4 className="text-lg font-black text-[#0b223d] mb-1">No event registrations yet</h4>
                       <p className="text-sm text-slate-600 mb-5">Browse HKN Sarsa events to find your next opportunity.</p>
-                      <Link to="/events" className="inline-flex items-center justify-center rounded-xl bg-[#0b223d] px-5 py-3 font-black uppercase text-[10px] tracking-widest text-[#f7d229] hover:bg-[#123d5d] transition-colors">
+                      <Link to="/events" style={{ color: "#f7d229" }} className="inline-flex items-center justify-center rounded-xl bg-[#0b223d] px-5 py-3 font-black uppercase text-[10px] tracking-widest text-[#f7d229] hover:bg-[#123d5d] transition-colors">
                         Browse Events
                       </Link>
                     </div>
