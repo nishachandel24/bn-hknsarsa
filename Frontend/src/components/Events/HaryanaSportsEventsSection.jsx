@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RiCalendarEventLine, RiMapPinLine, RiArrowRightUpLine, RiTrophyLine } from 'react-icons/ri'
 
 const GROUPS = [
@@ -9,24 +9,44 @@ const GROUPS = [
 ]
 
 function MarqueeRow({ items, dark }) {
+  const ref = useRef(null), pos = useRef(0), drag = useRef({ on: false, x: 0, s: 0 })
+  const [paused, setPaused] = useState(false)
   const loop = items.length >= 2
   const track = loop ? [...items, ...items] : items
-  const dur = `${Math.max(18, items.length * 4)}s`
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !loop || paused) return
+    pos.current = el.scrollLeft
+    let raf
+    const tick = () => {
+      const half = el.scrollWidth / 2
+      pos.current += 0.45
+      if (pos.current >= half) pos.current -= half
+      el.scrollLeft = pos.current
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [loop, paused, items.length])
+  const onDown = (e) => { setPaused(true); drag.current = { on: true, x: e.pageX, s: ref.current.scrollLeft } }
+  const onMove = (e) => { if (!drag.current.on) return; e.preventDefault(); ref.current.scrollLeft = drag.current.s - (e.pageX - drag.current.x) }
+  const onUp = () => { drag.current.on = false }
   return (
-    <div className="hkn-marquee overflow-hidden w-full">
-      <div className={loop ? 'hkn-marquee-track flex gap-3 w-max' : 'flex gap-3 flex-wrap'} style={loop ? { animationDuration: dur } : undefined}>
-        {track.map((ev, i) => (
-          <div key={`${ev.id}-${i}`} className="w-[260px] shrink-0 rounded-2xl p-4 border transition hover:-translate-y-0.5"
-            style={dark
-              ? { background: ev.highlight ? 'rgba(247,210,41,0.14)' : 'rgba(255,255,255,0.07)', borderColor: ev.highlight ? '#f7d229' : 'rgba(255,255,255,0.15)' }
-              : { background: ev.highlight ? '#fffbeb' : '#f8fafc', borderColor: ev.highlight ? '#eab308' : '#e2e8f0' }}>
-            {ev.highlight && <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: dark ? '#f7d229' : '#b45309' }}>HKN Focus</span>}
-            <p className={`text-sm font-bold leading-snug mt-0.5 ${dark ? 'text-white' : 'text-slate-900'}`}>{ev.title}</p>
-            <p className={`mt-2 flex items-center gap-1.5 text-xs ${dark ? 'text-slate-200' : 'text-slate-700'}`}><RiCalendarEventLine className="shrink-0" style={{ color: dark ? '#f7d229' : '#0f3a66' }} /> {ev.date}</p>
-            <p className={`mt-1 flex items-center gap-1.5 text-xs ${dark ? 'text-slate-300' : 'text-slate-500'}`}><RiMapPinLine className="shrink-0" style={{ color: dark ? '#f7d229' : '#0f3a66' }} /> {ev.venue}</p>
-          </div>
-        ))}
-      </div>
+    <div ref={ref} onMouseEnter={() => setPaused(true)} onMouseLeave={() => { onUp(); setPaused(false) }}
+      onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp}
+      onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}
+      className="hkn-no-bar flex gap-3 overflow-x-auto select-none cursor-grab active:cursor-grabbing py-1">
+      {track.map((ev, i) => (
+        <div key={`${ev.id}-${i}`} className="w-[260px] shrink-0 rounded-2xl p-4 border transition hover:-translate-y-0.5"
+          style={dark
+            ? { background: ev.highlight ? 'rgba(247,210,41,0.14)' : 'rgba(255,255,255,0.07)', borderColor: ev.highlight ? '#f7d229' : 'rgba(255,255,255,0.15)' }
+            : { background: ev.highlight ? '#fffbeb' : '#f8fafc', borderColor: ev.highlight ? '#eab308' : '#e2e8f0' }}>
+          {ev.highlight && <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: dark ? '#f7d229' : '#b45309' }}>HKN Focus</span>}
+          <p className={`text-sm font-bold leading-snug mt-0.5 ${dark ? 'text-white' : 'text-slate-900'}`}>{ev.title}</p>
+          <p className={`mt-2 flex items-center gap-1.5 text-xs ${dark ? 'text-slate-200' : 'text-slate-700'}`}><RiCalendarEventLine className="shrink-0" style={{ color: dark ? '#f7d229' : '#0f3a66' }} /> {ev.date}</p>
+          <p className={`mt-1 flex items-center gap-1.5 text-xs ${dark ? 'text-slate-300' : 'text-slate-500'}`}><RiMapPinLine className="shrink-0" style={{ color: dark ? '#f7d229' : '#0f3a66' }} /> {ev.venue}</p>
+        </div>
+      ))}
     </div>
   )
 }
@@ -47,7 +67,7 @@ export default function HaryanaSportsEventsSection() {
   }, [])
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-10" style={{ background: '#f8fafc' }}>
-      <style>{`@keyframes hknMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}.hkn-marquee-track{animation:hknMarquee 30s linear infinite;will-change:transform}.hkn-marquee:hover .hkn-marquee-track{animation-play-state:paused}`}</style>
+      <style>{`.hkn-no-bar{scrollbar-width:none;-ms-overflow-style:none}.hkn-no-bar::-webkit-scrollbar{display:none}`}</style>
       <div className="max-w-7xl mx-auto space-y-6">
         <div>
           <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] mb-1" style={{ color: '#0f3a66' }}><RiTrophyLine size={15} /> Official Haryana Sports Portals</p>
