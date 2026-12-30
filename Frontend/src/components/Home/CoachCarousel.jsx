@@ -617,9 +617,6 @@ const CoachCarousel = () => {
                     </div>
                   ))}
                 </div>
-                <Link to={c.ctaTo} className="hkn-coach__cta" tabIndex={isActive ? 0 : -1}>
-                  {c.ctaLabel} <RiArrowRightUpLine />
-                </Link>
               </div>
             </div>
           )

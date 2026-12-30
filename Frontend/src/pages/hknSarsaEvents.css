@@ -133,3 +133,9 @@
     padding-top: 16px !important;
   }
 }
+
+.hkn-events__listing {
+  padding-top: 28px !important;
+  padding-bottom: 24px !important;
+  min-height: 0 !important;
+}
