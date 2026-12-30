@@ -214,7 +214,8 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
-      anchor.download = `${memberId}-hkn-sarsa-id-card.svg`
+      const safeName = String(registration.fullName || registration.name || [registration.firstName, registration.lastName].filter(Boolean).join(' ') || memberId).replace(/[^a-zA-Z0-9 _-]+/g, '').trim() || 'Player'
+      anchor.download = `${safeName} - ID Card - HKN Sarsa.svg`
       document.body.appendChild(anchor)
       anchor.click()
       anchor.remove()
@@ -303,7 +304,15 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
         <button type="button" className="hkn-id-btn hkn-id-btn--primary" onClick={downloadCard}>
           <RiDownload2Line size={16} /> Download ID Card
         </button>
-        <button type="button" className="hkn-id-btn hkn-id-btn--secondary" onClick={() => window.print()}>
+        <button type="button" className="hkn-id-btn hkn-id-btn--secondary" onClick={() => {
+          const prev = document.title
+          const safe = String(registration.fullName || registration.name || [registration.firstName, registration.lastName].filter(Boolean).join(' ') || memberId).replace(/[^a-zA-Z0-9 _-]+/g, '').trim() || 'Player'
+          document.title = `${safe} - ID Card - HKN Sarsa`
+          const restore = () => { document.title = prev; window.removeEventListener('afterprint', restore) }
+          window.addEventListener('afterprint', restore)
+          window.print()
+          setTimeout(restore, 1500)
+        }}>
           <RiPrinterLine size={16} /> Print / Save PDF
         </button>
       </div>
