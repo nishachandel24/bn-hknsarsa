@@ -1,5 +1,6 @@
 import LiveUpcomingEvents from '../components/events/LiveUpcomingEvents'
 import KhelMahakumbhSection from '../components/Events/KhelMahakumbhSection';
+import HaryanaSportsEventsSection from '../components/Events/HaryanaSportsEventsSection';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
 import { Link } from 'react-router-dom'
@@ -19,7 +20,7 @@ const HknSarsaEvents = () => {
           <div className="hkn-events__hero-shade" />
           <div className="hkn-events__hero-inner">
             <div className="hkn-events__hero-copy">
-              <p className="hkn-home__eyebrow"><span /> Events &amp; trials</p>
+              <p className="hkn-home__eyebrow"><span /> Upcoming Events &amp; Trials</p>
               <h1>Where training<br /><em>meets the arena.</em></h1>
               <p>Open selection trials, community tournaments, and milestones earned by HKN Sarsa athletes.</p>
             </div>
@@ -37,6 +38,7 @@ const HknSarsaEvents = () => {
         </section>
       
       <KhelMahakumbhSection />
+      <HaryanaSportsEventsSection />
     </main>
 
       <HknSarsaFooter />
