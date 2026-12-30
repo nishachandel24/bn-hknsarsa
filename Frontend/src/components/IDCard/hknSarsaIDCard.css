@@ -372,15 +372,13 @@
   gap: 5px;
 }
 
+#hkn-id-print-root { display: none; }
 @media print {
-  body * { visibility: hidden; }
-  .hkn-id-badge-row, .hkn-id-badge-row * { visibility: visible; }
-  .hkn-id-badge-row {
-    position: fixed;
-    left: 0;
-    top: 24px;
-    width: 100%;
-  }
+  @page { margin: 8mm; }
+  body.hkn-printing-id > *:not(#hkn-id-print-root) { display: none !important; }
+  body.hkn-printing-id { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  #hkn-id-print-root { display: flex !important; justify-content: center !important; padding-top: 12px !important; }
+  #hkn-id-print-root svg { width: 100% !important; max-width: 700px !important; height: auto !important; display: block !important; }
 }
 
 /* Coach ID Card: inverted Yellow design with Deep Navy text */

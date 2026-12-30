@@ -304,14 +304,21 @@ const HknSarsaIDCard = ({ canDownload = true, registration, logo }) => {
         <button type="button" className="hkn-id-btn hkn-id-btn--primary" onClick={downloadCard}>
           <RiDownload2Line size={16} /> Download ID Card
         </button>
-        <button type="button" className="hkn-id-btn hkn-id-btn--secondary" onClick={() => {
+        <button type="button" className="hkn-id-btn hkn-id-btn--secondary" onClick={async () => {
           const prev = document.title
           const safe = String(registration.fullName || registration.name || [registration.firstName, registration.lastName].filter(Boolean).join(' ') || memberId).replace(/[^a-zA-Z0-9 _-]+/g, '').trim() || 'Player'
+          const [logoSource, photoSource] = await Promise.all([toDataUrl(logo), toDataUrl(resolvedPhoto)])
+          const qrSource = realQrDataUrl || await QRCode.toDataURL(qrTargetUrl, { width: 320, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#071521', light: '#ffffff' } }).catch(() => '')
+          document.getElementById('hkn-id-print-root')?.remove()
+          const host = document.createElement('div')
+          host.id = 'hkn-id-print-root'
+          host.innerHTML = createDownloadSvg({ qrSource, logoSource, photoSource })
+          document.body.appendChild(host)
+          document.body.classList.add('hkn-printing-id')
           document.title = `${safe} - ID Card - HKN Sarsa`
-          const restore = () => { document.title = prev; window.removeEventListener('afterprint', restore) }
-          window.addEventListener('afterprint', restore)
-          window.print()
-          setTimeout(restore, 1500)
+          const cleanup = () => { document.body.classList.remove('hkn-printing-id'); host.remove(); document.title = prev; window.removeEventListener('afterprint', cleanup) }
+          window.addEventListener('afterprint', cleanup)
+          setTimeout(() => window.print(), 80)
         }}>
           <RiPrinterLine size={16} /> Print / Save PDF
         </button>
