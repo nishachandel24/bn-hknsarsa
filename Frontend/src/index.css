@@ -320,16 +320,17 @@ img {
 
 /* HKN Mobile Hero Framing Fix */
 @media (max-width: 768px) {
-  html body .hkn-home:not(.hkn-events-page):not(.hkn-event-details-page) section:first-of-type img {
+  html body .hkn-home:not(.hkn-events-page):not(:has(.hkn-event-details-page)) section:first-of-type img {
     object-fit: cover !important;
     object-position: center top !important;
   }
-  html body .hkn-home:not(.hkn-events-page):not(.hkn-event-details-page) section:first-of-type {
+  html body .hkn-home:not(.hkn-events-page):not(:has(.hkn-event-details-page)) section:first-of-type {
     min-height: 500px !important;
   }
-  html body .hkn-event-details-page section:first-of-type {
+  html body #root .hkn-event-details-page section:first-of-type {
     min-height: 0 !important;
     height: auto !important;
+    padding: 0 !important;
   }
 
 }
