@@ -145,7 +145,6 @@ function App() {
                     </AnimatePresence>
                   </main>
                   <HknSarsaFooter />
-                  {!['/coach-dashboard', '/verifications', '/attendance', '/switch-role'].includes(location.pathname) && <ChatWidget avoidFooterOverlap={location.pathname === '/profile'} />}
                 </div>
               )
             }
@@ -169,6 +168,9 @@ function App() {
           </Route>
         </Routes>
       </AnimatePresence>
+      {!location.pathname.startsWith('/admin') && !['/coach-dashboard', '/verifications', '/attendance', '/switch-role', '/view-pdf'].includes(location.pathname) && (
+        <ChatWidget avoidFooterOverlap={location.pathname === '/profile'} />
+      )}
     </AuthProvider>
   )
 }
