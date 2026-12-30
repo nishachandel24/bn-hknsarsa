@@ -369,8 +369,8 @@ export default function EventDetailsPage() {
 
   return (
     <div className="bg-[#f8fafc] min-h-screen">
-      <section className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <section className="bg-gradient-to-br from-[#0b223d] to-[#10375c] text-white" style={{ minHeight: 0, height: "auto", padding: 0 }}>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
           <Link to="/events" className="inline-flex items-center gap-2 text-xs font-semibold text-[#f7d229] hover:underline mb-4">
             <FiArrowLeft /> Back to Events
           </Link>
