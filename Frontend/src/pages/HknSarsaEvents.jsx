@@ -1,5 +1,4 @@
 import LiveUpcomingEvents from '../components/events/LiveUpcomingEvents'
-import KhelMahakumbhSection from '../components/Events/KhelMahakumbhSection';
 import HaryanaSportsEventsSection from '../components/Events/HaryanaSportsEventsSection';
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
@@ -37,7 +36,6 @@ const HknSarsaEvents = () => {
           <LiveUpcomingEvents />
         </section>
       
-      <KhelMahakumbhSection />
       <HaryanaSportsEventsSection />
     </main>
 
