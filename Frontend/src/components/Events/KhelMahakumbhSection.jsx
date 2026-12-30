@@ -6,9 +6,7 @@ const sportUrl = (ev) => {
   if (ev?.url && ev.url.includes('/sports/')) return ev.url;
   const raw = String(ev?.sport || ev?.name || ev?.title || '').toLowerCase().trim();
   const cat = String(ev?.category || '').toLowerCase().trim();
-  const map = { aquatics: 'swimming', 'canoe / kayak': 'canoe-sprint', cycling: 'road-cycling', 'baseball / softball': cat.includes('soft') ? 'softball' : 'baseball', 'kho kho': 'kho-kho' };
-  const slug = map[raw] || raw.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return slug ? `https://khelmahakumbhhr.in/sports/${slug}` : 'https://khelmahakumbhhr.in/sports';
+  return 'https://khelmahakumbhhr.in/sports';
 };
 
 export default function KhelMahakumbhSection() {
