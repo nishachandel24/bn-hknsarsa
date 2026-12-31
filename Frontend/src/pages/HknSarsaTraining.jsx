@@ -895,7 +895,7 @@ const HknSarsaTraining = () => {
               <p className="hkn-home__eyebrow"><span /> How we train</p>
               <h1>Discipline built daily,<br /><em>on and off the court.</em></h1>
               <p>Structured morning and evening sessions led by Retired Army Officer Coach Rajender Kumar—designed to turn rural potential into state-level readiness.</p>
-              <div className="hkn-training__hero-actions"><Link className="hkn-home__button hkn-home__button--bright" to="/register" reloadDocument>Apply for selection trials <RiArrowRightUpLine /></Link><a className="hkn-home__text-link" href="#routine">See the daily routine <RiArrowRightUpLine /></a></div>
+              <div className="hkn-training__hero-actions"><a className="hkn-home__text-link" href="#routine">See the daily routine <RiArrowRightUpLine /></a></div>
               <div className="hkn-training__hero-note"><RiShieldCheckLine /><span><strong>Free structured coaching</strong><small>For selected nursery athletes aged 8–19</small></span></div>
             </div>
             <div className="hkn-training__hero-art"><img src={trainingThree} alt="HKN Sarsa athletes training together" /><span>Train with purpose.<br /><strong>Grow with discipline.</strong></span></div>
@@ -929,7 +929,7 @@ const HknSarsaTraining = () => {
           <div className="hkn-training__provide-grid">{supportItems.map((item, index) => { const Icon = item.icon; return <article key={item.title} className={index === 0 ? 'is-featured' : ''}><div className="hkn-training__provide-icon"><Icon /></div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article> })}</div>
         </section>
 
-        <section className="hkn-training__cta" id="contact"><div className="hkn-training__cta-mark">HKN</div><div><p className="hkn-home__eyebrow"><span /> Your place on the team</p><h2>Think you have the<br /><em>discipline to train with us?</em></h2><p>Check upcoming open selection trial dates or register your details to step onto the court.</p></div><div className="hkn-training__cta-actions"><Link className="hkn-home__button hkn-home__button--light" to="/register" reloadDocument>Apply for selection trials <RiArrowRightUpLine /></Link><Link to="/events">View upcoming trials <RiArrowRightUpLine /></Link></div></section>
+        <section className="hkn-training__cta" id="contact"><div className="hkn-training__cta-mark">HKN</div><div><p className="hkn-home__eyebrow"><span /> Your place on the team</p><h2>Think you have the<br /><em>discipline to train with us?</em></h2><p>Check upcoming open selection trial dates or register your details to step onto the court.</p></div><div className="hkn-training__cta-actions"><Link to="/events">View upcoming events <RiArrowRightUpLine /></Link></div></section>
       </main>
 
       <HknSarsaFooter />

@@ -257,7 +257,7 @@ const HknSarsaHome = () => {
         <section className="hkn-home__cta" id="contact">
           <div className="hkn-home__cta-mark">HKN</div>
           <div><p className="hkn-home__eyebrow"><span /> Your place on the team</p><h2>Ready to play<br /><em>your part?</em></h2><p>Whether you are an aspiring athlete, a parent, or someone who believes in grassroots sport, there is a place for you at HKN Sarsa.</p></div>
-          <div className="hkn-home__cta-actions"><Link className="hkn-home__button hkn-home__button--light" to="/register">Join the academy <RiArrowRightUpLine /></Link></div>
+          
         </section>
       </main>
 

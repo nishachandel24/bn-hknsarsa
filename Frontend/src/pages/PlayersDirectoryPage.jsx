@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RiArrowRightUpLine, RiMapPin2Line, RiTeamLine, RiTrophyLine, RiUserLine } from 'react-icons/ri'
@@ -5,6 +6,7 @@ import { fetchPublicPlayers } from '../utils/publicPlayers'
 import './hknSarsaPlayers.css'
 
 const PlayersDirectoryPage = () => {
+  const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [genderFilter, setGenderFilter] = useState('All')
   const [players, setPlayers] = useState([])
@@ -46,9 +48,11 @@ const PlayersDirectoryPage = () => {
             details and verification documents stay protected.
           </p>
         </div>
+        {!user && (
         <Link to="/register" className="hkn-player-view-btn" style={{ marginTop: 0 }}>
           Join as a Player <RiArrowRightUpLine />
         </Link>
+        )}
       </div>
 
       <div className="hkn-players-filters">

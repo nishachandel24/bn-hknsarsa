@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import HknSarsaFooter from '../components/layout/HknSarsaFooter'
 import HknSarsaHeader from '../components/layout/HknSarsaHeader'
 import { useState } from 'react'
@@ -40,6 +41,7 @@ const navLinks = [
 ]
 
 const HknSarsaAbout = () => {
+  const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -54,7 +56,7 @@ const HknSarsaAbout = () => {
             <p className="hkn-home__eyebrow"><span /> About HKN Sarsa</p>
             <h1>More than a team.<br /><em>A place to grow.</em></h1>
             <p>HKN Sarsa is a grassroots handball nursery where young athletes find coaching, confidence, and a community that believes in them.</p>
-            <Link className="hkn-home__button hkn-home__button--bright" to="/register">Be a part today <RiArrowRightUpLine /></Link>
+            {!user && (<Link className="hkn-home__button hkn-home__button--bright" to="/register">Be a part today <RiArrowRightUpLine /></Link>)}
           </div>
           <div className="hkn-about__hero-mark">HKN<br />SARSA</div>
         </section>
@@ -100,7 +102,6 @@ const HknSarsaAbout = () => {
             </div>
             <div className="hkn-about-cta-btns">
               <Link to="/register" className="hkn-btn-gold">Register now <RiArrowRightUpLine /></Link>
-              <Link to="/login" className="hkn-btn-outline">Log in</Link>
             </div>
           </div>
         </section>
