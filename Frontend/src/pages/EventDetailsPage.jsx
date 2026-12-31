@@ -753,6 +753,11 @@ export default function EventDetailsPage() {
                   {otpErr && <p className="text-[11px] font-semibold text-red-600">{otpErr}</p>}
                 </div>
 
+                                {submitError && (
+                  <p role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-bold text-red-700">
+                    <FiAlertCircle className="w-4 h-4 shrink-0" /> {submitError}
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={submitting || Boolean(uploadingSide) || !preCheck.eligible || Boolean(phoneInvalid) || Boolean(passwordMismatch) || !otpVerified}

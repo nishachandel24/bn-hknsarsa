@@ -721,6 +721,8 @@ router.post('/register-new/:id', async (req, res) => {
       verificationStatus: 'verified',
       isVerified: true,
       personalInfo: {
+        firstName: String(firstName).trim(),
+        lastName: String(lastName).trim(),
         gender: String(gender).trim(),
         dob: String(dob).trim()
       },
