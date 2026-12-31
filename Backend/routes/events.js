@@ -412,7 +412,7 @@ router.get('/manage/registrations', protect, staffGuard, async (req, res) => {
       .populate('event', 'title date location venue ageCategory genderCategory startTime reportingTime duration')
       .populate(
         'user',
-        'name email memberId role clubInfo personalInfo contactInfo verificationStatus'
+        'name fullName email phone dob age gender memberId role clubInfo personalInfo contactInfo documents verificationStatus'
       )
       .sort({ createdAt: -1 })
       .lean();

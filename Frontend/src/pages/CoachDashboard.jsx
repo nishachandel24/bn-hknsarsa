@@ -833,12 +833,16 @@ export default function CoachDashboard() {
                 {regs.map((r) => {
                   const u = r.user || {}
                   const displayName =
-                    u.clubInfo?.clubName ||
-                    [u.personalInfo?.firstName, u.personalInfo?.lastName]
-                      .filter(Boolean)
-                      .join(' ') ||
-                    u.name ||
-                    'Participant'
+                    u.clubInfo?.clubName || u.fullName ||
+                    [u.personalInfo?.firstName, u.personalInfo?.lastName].filter(Boolean).join(' ') ||
+                    u.name || r.guestName || r.fullName || r.name || r.participantName || 'Participant'
+                  const rEmail = u.email || r.guestEmail || r.email || r.contactEmail || ''
+                  const rPhone = u.contactInfo?.phone || u.personalInfo?.phone || u.phone || r.contactNumber || r.phone || r.guestPhone || ''
+                  const rDob = u.personalInfo?.dob || u.dob || r.dob || ''
+                  const rAge = u.personalInfo?.age || u.age || r.age || ''
+                  const rGender = u.personalInfo?.gender || u.gender || r.gender || ''
+                  const frontProof = r.aadhaarFrontUrl || r.idProofUrl || u.documents?.aadhaarFront || ''
+                  const backProof = r.aadhaarBackUrl || u.documents?.aadhaarBack || ''
                   return (
                     <div
                       key={r._id}
@@ -879,21 +883,16 @@ export default function CoachDashboard() {
                             </p>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-700">
-                            {u.email && <p className="truncate"><strong>Email:</strong> {u.email}</p>}
-                            {(u.contactInfo?.phone || u.personalInfo?.phone) && <p><strong>Phone:</strong> {u.contactInfo?.phone || u.personalInfo?.phone}</p>}
-                            {u.personalInfo?.dob && <p><strong>DOB:</strong> {u.personalInfo.dob}</p>}
-                            {u.personalInfo?.gender && <p><strong>Gender:</strong> {u.personalInfo.gender}</p>}
+                            {rEmail && <p className="truncate"><strong>Email:</strong> {rEmail}</p>}
+                            {rPhone && <p><strong>Phone:</strong> {rPhone}</p>}
+                            {rDob && <p><strong>DOB:</strong> {rDob}</p>}
+                            {!rDob && rAge && <p><strong>Age:</strong> {rAge} yrs</p>}
+                            {rGender && <p><strong>Gender:</strong> {rGender}</p>}
                           </div>
-                          {r.idProofUrl && (
-                            <p className="pt-1">
-                              <a
-                                href={r.idProofUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 font-bold text-[#0b223d] underline"
-                              >
-                                View {r.idProofType || 'ID Proof'} ↗
-                              </a>
+                          {(frontProof || backProof) && (
+                            <p className="pt-1 flex flex-wrap gap-3">
+                              {frontProof && <a href={frontProof} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-[#0b223d] underline">View {r.idProofType || 'Aadhaar'} {backProof ? '(Front)' : ''} ↗</a>}
+                              {backProof && <a href={backProof} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-[#0b223d] underline">View Aadhaar (Back) ↗</a>}
                             </p>
                           )}
                           <p className="text-[11px] text-slate-500 flex items-center gap-1 pt-0.5">
