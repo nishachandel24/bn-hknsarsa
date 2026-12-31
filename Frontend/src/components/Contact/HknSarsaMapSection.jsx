@@ -39,23 +39,22 @@ const HknSarsaMapSection = () => {
     }
 
     setLoading(true)
+    const onOk = (position) => {
+      const { latitude, longitude } = position.coords
+      setOrigin(`${latitude.toFixed(6)},${longitude.toFixed(6)}`)
+      setStatusNote('Location detected! Showing the route to HKN Sarsa. Open Google Maps below for live ETA and turn-by-turn timing.')
+      setLoading(false)
+    }
+    const onFail = (geoErr) => {
+      setLoading(false)
+      setError(geoErr.code === 1
+        ? 'Location permission is turned off. Please allow location access in your browser, or type your city/address below.'
+        : 'Could not detect your current location. Please open in Chrome with GPS on, or type your city/address below.')
+    }
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords
-        const coords = `${latitude.toFixed(6)},${longitude.toFixed(6)}`
-        setOrigin(coords)
-        setStatusNote('Location detected! Showing the route to HKN Sarsa. Open Google Maps below for live ETA and turn-by-turn timing.')
-        setLoading(false)
-      },
-      (geoErr) => {
-        setLoading(false)
-        if (geoErr.code === 1) {
-          setError('Location permission is turned off. Please allow location access in your browser to view the route, or type your city/address below.')
-        } else {
-          setError('Could not detect your current location. Please turn on GPS/location services or type your city/address below.')
-        }
-      },
-      { enableHighAccuracy: true, timeout: 12000 }
+      onOk,
+      (err) => err.code === 1 ? onFail(err) : navigator.geolocation.getCurrentPosition(onOk, onFail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
     )
   }
 
