@@ -67,7 +67,7 @@ const LoginPage = () => {
             <Link to="/" className="text-white text-2xl font-black tracking-tight flex items-center gap-3 mb-20">
               <img src={logo} alt="HKN Sarsa logo" className="w-12 h-12 object-contain" />
               <div>
-                <span className="block leading-none">HKN SARSA</span>
+                <span className="block leading-none" style={{ color: "#ffffff" }}>HKN SARSA</span>
                 <small className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#f7d229]">Handball Khel Nursery</small>
               </div>
             </Link>
