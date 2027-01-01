@@ -292,7 +292,7 @@ export default function EventDetailsPage() {
     setSubmitting(true)
     try {
       let res
-      if (isPlayer || (!user && guestMode === 'player')) {
+      if (isPlayer) {
         if (!playerId.trim()) throw new Error('Please enter your Player ID.')
         res = await api.post(`/user-events/register-player/${id}`, {
           playerId: playerId.trim(),
@@ -517,21 +517,9 @@ export default function EventDetailsPage() {
             ) : (myReg && myReg.status !== 'cancelled') ? null : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {!user && (
-                  <div className="flex gap-2 p-1 rounded-lg bg-[#f1f5f9]">
-                    <button
-                      type="button"
-                      onClick={() => { setGuestMode('new'); setSubmitError('') }}
-                      className={`flex-1 py-2 text-xs font-bold rounded-md transition ${guestMode === 'new' ? 'bg-[#0b223d] text-[#f7d229]' : 'text-slate-600'}`}
-                    >
-                      New Participant
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setGuestMode('player'); setSubmitError('') }}
-                      className={`flex-1 py-2 text-xs font-bold rounded-md transition ${guestMode === 'player' ? 'bg-[#0b223d] text-[#f7d229]' : 'text-slate-600'}`}
-                    >
-                      HKN Player ID
-                    </button>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                    Already an HKN Sarsa player?{' '}
+                    <Link to="/login" className="font-bold text-[#0b223d] underline">Log in to register</Link>
                   </div>
                 )}
 
@@ -544,7 +532,7 @@ export default function EventDetailsPage() {
                 )}
 
                 {/* Logged-in or guest Player ID */}
-                {(isPlayer || (!user && guestMode === 'player')) && (
+                {isPlayer && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0b223d] mb-1">Registered Player ID *</label>
